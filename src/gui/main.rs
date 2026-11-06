@@ -2,14 +2,22 @@
 //! stato `App`) con un'interfaccia iced al posto della TUI. L'accesso
 //! (numero, codice) resta alla TUI: qui si riusa la sessione salvata.
 
+// su Windows niente console accanto: chiuderla ucciderebbe l'app in background
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod anim;
 mod font_view;
 mod fonts;
+#[cfg(not(unix))]
+mod instance_tcp;
+mod glyphs;
 mod marks;
 mod net;
 mod notify;
+mod seltext;
 mod settings;
 mod style;
+mod tray;
 mod ui;
 
 use iced::widget::selector::{self, Target};
@@ -24,7 +32,7 @@ use rondine::sync::{handle_live, handle_response};
 use rondine::{links, model, paths};
 use rondine::{i18n, tr, trf, translate};
 
-use crate::net::{Carrier, Env, Link, NetEvent, Pairing};
+use crate::net::{Carrier, Env, Link, NetEvent, Pairing, WindowCmd};
 use crate::settings::{Settings, ThemeChoice, UiStyle};
 
 pub const COMPOSE: &str = "compose";
@@ -33,6 +41,8 @@ pub const FWD_SEARCH: &str = "fwd-search";
 pub const LOGIN_FIELD: &str = "login";
 /// Passi per unità della scala (1/20): il fattore si arrotonda a questo multiplo
 const SCALE_STEPS: f32 = 20.0;
+/// la finestra entro cui il secondo click fa un doppio click
+const DOUBLE_CLICK: std::time::Duration = std::time::Duration::from_millis(350);
 /// quanto resta evidenziato il messaggio raggiunto dalla citazione
 const FLASH: std::time::Duration = std::time::Duration::from_millis(1500);
 
@@ -55,6 +65,8 @@ pub enum Msg {
     /// bounds del messaggio e della cronologia, per centrare il salto
     Jumped(i32, Option<iced::widget::selector::Target>, Option<iced::widget::selector::Target>),
     Select(i32),
+    /// scaduta l'attesa del doppio click: il click singolo seleziona davvero
+    SelectConfirm(i32),
     Reply(i32),
     Edit(i32),
     AskDelete(i32),
@@ -76,13 +88,25 @@ pub enum Msg {
     Stickers,
     OpenSet(i64),
     SetsBack,
-    SendSticker(usize),
+    /// set e posizione dello sticker
+    SendSticker(i64, usize),
+    /// un set della lista è entrato o uscito dalla vista
+    SetShown(i64),
+    SetHidden(i64),
     Link(String),
     Key(keyboard::Event),
     /// controllo periodico del tema Omarchy
     Tick,
     ToggleSettings,
     SetTheme(ThemeChoice),
+    /// colore d'accento del tema in uso (`None` = quello del tema)
+    SetAccent(Option<u32>),
+    /// riquadri squadrati (true) o stondati (false)
+    SetSquare(bool),
+    /// stile piatto (true: niente bolle) o a bolle (false)
+    SetFlat(bool),
+    /// icone vettoriali (true) o emoji (false) per spillo e silenzio
+    SetVectorIcons(bool),
     Scale(f32),
     LinksInApp(bool),
     TgHandler,
@@ -103,6 +127,12 @@ pub enum Msg {
     Frame(std::time::Instant),
     /// la finestra ha preso o perso il fuoco
     Focus(bool),
+    /// la × della finestra, o il gestore delle finestre che chiede di chiuderla
+    CloseRequested(iced::window::Id),
+    /// la finestra aperta dall'app è pronta
+    WindowOpened,
+    Resized(iced::Size),
+    Background(bool),
     /// apre la foto nel visore
     View(i32),
     Notify(bool),
@@ -334,13 +364,22 @@ pub struct Gui {
     anim_order: Vec<String>,
     /// istante zero del loop delle GIF
     pub anim_t0: std::time::Instant,
+    /// click singolo in attesa di sapere se diventa un doppio click
+    pending_select: Option<i32>,
     /// messaggio citato da raggiungere: aspetta le pagine più vecchie
     jump: Option<i32>,
     /// messaggio appena raggiunto, evidenziato per un attimo
     pub flash: Option<(i32, std::time::Instant)>,
     pub epoch: std::time::Instant,
+    /// i set visibili nella lista e quando se n'è chiesto il contenuto
+    sets_shown: std::collections::HashSet<i64>,
+    sets_asked: std::collections::HashMap<i64, std::time::Instant>,
     /// finestra a fuoco: la chat aperta non notifica
     focused: bool,
+    /// la finestra, se è aperta: col daemon l'app vive anche senza
+    window: Option<iced::window::Id>,
+    /// le dimensioni da ridare alla finestra quando si riapre
+    window_size: iced::Size,
     /// foto aperta nel visore
     pub viewer: Option<std::path::PathBuf>,
     /// il compose prima dell'ultimo Ctrl-V nel campo: se gli appunti erano
@@ -407,31 +446,52 @@ fn main() -> iced::Result {
         return Ok(());
     }
     net::start(app_id, solo != Some(Env::WhatsApp), link, Settings::load().cache_mb as u64 * 1024 * 1024);
+    tray::start();
     // WhatsApp già collegato: si connette insieme a Telegram
     #[cfg(feature = "whatsapp")]
     if solo != Some(Env::Telegram) && rondine::backend::wa::has_session() {
         net::start_whatsapp(None);
     }
-    iced::application(boot, Gui::update, ui::view)
-        .title(|_: &Gui| match settings::solo() {
+    iced::daemon(boot, Gui::update, view)
+        .title(|_: &Gui, _: iced::window::Id| match settings::solo() {
             Some(Env::Telegram) => "Rondine · Telegram".to_string(),
             Some(Env::WhatsApp) => "Rondine · WhatsApp".to_string(),
             None => "Rondine".to_string(),
         })
-        .theme(|_: &Gui| style::theme())
-        .scale_factor(|g: &Gui| g.settings.scale)
+        .theme(|_: &Gui, _: iced::window::Id| style::theme())
+        .scale_factor(|g: &Gui, _: iced::window::Id| g.settings.scale)
         .subscription(Gui::subscription)
-        .window(iced::window::Settings {
-            size: iced::Size::new(1100.0, 760.0),
-            // la classe che Hyprland vede (regole finestra, scorciatoie)
-            #[cfg(target_os = "linux")]
-            platform_specific: iced::window::settings::PlatformSpecific {
-                application_id: app_id.into(),
-                ..Default::default()
-            },
-            ..Default::default()
-        })
         .run()
+}
+
+fn view(g: &Gui, _: iced::window::Id) -> iced::Element<'_, Msg> {
+    ui::view(g)
+}
+
+/// Con `--background` (per l'avvio all'accesso) si parte senza finestra, se
+/// entro qualche secondo la barra prende l'icona.
+fn start_hidden() -> bool {
+    if !std::env::args().any(|a| a == "--background") {
+        return false;
+    }
+    for _ in 0..50 {
+        if tray::available() {
+            return true;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    false
+}
+
+fn boot() -> (Gui, Task<Msg>) {
+    let mut g = init();
+    if start_hidden() {
+        g.focused = false;
+        g.app.away = true;
+        return (g, Task::none());
+    }
+    let open = g.show_window();
+    (g, open)
 }
 
 /// La classe della finestra (e il nome del socket): `rondine-gui`, o
@@ -458,7 +518,7 @@ pub fn focus_existing(app_id: &str) {
     }
 }
 
-fn boot() -> Gui {
+fn init() -> Gui {
     let mut settings = Settings::load();
     // da sola l'ambiente scelto all'avvio; con WhatsApp quello dell'ultima
     // volta; senza, lo stile scelto
@@ -467,7 +527,7 @@ fn boot() -> Gui {
     }
     let env = if cfg!(feature = "whatsapp") { settings.style } else { Env::Telegram };
     style::set_wa(settings.layout() == UiStyle::WhatsApp);
-    apply_theme(settings.active_theme());
+    apply_theme(&settings);
     style::set_text_scale(settings.text_scale);
     // senza font scelto il sistema dei font resta intatto
     if settings.font.is_some() {
@@ -506,13 +566,18 @@ fn boot() -> Gui {
         now: std::time::Instant::now(),
         jump: None,
         flash: None,
+        pending_select: None,
         anims: Default::default(),
         anim_visible: Default::default(),
         anim_busy: Default::default(),
         anim_order: Vec::new(),
         anim_t0: std::time::Instant::now(),
         epoch: std::time::Instant::now(),
+        sets_shown: Default::default(),
+        sets_asked: Default::default(),
         focused: true,
+        window: None,
+        window_size: iced::Size::new(1100.0, 760.0),
         viewer: None,
         paste_undo: None,
         show_info: false,
@@ -561,25 +626,35 @@ fn round_scale(factor: f32) -> f32 {
     (factor * SCALE_STEPS).round() / SCALE_STEPS
 }
 
-fn apply_theme(choice: ThemeChoice) {
-    let pal = match choice {
+fn apply_theme(settings: &Settings) {
+    let pal = match settings.active_theme() {
         ThemeChoice::Omarchy => style::omarchy().unwrap_or(style::RONDINE),
         ThemeChoice::Rondine => style::RONDINE,
         ThemeChoice::WhatsApp => style::WHATSAPP,
         ThemeChoice::TelegramLight => style::TELEGRAM_LIGHT,
+        ThemeChoice::Black => style::BLACK,
+        ThemeChoice::Graphite => style::GRAPHITE,
+        ThemeChoice::Sepia => style::SEPIA,
     };
-    style::set(pal);
+    style::set(match settings.active_accent() {
+        Some(rgb) => style::with_accent(pal, rgb),
+        None => pal,
+    });
+    style::set_square(settings.square);
+    style::set_flat_mode(settings.flat);
 }
 
 impl Gui {
     fn subscription(&self) -> Subscription<Msg> {
         let mut subs = vec![
             Subscription::run(net::events).map(Msg::Net),
+            iced::window::close_requests().map(Msg::CloseRequested),
             keyboard::listen().map(Msg::Key),
             iced::event::listen_with(|e, status, _| match e {
                 iced::Event::Window(iced::window::Event::Focused) => Some(Msg::Focus(true)),
                 iced::Event::Window(iced::window::Event::Unfocused) => Some(Msg::Focus(false)),
                 iced::Event::Window(iced::window::Event::FileDropped(p)) => Some(Msg::Dropped(p)),
+                iced::Event::Window(iced::window::Event::Resized(size)) => Some(Msg::Resized(size)),
                 // nel campo di scrittura il Ctrl-V lo cattura text_input (on_paste)
                 iced::Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
                     if status == iced::event::Status::Ignored
@@ -603,7 +678,10 @@ impl Gui {
         }
         // il tema Omarchy si ricontrolla ogni 2s; con qualcuno che scrive
         // ogni 400 ms, per i puntini e perché il «sta scrivendo» scada
-        let every = if matches!(self.phase, Phase::Connecting(..)) {
+        let every = if self.window.is_none() {
+            // senza finestra niente da animare: basta far scadere gli stati
+            Some(2000)
+        } else if matches!(self.phase, Phase::Connecting(..)) {
             // la rotella della schermata di avvio
             Some(80)
         } else if !self.app.typing.is_empty() || self.typing_sent.is_some() || self.app.read_mark_pending {
@@ -617,6 +695,61 @@ impl Gui {
             subs.push(iced::time::every(std::time::Duration::from_millis(ms)).map(|_| Msg::Tick));
         }
         Subscription::batch(subs)
+    }
+
+    /// Apre la finestra, o la porta a fuoco se è già aperta.
+    fn show_window(&mut self) -> Task<Msg> {
+        if let Some(id) = self.window {
+            focus_existing(app_id());
+            return Task::batch([iced::window::minimize(id, false), iced::window::gain_focus(id)]);
+        }
+        let (id, open) = iced::window::open(iced::window::Settings {
+            size: self.window_size,
+            // la × la gestisce `close_window`: col daemon non chiuderebbe l'app
+            exit_on_close_request: false,
+            // la classe che Hyprland vede (regole finestra, scorciatoie)
+            #[cfg(target_os = "linux")]
+            platform_specific: iced::window::settings::PlatformSpecific {
+                application_id: app_id().into(),
+                ..Default::default()
+            },
+            ..Default::default()
+        });
+        self.window = Some(id);
+        self.focused = true;
+        self.send_presence();
+        self.app.away = false;
+        // la chat aperta torna in vista: quanto arrivato intanto è letto
+        self.read_open_chat();
+        open.map(|_| Msg::WindowOpened)
+    }
+
+    /// La × della finestra: l'app resta nella barra se può, altrimenti esce.
+    /// Sparisce davvero la finestra, non solo si nasconde (Wayland non lo
+    /// permette): iced libera anche la GPU, e riaprendo ricrea tutto.
+    fn close_window(&mut self, id: iced::window::Id) -> Task<Msg> {
+        if !(self.settings.background && tray::available()) {
+            return iced::exit();
+        }
+        self.stop_typing();
+        self.window = None;
+        self.focused = false;
+        self.send_presence();
+        // come per l'ambiente non in vista: i nuovi arrivati restano da leggere
+        self.app.away = true;
+        self.anim_visible.clear();
+        iced::window::close(id)
+    }
+
+    /// Segna come letta la chat aperta, se ha messaggi nuovi.
+    fn read_open_chat(&mut self) {
+        let back = self.app.current_chat().filter(|d| d.unread > 0).map(|d| d.peer_ref);
+        if let (Some(chat), Some(req)) = (back, self.req()) {
+            rondine::sync::mark_read(&req, chat);
+            if let Some(d) = self.app.contacts.iter_mut().find(|d| model::same_peer(d.peer_id, chat.id)) {
+                d.unread = 0;
+            }
+        }
     }
 
     fn req(&self) -> Option<tokio::sync::mpsc::UnboundedSender<Request>> {
@@ -666,6 +799,17 @@ impl Gui {
                 }
                 return Task::none();
             }
+            Msg::CloseRequested(id) => self.close_window(id),
+            Msg::WindowOpened => Task::none(),
+            Msg::Resized(size) => {
+                self.window_size = size;
+                return Task::none();
+            }
+            Msg::Background(on) => {
+                self.settings.background = on;
+                self.settings.save();
+                Task::none()
+            }
             Msg::Notify(on) => {
                 self.settings.notify = on;
                 self.settings.save();
@@ -707,11 +851,19 @@ impl Gui {
             Msg::Net(c) => match c.take() {
                 // click su una notifica dell'altro ambiente: ci si sposta lì
                 Some((env, NetEvent::OpenPeer(pid))) => {
+                    let show = self.show_window();
                     let switch = self.switch_env(env);
-                    Task::batch([switch, self.open_chat(pid)])
+                    Task::batch([show, switch, self.open_chat(pid)])
                 }
+                Some((_, NetEvent::Window(cmd))) => match (cmd, self.window) {
+                    (WindowCmd::Quit, _) => iced::exit(),
+                    (WindowCmd::Toggle, Some(id)) if self.focused => self.close_window(id),
+                    _ => self.show_window(),
+                },
                 Some((env, ev)) => {
-                    let task = self.in_env(env, |g| g.on_net(ev));
+                    // un link da un'altra istanza vuole la finestra davanti
+                    let show = if matches!(ev, NetEvent::Link(_)) { self.show_window() } else { Task::none() };
+                    let task = Task::batch([show, self.in_env(env, |g| g.on_net(ev))]);
                     // è arrivata una pagina più vecchia: forse c'è il messaggio cercato
                     Task::batch([task, self.continue_jump()])
                 }
@@ -856,11 +1008,28 @@ impl Gui {
                 return operation::scroll_to(HISTORY, scrollable::AbsoluteOffset { x: None, y: Some(from_bottom) });
             }
             Msg::Select(id) => {
-                self.app.msg_cursor = if self.app.msg_cursor == Some(id) { None } else { Some(id) };
-                self.app.disarm_delete();
+                // la barra delle azioni sposta i messaggi (la cronologia è ancorata
+                // in fondo): selezionare subito farebbe scappare la bolla da sotto
+                // il mouse e il secondo click del doppio click mancherebbe. Si
+                // aspetta che la finestra del doppio click passi.
+                self.pending_select = Some(id);
+                Task::perform(
+                    async move {
+                        tokio::time::sleep(DOUBLE_CLICK).await;
+                        id
+                    },
+                    Msg::SelectConfirm,
+                )
+            }
+            Msg::SelectConfirm(id) => {
+                if self.pending_select.take() == Some(id) {
+                    self.app.msg_cursor = if self.app.msg_cursor == Some(id) { None } else { Some(id) };
+                    self.app.disarm_delete();
+                }
                 Task::none()
             }
             Msg::Reply(id) => {
+                self.pending_select = None;
                 self.app.replying = Some(id);
                 self.app.editing = None;
                 self.app.msg_cursor = None;
@@ -1047,13 +1216,16 @@ impl Gui {
                 self.app.set_level = false;
                 Task::none()
             }
-            Msg::SendSticker(i) => {
-                let media = self
-                    .app
-                    .open_set
-                    .and_then(|id| self.app.set_docs.get(&id))
-                    .and_then(|docs| docs.get(i))
-                    .cloned();
+            Msg::SetShown(id) => {
+                self.sets_shown.insert(id);
+                Task::none()
+            }
+            Msg::SetHidden(id) => {
+                self.sets_shown.remove(&id);
+                Task::none()
+            }
+            Msg::SendSticker(set_id, i) => {
+                let media = self.app.set_docs.get(&set_id).and_then(|docs| docs.get(i)).cloned();
                 if let (Some(media), Some(chat), Some(req)) =
                     (media, self.app.current_chat(), self.req())
                 {
@@ -1090,7 +1262,7 @@ impl Gui {
                 let stamp = style::omarchy_stamp();
                 if stamp != self.theme_stamp {
                     self.theme_stamp = stamp;
-                    apply_theme(self.settings.active_theme());
+                    apply_theme(&self.settings);
                 }
                 Task::none()
             }
@@ -1289,7 +1461,7 @@ impl Gui {
                     self.settings.style = s;
                 }
                 style::set_wa(s == UiStyle::WhatsApp);
-                apply_theme(self.settings.active_theme());
+                apply_theme(&self.settings);
                 self.theme_stamp = style::omarchy_stamp();
                 self.settings.save();
                 Task::none()
@@ -1391,8 +1563,31 @@ impl Gui {
             Msg::SetTheme(choice) => {
                 // il tema vale solo per lo stile in uso
                 *self.settings.active_theme_mut() = choice;
-                apply_theme(choice);
+                apply_theme(&self.settings);
                 self.theme_stamp = style::omarchy_stamp();
+                self.settings.save();
+                Task::none()
+            }
+            Msg::SetAccent(rgb) => {
+                *self.settings.active_accent_mut() = rgb;
+                apply_theme(&self.settings);
+                self.settings.save();
+                Task::none()
+            }
+            Msg::SetSquare(on) => {
+                self.settings.square = on;
+                style::set_square(on);
+                self.settings.save();
+                Task::none()
+            }
+            Msg::SetFlat(on) => {
+                self.settings.flat = on;
+                style::set_flat_mode(on);
+                self.settings.save();
+                Task::none()
+            }
+            Msg::SetVectorIcons(on) => {
+                self.settings.vettoriali = on;
                 self.settings.save();
                 Task::none()
             }
@@ -1447,7 +1642,7 @@ impl Gui {
                 self.settings.save();
                 // il segno «tema» cambia stile e tema subito
                 style::set_wa(self.settings.layout() == UiStyle::WhatsApp);
-                apply_theme(self.settings.active_theme());
+                apply_theme(&self.settings);
                 self.theme_stamp = style::omarchy_stamp();
                 Task::none()
             }
@@ -1466,7 +1661,7 @@ impl Gui {
                 self.settings.unified = on;
                 self.settings.save();
                 style::set_wa(self.settings.layout() == UiStyle::WhatsApp);
-                apply_theme(self.settings.active_theme());
+                apply_theme(&self.settings);
                 self.theme_stamp = style::omarchy_stamp();
                 Task::none()
             }
@@ -1797,6 +1992,29 @@ impl Gui {
             if let Some(docs) = self.app.open_set.and_then(|id| self.app.set_docs.get(&id)).cloned() {
                 self.app.ensure_previews(&req, docs.iter());
             }
+        } else if self.app.show_sticker {
+            self.load_shown_sets(&req);
+        }
+    }
+
+    /// Nella lista dei set: il contenuto dei set in vista e le anteprime dei
+    /// primi sticker. Una richiesta sola per set, ripetuta se non risponde.
+    fn load_shown_sets(&mut self, req: &tokio::sync::mpsc::UnboundedSender<Request>) {
+        const RETRY: std::time::Duration = std::time::Duration::from_secs(10);
+        for id in self.sets_shown.clone() {
+            if let Some(docs) = self.app.set_docs.get(&id).cloned() {
+                self.app.ensure_previews(req, docs.iter().take(ui::GRID_COLS));
+                continue;
+            }
+            let asked = self.sets_asked.get(&id).is_some_and(|t| t.elapsed() < RETRY);
+            if asked || self.app.docs_cooling(id) {
+                continue;
+            }
+            let short = self.app.sets.as_ref().and_then(|s| s.iter().find(|s| s.set_id == id)).map(|s| s.short_name.clone());
+            if let Some(short) = short {
+                let _ = req.send(Request::SetDocs { set_id: id, short });
+                self.sets_asked.insert(id, std::time::Instant::now());
+            }
         }
     }
 
@@ -1892,6 +2110,8 @@ impl Gui {
                 Task::none()
             }
             NetEvent::OpenPeer(pid) => self.open_chat(pid),
+            // gestito prima di arrivare qui, non dipende dall'ambiente
+            NetEvent::Window(_) => Task::none(),
             NetEvent::Response(rondine::send::Response::Live(u)) => {
                 let Some(link) = &self.link else {
                     return Task::none();
@@ -2010,17 +2230,11 @@ impl Gui {
         self.parked = Some(p);
         self.env = to;
         // e quella di qua torna in vista: quanto arrivato intanto è letto
-        let back = self.app.current_chat().filter(|d| d.unread > 0).map(|d| d.peer_ref);
-        if let (Some(chat), Some(req)) = (back, self.req()) {
-            rondine::sync::mark_read(&req, chat);
-            if let Some(d) = self.app.contacts.iter_mut().find(|d| model::same_peer(d.peer_id, chat.id)) {
-                d.unread = 0;
-            }
-        }
+        self.read_open_chat();
         self.settings.style = to;
         self.settings.save();
         style::set_wa(self.settings.layout() == Env::WhatsApp);
-        apply_theme(self.settings.active_theme());
+        apply_theme(&self.settings);
         self.theme_stamp = style::omarchy_stamp();
         let mixed = self.settings.mixed();
         // quello che era aperto riguardava l'altro ambiente

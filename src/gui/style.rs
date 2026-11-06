@@ -105,6 +105,57 @@ pub const TELEGRAM_LIGHT: Pal = Pal {
     ],
 };
 
+/// Nero puro: per gli schermi OLED.
+pub const BLACK: Pal = Pal {
+    bg: color!(0x000000),
+    sidebar: color!(0x0a0a0a),
+    header: color!(0x0a0a0a),
+    bubble_in: color!(0x1a1a1a),
+    bubble_out: color!(0x1f3d5c),
+    accent: color!(0x4a9ee8),
+    text: color!(0xeeeeee),
+    muted: color!(0x8a8a8a),
+    link: color!(0x6cb6f2),
+    danger: color!(0xe5534b),
+    selected: color!(0x1f3d5c),
+    hover: color!(0x161616),
+    names: RONDINE.names,
+};
+
+/// Grigio scuro neutro.
+pub const GRAPHITE: Pal = Pal {
+    bg: color!(0x1c1c1e),
+    sidebar: color!(0x262628),
+    header: color!(0x262628),
+    bubble_in: color!(0x2f2f32),
+    bubble_out: color!(0x3d5a80),
+    accent: color!(0x6a9fd6),
+    text: color!(0xececec),
+    muted: color!(0x9a9aa0),
+    link: color!(0x7db4ee),
+    danger: color!(0xe5534b),
+    selected: color!(0x3a3a3e),
+    hover: color!(0x323235),
+    names: RONDINE.names,
+};
+
+/// Chiaro, color carta.
+pub const SEPIA: Pal = Pal {
+    bg: color!(0xefe6d2),
+    sidebar: color!(0xf7f0e0),
+    header: color!(0xf7f0e0),
+    bubble_in: color!(0xfbf6ea),
+    bubble_out: color!(0xe3d5a8),
+    accent: color!(0xb5733a),
+    text: color!(0x3b2f22),
+    muted: color!(0x8a7b66),
+    link: color!(0x9c5a22),
+    danger: color!(0xc0392b),
+    selected: color!(0xe2d3b0),
+    hover: color!(0xefe4cc),
+    names: TELEGRAM_LIGHT.names,
+};
+
 static PAL: RwLock<Pal> = RwLock::new(RONDINE);
 /// disposizione in stile WhatsApp (bolle con la punta, campo tondo…)
 static WA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -115,6 +166,40 @@ pub fn set_wa(on: bool) {
 
 pub fn wa() -> bool {
     WA.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// riquadri squadrati (come Omarchy) invece che stondati
+static SQUARE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_square(on: bool) {
+    SQUARE.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// il raggio degli angoli: quello chiesto, o 0 con i riquadri squadrati
+pub fn rad(r: f32) -> f32 {
+    if SQUARE.load(std::sync::atomic::Ordering::Relaxed) {
+        0.0
+    } else {
+        r
+    }
+}
+
+/// stile piatto: niente bolle né riquadri, i messaggi stanno sul fondo
+/// della cronologia e i pannelli si separano con un filo di 1px
+static FLAT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_flat_mode(on: bool) {
+    FLAT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn flat_mode() -> bool {
+    FLAT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// il filo che separa due pannelli nello stile piatto
+pub fn hairline() -> Color {
+    let p = p();
+    mix(p.bg, p.text, 0.10)
 }
 
 /// dimensione base del testo dell'app in pixel (default di iced): punto di
@@ -263,6 +348,27 @@ pub fn omarchy() -> Option<Pal> {
     })
 }
 
+fn luma(c: Color) -> f32 {
+    0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+}
+
+/// I colori dell'accento scelti sopra un tema: bottoni, link, bolle mie e
+/// voce selezionata prendono il colore, il resto resta del tema.
+pub fn with_accent(mut p: Pal, rgb: u32) -> Pal {
+    let a = Color::from_rgb8((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8);
+    p.accent = a;
+    if luma(p.bg) < 0.5 {
+        p.link = mix(a, Color::WHITE, 0.35);
+        p.bubble_out = mix(p.bg, a, 0.45);
+        p.selected = mix(p.sidebar, a, 0.4);
+    } else {
+        p.link = mix(a, Color::BLACK, 0.2);
+        p.bubble_out = mix(Color::WHITE, a, 0.2);
+        p.selected = mix(Color::WHITE, a, 0.18);
+    }
+    p
+}
+
 pub fn name_color(seed: &str) -> Color {
     let h = seed.bytes().fold(0u32, |a, b| a.wrapping_mul(31).wrapping_add(b as u32));
     let names = p().names;
@@ -297,15 +403,30 @@ pub fn fill(c: Color) -> impl Fn(&Theme) -> container::Style {
 pub fn bubble(outgoing: bool, selected: bool, tail: bool) -> impl Fn(&Theme) -> container::Style {
     move |_| {
         let p = p();
+        if flat_mode() {
+            // senza riquadri: il messaggio sta sul fondo della cronologia,
+            // le mie righe hanno solo un velo del colore delle mie bolle
+            let bg = match (selected, outgoing) {
+                (true, _) => mix(p.bg, p.accent, 0.20),
+                (false, true) => mix(p.bg, bubble_out(&p), 0.35),
+                (false, false) => p.bg,
+            };
+            return container::Style {
+                background: Some(Background::Color(bg)),
+                text_color: Some(p.text),
+                border: border::rounded(rad(6.0)),
+                ..Default::default()
+            };
+        }
         let radius = if wa() {
-            let r = border::radius(8);
+            let r = border::radius(rad(8.0));
             match (tail, outgoing) {
                 (true, true) => r.top_right(0),
                 (true, false) => r.top_left(0),
                 _ => r,
             }
         } else {
-            border::radius(12)
+            border::radius(rad(12.0))
         };
         container::Style {
             background: Some(Background::Color(if outgoing { bubble_out(&p) } else { p.bubble_in })),
@@ -324,7 +445,8 @@ pub fn pill(c: Color) -> impl Fn(&Theme) -> container::Style {
     move |_| container::Style {
         background: Some(Background::Color(c)),
         text_color: Some(p().text),
-        border: border::rounded(10),
+        // piatto: badge e pillole quasi squadrati, come i riquadri di Omarchy
+        border: border::rounded(rad(if flat_mode() { 4.0 } else { 10.0 })),
         ..Default::default()
     }
 }
@@ -333,7 +455,7 @@ pub fn avatar(c: Color) -> impl Fn(&Theme) -> container::Style {
     move |_| container::Style {
         background: Some(Background::Color(c)),
         text_color: Some(Color::WHITE),
-        border: border::rounded(100),
+        border: border::rounded(rad(100.0)),
         ..Default::default()
     }
 }
@@ -342,10 +464,17 @@ pub fn avatar(c: Color) -> impl Fn(&Theme) -> container::Style {
 pub fn chat_item(open: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
     move |_, status| {
         let p = p();
+        // piatto: la voce aperta è un velo d'accento, il passaggio appena
+        // percettibile, senza riquadri
+        let (open_c, hover_c) = if flat_mode() {
+            (mix(p.sidebar, p.accent, 0.18), mix(p.sidebar, p.text, 0.07))
+        } else {
+            (p.selected, p.hover)
+        };
         button::Style {
             background: Some(Background::Color(match (open, status) {
-                (true, _) => p.selected,
-                (false, button::Status::Hovered | button::Status::Pressed) => p.hover,
+                (true, _) => open_c,
+                (false, button::Status::Hovered | button::Status::Pressed) => hover_c,
                 _ => p.sidebar,
             })),
             text_color: p.text,
@@ -367,7 +496,7 @@ pub fn flat(active: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
                 _ => None,
             },
             text_color: p.text,
-            border: border::rounded(8),
+            border: border::rounded(rad(8.0)),
             ..Default::default()
         }
     }
@@ -381,7 +510,7 @@ pub fn primary(_: &Theme, status: button::Status) -> button::Style {
             _ => p.accent,
         })),
         text_color: Color::WHITE,
-        border: border::rounded(8),
+        border: border::rounded(rad(8.0)),
         ..Default::default()
     }
 }
@@ -390,15 +519,30 @@ pub fn primary(_: &Theme, status: button::Status) -> button::Style {
 pub fn chip(on: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
     move |_, status| {
         let p = p();
-        let bg = match (on, status) {
-            (true, _) => mix(p.sidebar, p.accent, 0.3),
-            (false, button::Status::Hovered | button::Status::Pressed) => p.hover,
-            _ => mix(p.sidebar, p.text, 0.08),
+        // piatto: niente pillole, i filtri sono parole accese dall'accento
+        let (bg, fg) = if flat_mode() {
+            (
+                match (on, status) {
+                    (true, _) => mix(p.sidebar, p.accent, 0.16),
+                    (false, button::Status::Hovered | button::Status::Pressed) => p.hover,
+                    _ => Color::TRANSPARENT,
+                },
+                if on { mix(p.accent, p.text, 0.35) } else { p.muted },
+            )
+        } else {
+            (
+                match (on, status) {
+                    (true, _) => mix(p.sidebar, p.accent, 0.3),
+                    (false, button::Status::Hovered | button::Status::Pressed) => p.hover,
+                    _ => mix(p.sidebar, p.text, 0.08),
+                },
+                if on { mix(p.accent, p.text, 0.35) } else { p.muted },
+            )
         };
         button::Style {
             background: Some(Background::Color(bg)),
-            text_color: if on { mix(p.accent, p.text, 0.35) } else { p.muted },
-            border: border::rounded(14),
+            text_color: fg,
+            border: border::rounded(rad(if flat_mode() { 4.0 } else { 14.0 })),
             ..Default::default()
         }
     }
@@ -413,7 +557,7 @@ pub fn send_round(_: &Theme, status: button::Status) -> button::Style {
             _ => p.accent,
         })),
         text_color: Color::WHITE,
-        border: border::rounded(100),
+        border: border::rounded(rad(100.0)),
         ..Default::default()
     }
 }
@@ -422,8 +566,22 @@ pub fn danger(_: &Theme, _: button::Status) -> button::Style {
     button::Style {
         background: Some(Background::Color(p().danger)),
         text_color: Color::WHITE,
-        border: border::rounded(8),
+        border: border::rounded(rad(8.0)),
         ..Default::default()
+    }
+}
+
+/// il campo nudo dello stile piatto: nessun riquadro, solo il testo sul
+/// pannello (composer e ricerca)
+pub fn input_bare(_: &Theme, _: text_input::Status) -> text_input::Style {
+    let p = p();
+    text_input::Style {
+        background: Background::Color(Color::TRANSPARENT),
+        border: Border::default(),
+        icon: p.muted,
+        placeholder: p.muted,
+        value: p.text,
+        selection: mix(p.selected, p.accent, 0.4),
     }
 }
 
@@ -431,16 +589,37 @@ pub fn danger(_: &Theme, _: button::Status) -> button::Style {
 /// accende con il fuoco
 pub fn input(_: &Theme, status: text_input::Status) -> text_input::Style {
     let p = p();
+    let focused = matches!(status, text_input::Status::Focused { .. });
+    if flat_mode() {
+        // una riga di testo sul pannello: solo il fuoco la accende
+        let edge = match status {
+            text_input::Status::Focused { .. } => p.accent,
+            text_input::Status::Hovered => mix(p.bg, p.text, 0.22),
+            _ => mix(p.bg, p.text, 0.10),
+        };
+        return text_input::Style {
+            background: Background::Color(mix(p.bg, p.text, 0.04)),
+            border: Border {
+                radius: border::radius(rad(4.0)),
+                width: if focused { 1.0 } else { 0.0 },
+                color: edge,
+            },
+            icon: p.muted,
+            placeholder: p.muted,
+            value: p.text,
+            selection: mix(p.selected, p.accent, 0.4),
+        };
+    }
     let edge = match status {
         text_input::Status::Focused { .. } => p.accent,
         text_input::Status::Hovered => mix(p.selected, p.text, 0.2),
         _ => p.selected,
     };
-    let (fill, radius) = if wa() { (p.header, 20) } else { (mix(p.bg, Color::BLACK, 0.15), 12) };
+    let (fill, radius) = if wa() { (p.header, 20.0) } else { (mix(p.bg, Color::BLACK, 0.15), 12.0) };
     text_input::Style {
         background: Background::Color(fill),
         border: Border {
-            radius: border::radius(radius),
+            radius: border::radius(rad(radius)),
             width: 1.0,
             color: edge,
         },
@@ -460,7 +639,7 @@ pub fn quote_box(outgoing: bool) -> impl Fn(&Theme) -> container::Style {
         container::Style {
             background: Some(Background::Color(mix(base, Color::BLACK, 0.28))),
             text_color: Some(p.text),
-            border: border::rounded(8),
+            border: border::rounded(rad(8.0)),
             ..Default::default()
         }
     }

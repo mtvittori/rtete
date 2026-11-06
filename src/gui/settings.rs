@@ -25,6 +25,12 @@ pub enum ThemeChoice {
     WhatsApp,
     /// il tema chiaro di Telegram
     TelegramLight,
+    /// nero puro, per gli schermi OLED
+    Black,
+    /// grigio scuro neutro
+    Graphite,
+    /// chiaro, color carta
+    Sepia,
 }
 
 impl ThemeChoice {
@@ -34,6 +40,9 @@ impl ThemeChoice {
             ThemeChoice::Rondine => "rondine",
             ThemeChoice::WhatsApp => "whatsapp",
             ThemeChoice::TelegramLight => "telegram_chiaro",
+            ThemeChoice::Black => "nero",
+            ThemeChoice::Graphite => "grafite",
+            ThemeChoice::Sepia => "sepia",
         }
     }
 
@@ -43,6 +52,9 @@ impl ThemeChoice {
             "rondine" | "rtete" => Some(ThemeChoice::Rondine),
             "whatsapp" => Some(ThemeChoice::WhatsApp),
             "telegram_chiaro" => Some(ThemeChoice::TelegramLight),
+            "nero" => Some(ThemeChoice::Black),
+            "grafite" => Some(ThemeChoice::Graphite),
+            "sepia" => Some(ThemeChoice::Sepia),
             _ => None,
         }
     }
@@ -115,6 +127,8 @@ pub struct Settings {
     pub notify: bool,
     /// il testo del messaggio nella notifica (altrimenti solo «nuovo messaggio»)
     pub notify_text: bool,
+    /// chiudere la finestra lascia Rondine attiva, con l'icona nella barra
+    pub background: bool,
     /// anteprime delle foto scaricate da sole (altrimenti al click)
     pub auto_photos: bool,
     /// miniature dei video
@@ -143,6 +157,17 @@ pub struct Settings {
     pub show_typing: bool,
     pub style_mix: UiStyle,
     pub theme_mix: ThemeChoice,
+    /// colore d'accento scelto (0xRRGGBB) sopra il tema, uno per tema come
+    /// `theme`, `theme_wa` e `theme_mix`; `None` = quello del tema
+    pub accent: Option<u32>,
+    pub accent_wa: Option<u32>,
+    pub accent_mix: Option<u32>,
+    /// riquadri squadrati (come Omarchy) invece che stondati
+    pub square: bool,
+    /// stile piatto: niente bolle né riquadri, i pannelli divisi da un filo
+    pub flat: bool,
+    /// icone vettoriali (spillo, campana) invece delle emoji del sistema
+    pub vettoriali: bool,
 }
 
 /// Avviata con `--telegram` o `--whatsapp`: un solo ambiente, come
@@ -187,6 +212,7 @@ impl Default for Settings {
             gpu: true,
             notify: true,
             notify_text: true,
+            background: true,
             auto_photos: true,
             video_thumbs: true,
             avatars: true,
@@ -201,6 +227,12 @@ impl Default for Settings {
             show_typing: true,
             style_mix: UiStyle::Telegram,
             theme_mix: ThemeChoice::Omarchy,
+            accent: None,
+            accent_wa: None,
+            accent_mix: None,
+            square: false,
+            flat: false,
+            vettoriali: true,
         }
     }
 }
@@ -268,6 +300,27 @@ impl Settings {
         }
     }
 
+    /// l'accento scelto per lo stile in uso
+    pub fn active_accent(&self) -> Option<u32> {
+        if !self.per_env() {
+            return self.accent_mix;
+        }
+        match self.style {
+            UiStyle::Telegram => self.accent,
+            UiStyle::WhatsApp => self.accent_wa,
+        }
+    }
+
+    pub fn active_accent_mut(&mut self) -> &mut Option<u32> {
+        if !self.per_env() {
+            return &mut self.accent_mix;
+        }
+        match self.style {
+            UiStyle::Telegram => &mut self.accent,
+            UiStyle::WhatsApp => &mut self.accent_wa,
+        }
+    }
+
     /// cosa scaricare da solo, per lo stato condiviso
     pub fn media_prefs(&self) -> rondine::app::MediaPrefs {
         rondine::app::MediaPrefs {
@@ -309,6 +362,7 @@ impl Settings {
                 ("gpu", v) => s.gpu = v == "true",
                 ("notifiche", v) => s.notify = v == "true",
                 ("notifiche_testo", v) => s.notify_text = v == "true",
+                ("in_background", v) => s.background = v == "true",
                 ("foto_auto", v) => s.auto_photos = v == "true",
                 ("miniature_video", v) => s.video_thumbs = v == "true",
                 ("foto_profilo", v) => s.avatars = v == "true",
@@ -333,6 +387,12 @@ impl Settings {
                 }
                 ("stile_feed", v) => s.style_mix = if v == "whatsapp" { UiStyle::WhatsApp } else { UiStyle::Telegram },
                 ("tema_feed", v) => s.theme_mix = ThemeChoice::from_code(v).unwrap_or(s.theme_mix),
+                ("accento", v) => s.accent = parse_accent(v),
+                ("accento_whatsapp", v) => s.accent_wa = parse_accent(v),
+                ("accento_feed", v) => s.accent_mix = parse_accent(v),
+                ("angoli", v) => s.square = v == "squadrati",
+                ("piatto", v) => s.flat = v == "true",
+                ("icone", v) => s.vettoriali = v != "emoji",
                 ("lingua", v) => s.lang = LangChoice(Lang::from_code(v)),
                 ("cache_mb", v) => {
                     if let Ok(n) = v.parse::<u32>() {
@@ -353,8 +413,14 @@ impl Settings {
             let mut s = self.clone();
             s.style = disk.style;
             match env {
-                UiStyle::Telegram => s.theme_wa = disk.theme_wa,
-                UiStyle::WhatsApp => s.theme = disk.theme,
+                UiStyle::Telegram => {
+                    s.theme_wa = disk.theme_wa;
+                    s.accent_wa = disk.accent_wa;
+                }
+                UiStyle::WhatsApp => {
+                    s.theme = disk.theme;
+                    s.accent = disk.accent;
+                }
             }
             return s.write();
         }
@@ -379,7 +445,8 @@ impl Settings {
                  foto_auto = {}\nminiature_video = {}\nfoto_profilo = {}\nmisura_foto = {}\ncache_mb = {}\nlingua = {}\n\
                  stile = {style}\ntema_whatsapp = {}\npreferite = {}\nbarra_ambienti = {}\n\
                  feed_unico = {}\nstile_feed = {}\ntema_feed = {}\nsegno_feed = {}\ndisposizione_feed = {}\n\
-                 mostra_online = {}\nmostra_scrivo = {}\nfont = {}\npeso_font = {}\nscala_testo = {:.2}\n",
+                 mostra_online = {}\nmostra_scrivo = {}\nfont = {}\npeso_font = {}\nscala_testo = {:.2}\n\
+                 accento = {}\naccento_whatsapp = {}\naccento_feed = {}\nangoli = {}\npiatto = {}\nicone = {}\nin_background = {}\n",
                 self.scale,
                 self.links_in_app,
                 self.gpu,
@@ -408,9 +475,26 @@ impl Settings {
                 self.font.as_deref().unwrap_or_default(),
                 self.font_weight,
                 self.text_scale,
+                fmt_accent(self.accent),
+                fmt_accent(self.accent_wa),
+                fmt_accent(self.accent_mix),
+                if self.square { "squadrati" } else { "tondi" },
+                self.flat,
+                if self.vettoriali { "vettoriali" } else { "emoji" },
+                self.background,
             ),
         );
     }
+}
+
+/// `#rrggbb` → 0xRRGGBB; qualsiasi altra cosa (anche «tema») = nessun accento
+fn parse_accent(v: &str) -> Option<u32> {
+    let h = v.trim().strip_prefix('#')?;
+    (h.len() == 6).then(|| u32::from_str_radix(h, 16).ok()).flatten()
+}
+
+fn fmt_accent(a: Option<u32>) -> String {
+    a.map_or_else(|| "tema".to_string(), |c| format!("#{c:06x}"))
 }
 
 /// Chi apre oggi i link `tg://` (il .desktop registrato in xdg-mime).

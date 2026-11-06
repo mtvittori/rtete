@@ -90,6 +90,20 @@ il suo tema; i link `tg://` vanno a quella con Telegram. Se è già aperta
 la finestra con tutti e due, si porta a fuoco quella (userebbero le
 stesse sessioni).
 
+## Stile piatto
+
+In Impostazioni → Aspetto, sotto **Angoli**, si sceglie la **disposizione
+dei messaggi**: *A bolle* (com'era) o *Piatto*. Piatto toglie i riquadri
+alle bolle: i messaggi in arrivo stanno sul fondo della cronologia e solo
+i miei hanno un velo di colore; barra e campo di scrittura diventano una
+riga nuda, i pannelli si dividono con un filo di 1 px, la voce aperta è
+un velo d'accento. La scelta sta in `~/.config/rondine/gui.conf`
+(`piatto = true`) e vale per tutti gli stili, Telegram e WhatsApp.
+
+Vicino c'è **Icone**: *Vettoriali* (predefinito) disegna spillo e campana
+silenziata con lo stesso tratto delle spunte, uguali su ogni sistema;
+*Emoji* usa quelli del sistema, come prima.
+
 ## Stile WhatsApp
 
 In Impostazioni → Aspetto si sceglie lo **stile**: Telegram (com'era) o

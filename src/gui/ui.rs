@@ -7,7 +7,7 @@ use rondine::model::MediaRef;
 use iced::font::Weight;
 use iced::widget::text::{self, Span};
 use iced::widget::{
-    button, column, container, image, mouse_area, rich_text, row, scrollable, space, span,
+    button, column, container, image, mouse_area, row, scrollable, space, span,
     text_input, Column, Row,
 };
 use iced::{Alignment, Center, Element, Fill, Font, Length};
@@ -17,6 +17,7 @@ use rondine::model::{self, HistoryRow, RowKind};
 use rondine::{tr, trf};
 
 use crate::net::Env;
+use crate::seltext::SelText;
 use crate::settings::EnvMark;
 use crate::style;
 use crate::settings::{ThemeChoice, UiStyle};
@@ -28,7 +29,9 @@ const BOLD: Font = Font {
 };
 const BUBBLE_W: f32 = 520.0;
 const STICKER_PX: f32 = 170.0;
-const GRID_COLS: usize = 6;
+pub const GRID_COLS: usize = 6;
+/// l'altezza di una riga di sticker: 76 della cella + 2 + 2 del bottone
+const STICKER_CELL: f32 = 80.0;
 /// caratteri della citazione sopra una risposta
 const QUOTE_CHARS: usize = 44;
 const SIDEBAR_W: f32 = 310.0;
@@ -99,11 +102,14 @@ pub fn view(g: &Gui) -> Element<'_, Msg> {
             }
             // finestra stretta: la lista diventa una colonna di avatar
             let compact = size.width < COMPACT_BELOW;
-            let main: Element<'_, Msg> = row![
-                sidebar(g, compact),
-                container(pane.push(right)).width(Fill).height(Fill)
-            ]
-            .into();
+            let mut main = row![sidebar(g, compact)];
+            // piatto: i pannelli si dividono con un filo, non col colore
+            if style::flat_mode() {
+                main = main.push(hairline());
+            }
+            let main: Element<'_, Msg> = main
+                .push(container(pane.push(right)).width(Fill).height(Fill))
+                .into();
             let mut layers = iced::widget::Stack::new().push(main);
             if let Some(what) = g.confirm {
                 layers = layers.push(confirm_dialog(g, what));
@@ -117,7 +123,11 @@ pub fn view(g: &Gui) -> Element<'_, Msg> {
     };
     // con WhatsApp: a sinistra la barra per passare da un ambiente all'altro
     if g.parked.is_some() && g.settings.env_rail && !g.settings.mixed() {
-        row![env_rail(g), content].into()
+        if style::flat_mode() {
+            row![env_rail(g), hairline(), content].into()
+        } else {
+            row![env_rail(g), content].into()
+        }
     } else {
         content
     }
@@ -204,7 +214,12 @@ fn env_rail(g: &Gui) -> Element<'_, Msg> {
     container(column![item(Env::Telegram), item(Env::WhatsApp)].spacing(10).padding([12, 0]))
         .width(72)
         .height(Fill)
-        .style(style::fill(style::mix(p.sidebar, iced::Color::BLACK, 0.3)))
+        // piatto: la barra resta del colore della lista, la stacca il filo
+        .style(style::fill(if style::flat_mode() {
+            p.sidebar
+        } else {
+            style::mix(p.sidebar, iced::Color::BLACK, 0.3)
+        }))
         .into()
 }
 
@@ -649,11 +664,20 @@ fn sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
                 .width(Fill)
                 .clip(true),
         );
+        // spillo e campana: vettoriali come le spunte, o le emoji del sistema
         if d.muted {
-            bottom = bottom.push(text("🔕").size(11));
+            bottom = bottom.push(if g.settings.vettoriali {
+                crate::glyphs::bell_off(p.muted, 13.0)
+            } else {
+                text("🔕").size(11).into()
+            });
         }
         if d.pinned {
-            bottom = bottom.push(text("📌").size(11));
+            bottom = bottom.push(if g.settings.vettoriali {
+                crate::glyphs::pin(p.muted, 13.0)
+            } else {
+                text("📌").size(11).into()
+            });
         }
         if d.unread > 0 {
             bottom = bottom.push(badge(d.unread.to_string()));
@@ -675,7 +699,7 @@ fn sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
             .on_right_press(Msg::ChatMenu(Some(d.peer_id))),
         );
         if g.chat_menu == Some(d.peer_id) {
-            list = list.push(chat_menu(d, favorite(d), here));
+            list = list.push(chat_menu(d, favorite(d), g.settings.vettoriali, here));
         }
     }
     let gear = button(text("⚙").size(18))
@@ -687,7 +711,7 @@ fn sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
         .padding([6, 10])
         .style(style::flat(g.show_starred));
     let search = text_input(tr("Cerca chat…"), &g.filter).size(style::fs(style::BODY_PX))
-        .style(style::input)
+        .style(if style::flat_mode() { style::input_bare } else { style::input })
         .on_input(Msg::Filter)
         .padding(9);
     let head: Element<'_, Msg> = if compact {
@@ -719,7 +743,15 @@ fn sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
         ]
         .spacing(4)
         .wrap();
-        let top: Element<'_, Msg> = if wa {
+        let top: Element<'_, Msg> = if style::flat_mode() {
+            // piatto: la ricerca è una riga nuda, con un filo sotto
+            column![
+                row![search, star, gear].spacing(4).align_y(Center),
+                container(space()).height(1).style(style::fill(style::hairline())),
+            ]
+            .spacing(8)
+            .into()
+        } else if wa {
             // WhatsApp: il titolo grande e le icone a destra, la ricerca sotto
             column![
                 row![text(tr("Chat")).size(style::fs(22.0)).font(BOLD).width(Fill), star, gear].spacing(2).align_y(Center),
@@ -756,11 +788,21 @@ fn env_badge<'a>(face: Element<'a, Msg>, env: Env, size: f32) -> Element<'a, Msg
 }
 
 /// Il menu di una chat della lista (tasto destro), aperto sotto la voce.
-fn chat_menu<'a>(d: &model::DialogInfo, favorite: bool, here: impl Fn(Msg) -> Msg) -> Element<'a, Msg> {
+fn chat_menu<'a>(d: &model::DialogInfo, favorite: bool, vettoriali: bool, here: impl Fn(Msg) -> Msg) -> Element<'a, Msg> {
     let p = style::p();
     let pid = d.peer_id;
-    let item = |icon: &'static str, label: &'static str, m: Msg| -> Element<'a, Msg> {
-        button(row![text(icon).size(style::BODY_PX).width(24), text(label).size(style::fs(14.0))].spacing(8).align_y(Center))
+    // un'icona della colonna di sinistra: vettoriale dove c'è, emoji altrove
+    let icon = |emoji: &'static str, vector: Option<fn(iced::Color, f32) -> Element<'a, Msg>>| -> Element<'a, Msg> {
+        match (vettoriali, vector) {
+            (true, Some(v)) => container(v(p.muted, 16.0))
+                .width(24)
+                .align_x(iced::Center)
+                .into(),
+            _ => text(emoji).size(style::BODY_PX).width(24).into(),
+        }
+    };
+    let item = |ico: Element<'a, Msg>, label: &'static str, m: Msg| -> Element<'a, Msg> {
+        button(row![ico, text(label).size(style::fs(14.0))].spacing(8).align_y(Center))
             .on_press(here(m))
             .width(Fill)
             .padding([6, 12])
@@ -769,11 +811,11 @@ fn chat_menu<'a>(d: &model::DialogInfo, favorite: bool, here: impl Fn(Msg) -> Ms
     };
     let unread = d.unread > 0 || d.unread_mark;
     let mut col = column![
-        item("📦", if d.archived { tr("Togli dall'archivio") } else { tr("Archivia") }, Msg::ChatDo(pid, model::ChatAction::Archive(!d.archived))),
-        item("📌", if d.pinned { tr("Non fissare") } else { tr("Fissa in alto") }, Msg::ChatDo(pid, model::ChatAction::Pin(!d.pinned))),
-        item("🔕", if d.muted { tr("Riattiva le notifiche") } else { tr("Silenzia le notifiche") }, Msg::ChatDo(pid, model::ChatAction::Mute(!d.muted))),
-        item("●", if unread { tr("Segna come letta") } else { tr("Segna come da leggere") }, Msg::ChatDo(pid, model::ChatAction::MarkUnread(!unread))),
-        item("⭐", if favorite { tr("Togli dalle preferite") } else { tr("Aggiungi alle preferite") }, Msg::ToggleFavorite(pid)),
+        item(icon("📦", None), if d.archived { tr("Togli dall'archivio") } else { tr("Archivia") }, Msg::ChatDo(pid, model::ChatAction::Archive(!d.archived))),
+        item(icon("📌", Some(crate::glyphs::pin)), if d.pinned { tr("Non fissare") } else { tr("Fissa in alto") }, Msg::ChatDo(pid, model::ChatAction::Pin(!d.pinned))),
+        item(icon("🔕", Some(crate::glyphs::bell_off)), if d.muted { tr("Riattiva le notifiche") } else { tr("Silenzia le notifiche") }, Msg::ChatDo(pid, model::ChatAction::Mute(!d.muted))),
+        item(icon("●", None), if unread { tr("Segna come letta") } else { tr("Segna come da leggere") }, Msg::ChatDo(pid, model::ChatAction::MarkUnread(!unread))),
+        item(icon("⭐", None), if favorite { tr("Togli dalle preferite") } else { tr("Aggiungi alle preferite") }, Msg::ToggleFavorite(pid)),
     ]
     .spacing(1);
     col = col.push(
@@ -823,7 +865,7 @@ fn avatar<'a>(app: &App, d: &model::DialogInfo, size: f32) -> Element<'a, Msg> {
             .width(size)
             .height(size)
             .content_fit(iced::ContentFit::Cover)
-            .border_radius(size / 2.0)
+            .border_radius(style::rad(size / 2.0))
             .into(),
         None => initial(&d.name, size),
     };
@@ -837,7 +879,7 @@ fn avatar<'a>(app: &App, d: &model::DialogInfo, size: f32) -> Element<'a, Msg> {
         .style(move |_: &iced::Theme| iced::widget::container::Style {
             background: Some(iced::Background::Color(p.names[1])),
             border: iced::Border {
-                radius: (size * 0.14).into(),
+                radius: style::rad(size * 0.14).into(),
                 width: 2.0,
                 color: p.sidebar,
             },
@@ -883,7 +925,14 @@ fn header_style(g: &Gui) -> impl Fn(&iced::Theme) -> container::Style {
             text_color: Some(iced::Color::WHITE),
             ..Default::default()
         },
-        None => style::fill(style::p().header)(t),
+        None => {
+            // piatto: la barra è lo stesso fondo della cronologia
+            if style::flat_mode() {
+                style::fill(style::p().bg)(t)
+            } else {
+                style::fill(style::p().header)(t)
+            }
+        }
     }
 }
 
@@ -919,6 +968,15 @@ fn initial<'a>(name: &str, size: f32) -> Element<'a, Msg> {
 }
 
 // ------------------------------------------------------------------- chat
+
+/// il filo di 1px tra due pannelli, nello stile piatto
+fn hairline<'a>() -> Element<'a, Msg> {
+    container(space())
+        .width(1)
+        .height(Fill)
+        .style(style::fill(style::hairline()))
+        .into()
+}
 
 fn chat(g: &Gui) -> Element<'_, Msg> {
     let app = &g.app;
@@ -956,7 +1014,12 @@ fn chat(g: &Gui) -> Element<'_, Msg> {
     .width(Fill)
     .style(header_style(g));
 
-    let mut body = column![header, history(g)];
+    let mut body = column![header];
+    // piatto: un filo al posto del cambio di colore sotto la barra
+    if style::flat_mode() {
+        body = body.push(container(space()).height(1).style(style::fill(style::hairline())));
+    }
+    body = body.push(history(g));
     // il pannello sale e scende: resta nel layout finché l'animazione corre
     let panel_h = g.panel.interpolate(0.0, 300.0, g.now);
     if panel_h > 0.5 {
@@ -1053,7 +1116,12 @@ fn history(g: &Gui) -> Element<'_, Msg> {
                 container(
                     container(text(day_label(d)).size(style::fs(12.0)))
                         .padding([3, 10])
-                        .style(style::pill(style::p().bubble_in)),
+                        // piatto: nessuna pillola, solo l'etichetta del giorno
+                        .style(style::pill(if style::flat_mode() {
+                            iced::Color::TRANSPARENT
+                        } else {
+                            style::p().bubble_in
+                        })),
                 )
                 .center_x(Fill)
                 .padding([10, 0]),
@@ -1071,7 +1139,13 @@ fn history(g: &Gui) -> Element<'_, Msg> {
         col = col.push(
             container(message(g, ring, r, first))
                 .id(format!("msg-{}", r.id))
-                .padding(iced::Padding::ZERO.top(if first { 10 } else { 2 })),
+                // piatto: i gruppi respirano di più, le righe di meno
+                .padding(iced::Padding::ZERO.top(match (style::flat_mode(), first) {
+                    (true, true) => 16,
+                    (true, false) => 3,
+                    (false, true) => 10,
+                    (false, false) => 2,
+                })),
         );
         prev = Some(r);
     }
@@ -1141,7 +1215,7 @@ fn message<'a>(
     // bolla è larga quanto il messaggio; media: l'ora va sotto
     content = match &r.kind {
         RowKind::Text(t) => content.push(
-            row![container(linked(t)).max_width(BUBBLE_W - 90.0), meta(g, r)]
+            row![container(bubble_text(t, r.id)).max_width(BUBBLE_W - 90.0), meta(g, r)]
                 .spacing(10)
                 .align_y(iced::Bottom),
         ),
@@ -1157,7 +1231,7 @@ fn message<'a>(
                 };
                 let line = container(space()).width(Fill).height(1).style(style::fill(iced::Color { a: 0.25, ..p.text }));
                 content = content.push(
-                    column![line, text(label).size(style::fs(11.0)).color(p.link), container(linked(&t.text)).max_width(BUBBLE_W - 30.0)]
+                    column![line, text(label).size(style::fs(11.0)).color(p.link), container(bubble_text(&t.text, r.id)).max_width(BUBBLE_W - 30.0)]
                         .spacing(4),
                 );
             }
@@ -1204,7 +1278,7 @@ fn message<'a>(
     } else {
         container(content)
             .max_width(BUBBLE_W)
-            .padding([7, 11])
+            .padding(if style::flat_mode() { [3, 7] } else { [7, 11] })
             .style(style::bubble(r.outgoing, selected || flashing, first))
             .into()
     };
@@ -1303,7 +1377,7 @@ fn animated<'a>(
     };
     let shown: Element<'a, Msg> = match handle {
         Some(h) => container(
-            image(h).width(px).content_fit(iced::ContentFit::Contain).border_radius(8),
+            image(h).width(px).content_fit(iced::ContentFit::Contain).border_radius(style::rad(8.0)),
         )
         .max_width(px)
         .max_height(px * 1.25)
@@ -1348,7 +1422,7 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
                 .interaction(iced::mouse::Interaction::Pointer)]
             .spacing(6);
             if !caption.is_empty() {
-                c = c.push(linked(caption));
+                c = c.push(bubble_text(caption, r.id));
             }
             c.into()
         }
@@ -1361,10 +1435,10 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
                     if *round {
                         img.height(px)
                             .content_fit(iced::ContentFit::Cover)
-                            .border_radius(px / 2.0)
+                            .border_radius(style::rad(px / 2.0))
                             .into()
                     } else {
-                        img.content_fit(iced::ContentFit::ScaleDown).border_radius(8).into()
+                        img.content_fit(iced::ContentFit::ScaleDown).border_radius(style::rad(8.0)).into()
                     }
                 }
                 None => container(text("🎥").size(40))
@@ -1380,7 +1454,7 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
                 .padding([10, 16])
                 .style(|_: &iced::Theme, _| button::Style {
                     background: Some(iced::Background::Color(iced::Color::from_rgba(0.0, 0.0, 0.0, 0.55))),
-                    border: iced::border::rounded(100),
+                    border: iced::border::rounded(style::rad(100.0)),
                     ..Default::default()
                 });
             let dur = container(text(model::fmt_secs(*seconds)).size(style::fs(11.0)).color(iced::Color::WHITE))
@@ -1393,11 +1467,11 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
             ]]
             .spacing(6);
             if !caption.is_empty() {
-                c = c.push(linked(caption));
+                c = c.push(bubble_text(caption, r.id));
             }
             c.into()
         }
-        RowKind::Text(t) => linked(t),
+        RowKind::Text(t) => bubble_text(t, r.id),
         RowKind::Sticker { media, emoji, animated } => match (animated, preview(app, media, STICKER_PX)) {
             (false, Some(img)) => img,
             (true, _) => column![
@@ -1437,7 +1511,7 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
                     .into()
             }));
             if !caption.is_empty() {
-                c = c.push(linked(caption));
+                c = c.push(bubble_text(caption, r.id));
             }
             c.into()
         }
@@ -1455,7 +1529,7 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
             .align_y(Center)]
             .spacing(6);
             if !caption.is_empty() {
-                c = c.push(linked(caption));
+                c = c.push(bubble_text(caption, r.id));
             }
             c.into()
         }
@@ -1472,7 +1546,7 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
             .align_y(Center)]
             .spacing(6);
             if !caption.is_empty() {
-                c = c.push(linked(caption));
+                c = c.push(bubble_text(caption, r.id));
             }
             c.into()
         }
@@ -1481,8 +1555,8 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
     }
 }
 
-/// testo con i link cliccabili (http/https, aperti con xdg-open)
-fn linked(t: &str) -> Element<'_, Msg> {
+/// testo con i link cliccabili (http/https, aperti con xdg-open), selezionabile
+fn sel_text(t: &str) -> SelText<'_, Msg> {
     let mut spans: Vec<Span<'_, String>> = Vec::new();
     let mut plain = 0;
     let mut i = 0;
@@ -1504,11 +1578,17 @@ fn linked(t: &str) -> Element<'_, Msg> {
     if plain < t.len() {
         spans.push(span(&t[plain..]));
     }
-    rich_text(spans).size(style::fs(style::BODY_PX))
-        .on_link_click(Msg::Link)
-        .color(style::p().text)
-        .wrapping(text::Wrapping::WordOrGlyph)
-        .into()
+    let p = style::p();
+    SelText::new(spans, style::fs(style::BODY_PX), p.text, iced::Color { a: 0.28, ..p.text }, Msg::Link)
+}
+
+fn linked(t: &str) -> Element<'_, Msg> {
+    sel_text(t).into()
+}
+
+/// Il testo di un messaggio: il click sul testo resta quello della bolla.
+fn bubble_text(t: &str, id: i32) -> Element<'_, Msg> {
+    sel_text(t).on_clicks(Msg::Select(id), Msg::Reply(id)).into()
 }
 
 /// la barra azioni sotto il messaggio selezionato
@@ -1647,6 +1727,61 @@ fn attachment(app: &App) -> Option<Element<'_, Msg>> {
 fn composer(app: &App, stickers: bool) -> Element<'_, Msg> {
     let attached = app.pending_photo.is_some() || app.pending_file.is_some();
     let placeholder = if attached { tr("Didascalia…") } else { tr("Scrivi un messaggio…") };
+    if style::flat_mode() {
+        // piatto: nessun riquadro, solo un filo sopra e il campo nudo;
+        // l'invio tondo compare quando c'è qualcosa da mandare
+        let p = style::p();
+        let mut left = Row::new().spacing(2).align_y(Center);
+        left = left.push(
+            button(text("📎").size(18))
+                .on_press(Msg::Attach)
+                .padding(6)
+                .style(style::flat(false)),
+        );
+        if stickers {
+            left = left.push(
+                button(text("😊").size(18))
+                    .on_press(Msg::Stickers)
+                    .padding(6)
+                    .style(style::flat(app.show_sticker)),
+            );
+        }
+        let can_send = !app.compose.trim().is_empty() || attached;
+        let send = if can_send {
+            container(text("➤").size(15).color(iced::Color::WHITE))
+                .center(30)
+                .style(style::pill(p.accent))
+        } else {
+            container(text("➤").size(15).color(p.muted)).center(30)
+        };
+        return column![
+            container(space())
+                .height(1)
+                .style(style::fill(style::hairline())),
+            container(
+                row![
+                    left,
+                    text_input(placeholder, &app.compose)
+                        .size(style::fs(style::BODY_PX))
+                        .style(style::input_bare)
+                        .id(COMPOSE)
+                        .on_input(Msg::Compose)
+                        .on_paste(Msg::Pasted)
+                        .on_submit(Msg::Submit)
+                        .padding([8, 10])
+                        .width(Fill),
+                    button(send)
+                        .on_press(Msg::Submit)
+                        .padding(0)
+                        .style(style::flat(false)),
+                ]
+                .spacing(6)
+                .align_y(Center),
+            )
+            .padding([8, 16]),
+        ]
+        .into();
+    }
     if style::wa() {
         // WhatsApp: emoji e allegato a sinistra, campo tondo, invio verde tondo
         let mut left = Row::new().spacing(8).align_y(Center);
@@ -1733,15 +1868,23 @@ fn stickers(app: &App, wa: bool) -> Element<'_, Msg> {
         None => match &app.sets {
             None => text(tr("carico i set…")).color(style::p().muted).into(),
             Some(sets) => {
+                // ogni set con i suoi primi sticker, scaricati quando entra in vista
                 let items = sets.iter().map(|s| {
-                    button(text(s.title.as_str()))
-                        .on_press(Msg::OpenSet(s.set_id))
-                        .width(Fill)
-                        .padding([6, 10])
-                        .style(style::flat(false))
+                    let id = s.set_id;
+                    let faces: Element<'_, Msg> = match app.set_docs.get(&id) {
+                        Some(docs) => sticker_line(app, id, 0, &docs[..docs.len().min(GRID_COLS)]).into(),
+                        None => space().height(STICKER_CELL).into(),
+                    };
+                    let title = button(row![text(s.title.as_str()).size(style::fs(13.0)).font(BOLD), text("›").size(style::fs(13.0))].spacing(6))
+                        .on_press(Msg::OpenSet(id))
+                        .padding([4, 6])
+                        .style(style::flat(false));
+                    iced::widget::sensor(column![title, faces].spacing(2))
+                        .on_show(move |_| Msg::SetShown(id))
+                        .on_hide(Msg::SetHidden(id))
                         .into()
                 });
-                scrollable(Column::with_children(items).spacing(2)).height(Fill).into()
+                scrollable(Column::with_children(items).spacing(8)).height(Fill).width(Fill).into()
             }
         },
         Some(set_id) => {
@@ -1753,23 +1896,7 @@ fn stickers(app: &App, wa: bool) -> Element<'_, Msg> {
                 Some(docs) => {
                     let mut rows = Column::new().spacing(4);
                     for (r, chunk) in docs.chunks(GRID_COLS).enumerate() {
-                        let mut line = Row::new().spacing(4);
-                        for (c, media) in chunk.iter().enumerate() {
-                            let face: Element<'_, Msg> = preview(app, media, 72.0).unwrap_or_else(|| {
-                                let emoji = match media.emoji() {
-                                    "" => "…".to_string(),
-                                    e => e.to_string(),
-                                };
-                                container(text(emoji).size(36)).center(72).into()
-                            });
-                            line = line.push(
-                                button(container(face).center(76))
-                                    .on_press(Msg::SendSticker(r * GRID_COLS + c))
-                                    .padding(2)
-                                    .style(style::flat(false)),
-                            );
-                        }
-                        rows = rows.push(line);
+                        rows = rows.push(sticker_line(app, set_id, r * GRID_COLS, chunk));
                     }
                     scrollable(rows).height(Fill).width(Fill).into()
                 }
@@ -1784,6 +1911,27 @@ fn stickers(app: &App, wa: bool) -> Element<'_, Msg> {
         .width(Fill)
         .style(style::fill(style::p().sidebar))
         .into()
+}
+
+/// Una riga di sticker del set: `first` è l'indice del primo; il click lo manda.
+fn sticker_line<'a>(app: &App, set_id: i64, first: usize, medias: &[MediaRef]) -> Row<'a, Msg> {
+    let mut line = Row::new().spacing(4);
+    for (c, media) in medias.iter().enumerate() {
+        let face: Element<'a, Msg> = preview(app, media, 72.0).unwrap_or_else(|| {
+            let emoji = match media.emoji() {
+                "" => "…".to_string(),
+                e => e.to_string(),
+            };
+            container(text(emoji).size(36)).center(72).into()
+        });
+        line = line.push(
+            button(container(face).center(76))
+                .on_press(Msg::SendSticker(set_id, first + c))
+                .padding(2)
+                .style(style::flat(false)),
+        );
+    }
+    line
 }
 
 // ------------------------------------------------------------------ date
@@ -1882,7 +2030,7 @@ fn my_photo<'a>(g: &Gui, size: f32) -> Element<'a, Msg> {
             .width(size)
             .height(size)
             .content_fit(iced::ContentFit::Cover)
-            .border_radius(size / 2.0)
+            .border_radius(style::rad(size / 2.0))
             .into(),
         None => initial(&g.app.me, size),
     }
@@ -2071,9 +2219,38 @@ fn settings_appearance(g: &Gui) -> Element<'_, Msg> {
             choice(tr("Rondine scuro").into(), s.active_theme() == ThemeChoice::Rondine, Msg::SetTheme(ThemeChoice::Rondine)),
             choice(tr("Verde WhatsApp").into(), s.active_theme() == ThemeChoice::WhatsApp, Msg::SetTheme(ThemeChoice::WhatsApp)),
             choice(tr("Telegram chiaro").into(), s.active_theme() == ThemeChoice::TelegramLight, Msg::SetTheme(ThemeChoice::TelegramLight)),
+            choice(tr("Nero").into(), s.active_theme() == ThemeChoice::Black, Msg::SetTheme(ThemeChoice::Black)),
+            choice(tr("Grafite").into(), s.active_theme() == ThemeChoice::Graphite, Msg::SetTheme(ThemeChoice::Graphite)),
+            choice(tr("Sepia").into(), s.active_theme() == ThemeChoice::Sepia, Msg::SetTheme(ThemeChoice::Sepia)),
         ]
         .spacing(8)
         .wrap(),
+        section(tr("COLORE D'ACCENTO")),
+        accent_choice(s.active_accent()),
+        section(tr("ANGOLI")),
+        row![
+            choice(tr("Stondati").into(), !s.square, Msg::SetSquare(false)),
+            choice(tr("Squadrati").into(), s.square, Msg::SetSquare(true)),
+        ]
+        .spacing(8),
+        section(tr("DISPOSIZIONE DEI MESSAGGI")),
+        row![
+            choice(tr("A bolle").into(), !s.flat, Msg::SetFlat(false)),
+            choice(tr("Piatto").into(), s.flat, Msg::SetFlat(true)),
+        ]
+        .spacing(8),
+        section(tr("ICONE")),
+        row![
+            choice(tr("Vettoriali").into(), s.vettoriali, Msg::SetVectorIcons(true)),
+            choice(tr("Emoji").into(), !s.vettoriali, Msg::SetVectorIcons(false)),
+        ]
+        .spacing(8),
+        text(tr("Piatto: niente bolle, i messaggi stanno sul fondo della cronologia e i pannelli si dividono con un filo."))
+            .size(style::fs(12.0))
+            .color(p.muted),
+        text(tr("Vettoriali: spillo e campana disegnati come le spunte, uguali su ogni sistema; Emoji: quelli del sistema."))
+            .size(style::fs(12.0))
+            .color(p.muted),
         text(match (separate, s.layout()) {
             _ if !s.per_env() => tr("Feed unico: stile e tema valgono per tutte le chat."),
             (false, UiStyle::Telegram) => tr("Il tema scelto vale solo per lo stile Telegram."),
@@ -2101,6 +2278,55 @@ fn settings_appearance(g: &Gui) -> Element<'_, Msg> {
             .on_toggle(Msg::Gpu),
     ]
     .spacing(14)
+    .into()
+}
+
+/// I colori d'accento proposti (come i cerchi dei temi di Telegram)
+const ACCENTS: [(u32, &str); 8] = [
+    (0x3390ec, "Azzurro"),
+    (0x4fae4e, "Verde"),
+    (0xe5534b, "Rosso"),
+    (0xf2994a, "Arancio"),
+    (0xe5b800, "Giallo"),
+    (0x8e6cef, "Viola"),
+    (0xe56a9f, "Rosa"),
+    (0x20b2aa, "Turchese"),
+];
+
+/// «Del tema» più una pastiglia per colore; quella scelta ha un segno
+fn accent_choice<'a>(current: Option<u32>) -> Element<'a, Msg> {
+    let p = style::p();
+    let dot = |fill: Option<u32>, label: String| -> Element<'a, Msg> {
+        let on = current == fill;
+        let color = fill.map_or(p.muted, |c| iced::Color::from_rgb8((c >> 16) as u8, (c >> 8) as u8, c as u8));
+        let mark = if on { "✓" } else { "" };
+        let swatch = container(text(mark).size(style::fs(15.0)).color(iced::Color::WHITE))
+            .width(32)
+            .height(32)
+            .align_x(Center)
+            .align_y(Center)
+            .style(move |_: &iced::Theme| iced::widget::container::Style {
+                background: fill.map(|_| iced::Background::Color(color)),
+                border: iced::Border {
+                    radius: style::rad(16.0).into(),
+                    width: if fill.is_none() || on { 2.0 } else { 0.0 },
+                    color: if on { style::p().text } else { color },
+                },
+                ..Default::default()
+            });
+        iced::widget::tooltip(
+            button(swatch).on_press(Msg::SetAccent(fill)).padding(3).style(style::flat(false)),
+            container(text(label).size(style::fs(12.0))).padding([3, 8]).style(style::pill(p.sidebar)),
+            iced::widget::tooltip::Position::Bottom,
+        )
+        .into()
+    };
+    Row::with_children(
+        std::iter::once(dot(None, tr("Del tema").to_string()))
+            .chain(ACCENTS.into_iter().map(|(c, name)| dot(Some(c), tr(name).to_string()))),
+    )
+    .spacing(6)
+    .align_y(Center)
     .into()
 }
 
@@ -2176,6 +2402,9 @@ fn settings_notifications(g: &Gui) -> Element<'_, Msg> {
         iced::widget::toggler(s.notify_text)
             .label(tr("Mostra il testo del messaggio")).text_size(style::fs(style::BODY_PX))
             .on_toggle(Msg::NotifyText),
+        iced::widget::toggler(s.background)
+            .label(tr("Resta attiva nella barra quando chiudi la finestra")).text_size(style::fs(style::BODY_PX))
+            .on_toggle(Msg::Background),
         text(tr("Una chat letta da un altro dispositivo toglie da sola la sua notifica."))
             .size(style::fs(12.0))
             .color(style::p().muted),
@@ -2766,7 +2995,7 @@ fn shared_grid<'a>(app: &'a App, items: &'a [model::SharedItem]) -> Element<'a, 
                     .width(SHARED_PX)
                     .height(SHARED_PX)
                     .content_fit(iced::ContentFit::Cover)
-                    .border_radius(4)
+                    .border_radius(style::rad(4.0))
                     .into(),
                 None => container(text(if video { "🎥" } else { "🖼" }).size(28))
                     .center(SHARED_PX)
@@ -2972,7 +3201,7 @@ fn confirm_dialog(g: &Gui, what: Confirm) -> Element<'_, Msg> {
         iced::widget::container::Style {
             background: Some(iced::Background::Color(p.sidebar)),
             text_color: Some(p.text),
-            border: iced::border::rounded(14),
+            border: iced::border::rounded(style::rad(14.0)),
             ..Default::default()
         }
     });

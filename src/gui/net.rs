@@ -30,6 +30,21 @@ pub fn open_peer(env: Env, peer: ChatId) {
     }
 }
 
+/// Chiede qualcosa alla finestra da fuori: istanze nuove, icona nella barra.
+pub fn window_cmd(cmd: WindowCmd) {
+    if let Some(tx) = SENDER.get() {
+        let _ = tx.send((Env::Telegram, NetEvent::Window(cmd)));
+    }
+}
+
+/// Lancia un compito sul runtime della rete.
+#[cfg(target_os = "linux")]
+pub fn spawn(task: impl std::future::Future<Output = ()> + Send + 'static) {
+    if let Some(rt) = RT.get() {
+        rt.spawn(task);
+    }
+}
+
 pub struct Link {
     pub req: mpsc::UnboundedSender<Request>,
     pub res: mpsc::UnboundedSender<Response>,
@@ -51,10 +66,21 @@ pub enum NetEvent {
     Link(String),
     /// click su una notifica: apri la chat
     OpenPeer(ChatId),
+    /// dall'icona nella barra o da un'altra istanza
+    Window(WindowCmd),
     /// WhatsApp da collegare: QR, codice, abbinato
     Pair(Pairing),
     /// Telegram chiede un dato per l'accesso
     Login(Login),
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum WindowCmd {
+    /// apri la finestra, o portala a fuoco
+    Show,
+    /// click sull'icona: a fuoco si nasconde, altrimenti come `Show`
+    Toggle,
+    Quit,
 }
 
 /// L'accesso a Telegram nella finestra: cosa chiedere (con l'errore del
@@ -125,7 +151,17 @@ pub fn hand_off(app_id: &str, link: Option<&str>) -> bool {
     true
 }
 
-/// Ascolta le istanze successive: ogni riga non vuota è un link da aprire.
+/// Un'altra istanza si è fatta viva: la riga è un link da aprire, vuota vuole
+/// solo la finestra (che può essere chiusa, con l'app nella barra).
+fn on_instance(tx: &Tx, line: &str) -> bool {
+    let ev = match line {
+        "" => NetEvent::Window(WindowCmd::Show),
+        link => NetEvent::Link(link.to_string()),
+    };
+    tx.send((Env::Telegram, ev)).is_ok()
+}
+
+/// Ascolta le istanze successive.
 #[cfg(unix)]
 fn listen(tx: Tx, app_id: &str) {
     use std::io::BufRead;
@@ -140,23 +176,21 @@ fn listen(tx: Tx, app_id: &str) {
         for conn in listener.incoming().flatten() {
             let mut line = String::new();
             let _ = std::io::BufReader::new(conn).read_line(&mut line);
-            let line = line.trim();
-            if !line.is_empty() && tx.send((Env::Telegram, NetEvent::Link(line.to_string()))).is_err() {
+            if !on_instance(&tx, line.trim()) {
                 break;
             }
         }
     });
 }
 
-/// Su Windows niente socket Unix: l'istanza unica è spenta, ogni avvio apre
-/// la sua finestra.
+/// Senza socket Unix l'istanza unica passa da TCP locale.
 #[cfg(not(unix))]
-pub fn hand_off(_app_id: &str, _link: Option<&str>) -> bool {
-    false
-}
+pub use crate::instance_tcp::hand_off;
 
 #[cfg(not(unix))]
-fn listen(_tx: Tx, _app_id: &str) {}
+fn listen(tx: Tx, app_id: &str) {
+    crate::instance_tcp::listen(app_id, move |line| on_instance(&tx, line));
+}
 
 /// Avvia il runtime e (se `telegram`) Telegram; gli eventi aspettano la
 /// subscription. `cache_bytes`: tetto della cache degli asset, sfoltita

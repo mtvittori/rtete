@@ -1794,3 +1794,78 @@ this post has no comments
 
 Tu
 You
+
+Grafite
+Graphite
+
+Sepia
+Sepia
+
+COLORE D'ACCENTO
+ACCENT COLOR
+
+ANGOLI
+CORNERS
+
+Stondati
+Rounded
+
+Squadrati
+Square
+
+Del tema
+Theme default
+
+Azzurro
+Blue
+
+Verde
+Green
+
+Rosso
+Red
+
+Arancio
+Orange
+
+Giallo
+Yellow
+
+Viola
+Purple
+
+Rosa
+Pink
+
+Turchese
+Teal
+
+Resta attiva nella barra quando chiudi la finestra
+Keep running in the tray when the window is closed
+
+Apri Rondine
+Open Rondine
+
+Esci
+Quit
+
+DISPOSIZIONE DEI MESSAGGI
+MESSAGE LAYOUT
+
+A bolle
+Bubbles
+
+Piatto
+Flat
+
+Piatto: niente bolle, i messaggi stanno sul fondo della cronologia e i pannelli si dividono con un filo.
+Flat: no bubbles, messages sit on the timeline background and panels are split by a hairline.
+
+ICONE
+ICONS
+
+Vettoriali
+Vector
+
+Vettoriali: spillo e campana disegnati come le spunte, uguali su ogni sistema; Emoji: quelli del sistema.
+Vector: pin and bell drawn like the ticks, the same on every system; Emoji: the system's own.
