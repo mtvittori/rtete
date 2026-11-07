@@ -4,16 +4,47 @@
 # Gli errori finiscono su ~/.local/state/rondine-gui.err.log.
 # Con la TUI aperta non parte: le due condividerebbero la stessa sessione
 # sqlite (~/.local/share/rondine/rondine.db) nello stesso momento.
+#
+# Lancia sempre il binario compilato più di recente fra i profili
+# (release, fast, dev-gui, e la cartella col vecchio nome rtete), così le voci
+# del menu non restano indietro dopo una build. RONDINE_BIN forza un binario,
+# `--print-bin` dice quale userebbe ed esce.
 set -uo pipefail
 
-bin="$HOME/Work/rondine/target/release/rondine-gui"
-# il progetto può stare ancora nella cartella col vecchio nome
-[[ -x $bin ]] || bin="$HOME/Work/rtete/target/release/rondine-gui"
+# Il binario più recente per data di modifica, o stringa vuota.
+pick_bin() {
+  local best='' best_t=0 f t
+  for f in \
+    "$HOME/Work/rondine/target/release/rondine-gui" \
+    "$HOME/Work/rondine/target/fast/rondine-gui" \
+    "$HOME/Work/rondine/target/dev-gui/rondine-gui" \
+    "$HOME/Work/rtete/target/release/rondine-gui" \
+    "$HOME/Work/rtete/target/fast/rondine-gui" \
+    "$HOME/Work/rtete/target/dev-gui/rondine-gui"; do
+    [[ -x $f ]] || continue
+    t=$(stat -L -c %Y -- "$f" 2>/dev/null) || continue
+    if ((t > best_t)); then
+      best=$f
+      best_t=$t
+    fi
+  done
+  printf '%s' "$best"
+}
+
+bin=${RONDINE_BIN:-}
+[[ -n $bin ]] || bin=$(pick_bin)
+
+if [[ ${1:-} == --print-bin ]]; then
+  printf '%s\n' "${bin:-<nessun binario compilato>}"
+  exit 0
+fi
+
 if [[ ! -x $bin ]]; then
   notify-send -a Rondine "Rondine" "Binario non trovato: compila con
 cargo build --release --features gui --bin rondine-gui" 2>/dev/null
   exit 1
 fi
+
 # --whatsapp (-w) usa solo la sessione WhatsApp: la blocca la TUI WhatsApp;
 # --telegram (-t) o la finestra con tutti e due, la TUI Telegram
 tui='[^ ]*/rondine'
