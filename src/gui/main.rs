@@ -526,7 +526,7 @@ fn init() -> Gui {
         settings.style = env;
     }
     let env = if cfg!(feature = "whatsapp") { settings.style } else { Env::Telegram };
-    style::set_wa(settings.layout() == UiStyle::WhatsApp);
+    apply_layout(&settings);
     apply_theme(&settings);
     style::set_text_scale(settings.text_scale);
     // senza font scelto il sistema dei font resta intatto
@@ -641,7 +641,14 @@ fn apply_theme(settings: &Settings) {
         None => pal,
     });
     style::set_square(settings.square);
-    style::set_flat_mode(settings.flat);
+    style::set_flat_mode(settings.active_flat());
+}
+
+/// La disposizione che vale adesso: quella dell'ambiente in vista o, col feed
+/// unico, quella comune (stile e piatto insieme, perché il piatto è per stile).
+fn apply_layout(settings: &Settings) {
+    style::set_wa(settings.layout() == UiStyle::WhatsApp);
+    style::set_flat_mode(settings.active_flat());
 }
 
 impl Gui {
@@ -1460,7 +1467,7 @@ impl Gui {
                 } else {
                     self.settings.style = s;
                 }
-                style::set_wa(s == UiStyle::WhatsApp);
+                apply_layout(&self.settings);
                 apply_theme(&self.settings);
                 self.theme_stamp = style::omarchy_stamp();
                 self.settings.save();
@@ -1581,7 +1588,7 @@ impl Gui {
                 Task::none()
             }
             Msg::SetFlat(on) => {
-                self.settings.flat = on;
+                *self.settings.active_flat_mut() = on;
                 style::set_flat_mode(on);
                 self.settings.save();
                 Task::none()
@@ -1641,7 +1648,7 @@ impl Gui {
                 self.settings.set_mark(m, on);
                 self.settings.save();
                 // il segno «tema» cambia stile e tema subito
-                style::set_wa(self.settings.layout() == UiStyle::WhatsApp);
+                apply_layout(&self.settings);
                 apply_theme(&self.settings);
                 self.theme_stamp = style::omarchy_stamp();
                 Task::none()
@@ -1649,7 +1656,7 @@ impl Gui {
             Msg::LayoutFixed(l) => {
                 self.settings.layout_fixed = l;
                 self.settings.save();
-                style::set_wa(self.settings.layout() == UiStyle::WhatsApp);
+                apply_layout(&self.settings);
                 Task::none()
             }
             Msg::Unified(on) => {
@@ -1657,10 +1664,11 @@ impl Gui {
                 if on {
                     self.settings.style_mix = self.settings.layout();
                     self.settings.theme_mix = self.settings.active_theme();
+                    self.settings.flat_mix = self.settings.active_flat();
                 }
                 self.settings.unified = on;
                 self.settings.save();
-                style::set_wa(self.settings.layout() == UiStyle::WhatsApp);
+                apply_layout(&self.settings);
                 apply_theme(&self.settings);
                 self.theme_stamp = style::omarchy_stamp();
                 Task::none()
@@ -2233,7 +2241,7 @@ impl Gui {
         self.read_open_chat();
         self.settings.style = to;
         self.settings.save();
-        style::set_wa(self.settings.layout() == Env::WhatsApp);
+        apply_layout(&self.settings);
         apply_theme(&self.settings);
         self.theme_stamp = style::omarchy_stamp();
         let mixed = self.settings.mixed();

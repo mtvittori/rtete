@@ -164,8 +164,12 @@ pub struct Settings {
     pub accent_mix: Option<u32>,
     /// riquadri squadrati (come Omarchy) invece che stondati
     pub square: bool,
-    /// stile piatto: niente bolle né riquadri, i pannelli divisi da un filo
+    /// stile piatto dello stile Telegram: niente bolle né riquadri
     pub flat: bool,
+    /// lo stile piatto dello stile WhatsApp
+    pub flat_wa: bool,
+    /// lo stile piatto del feed unico (stile, tema e accento in comune)
+    pub flat_mix: bool,
     /// icone vettoriali (spillo, campana) invece delle emoji del sistema
     pub vettoriali: bool,
 }
@@ -232,6 +236,8 @@ impl Default for Settings {
             accent_mix: None,
             square: false,
             flat: false,
+            flat_wa: false,
+            flat_mix: false,
             vettoriali: true,
         }
     }
@@ -321,6 +327,28 @@ impl Settings {
         }
     }
 
+    /// lo stile piatto dello stile in uso
+    pub fn active_flat(&self) -> bool {
+        if !self.per_env() {
+            return self.flat_mix;
+        }
+        match self.style {
+            UiStyle::Telegram => self.flat,
+            UiStyle::WhatsApp => self.flat_wa,
+        }
+    }
+
+    /// lo stile piatto dello stile in uso, da cambiare
+    pub fn active_flat_mut(&mut self) -> &mut bool {
+        if !self.per_env() {
+            return &mut self.flat_mix;
+        }
+        match self.style {
+            UiStyle::Telegram => &mut self.flat,
+            UiStyle::WhatsApp => &mut self.flat_wa,
+        }
+    }
+
     /// cosa scaricare da solo, per lo stato condiviso
     pub fn media_prefs(&self) -> rondine::app::MediaPrefs {
         rondine::app::MediaPrefs {
@@ -392,6 +420,8 @@ impl Settings {
                 ("accento_feed", v) => s.accent_mix = parse_accent(v),
                 ("angoli", v) => s.square = v == "squadrati",
                 ("piatto", v) => s.flat = v == "true",
+                ("piatto_whatsapp", v) => s.flat_wa = v == "true",
+                ("piatto_feed", v) => s.flat_mix = v == "true",
                 ("icone", v) => s.vettoriali = v != "emoji",
                 ("lingua", v) => s.lang = LangChoice(Lang::from_code(v)),
                 ("cache_mb", v) => {
@@ -416,12 +446,15 @@ impl Settings {
                 UiStyle::Telegram => {
                     s.theme_wa = disk.theme_wa;
                     s.accent_wa = disk.accent_wa;
+                    s.flat_wa = disk.flat_wa;
                 }
                 UiStyle::WhatsApp => {
                     s.theme = disk.theme;
                     s.accent = disk.accent;
+                    s.flat = disk.flat;
                 }
             }
+            s.flat_mix = disk.flat_mix;
             return s.write();
         }
         self.write()
@@ -446,7 +479,7 @@ impl Settings {
                  stile = {style}\ntema_whatsapp = {}\npreferite = {}\nbarra_ambienti = {}\n\
                  feed_unico = {}\nstile_feed = {}\ntema_feed = {}\nsegno_feed = {}\ndisposizione_feed = {}\n\
                  mostra_online = {}\nmostra_scrivo = {}\nfont = {}\npeso_font = {}\nscala_testo = {:.2}\n\
-                 accento = {}\naccento_whatsapp = {}\naccento_feed = {}\nangoli = {}\npiatto = {}\nicone = {}\nin_background = {}\n",
+                 accento = {}\naccento_whatsapp = {}\naccento_feed = {}\nangoli = {}\npiatto = {}\npiatto_whatsapp = {}\npiatto_feed = {}\nicone = {}\nin_background = {}\n",
                 self.scale,
                 self.links_in_app,
                 self.gpu,
@@ -480,6 +513,8 @@ impl Settings {
                 fmt_accent(self.accent_mix),
                 if self.square { "squadrati" } else { "tondi" },
                 self.flat,
+                self.flat_wa,
+                self.flat_mix,
                 if self.vettoriali { "vettoriali" } else { "emoji" },
                 self.background,
             ),
@@ -545,6 +580,10 @@ mod tests {
         s.font = Some("Segoe UI".into());
         s.font_weight = 500;
         s.text_scale = 1.25;
+        s.flat = true;
+        s.flat_wa = true;
+        s.flat_mix = true;
+        s.vettoriali = false;
         s.save();
         let back = Settings::load();
         assert_eq!(back.style, UiStyle::WhatsApp);
@@ -554,6 +593,8 @@ mod tests {
         assert_eq!(back.font.as_deref(), Some("Segoe UI"));
         assert_eq!(back.font_weight, 500);
         assert_eq!(back.text_scale, 1.25);
+        assert_eq!((back.flat, back.flat_wa, back.flat_mix), (true, true, true));
+        assert!(!back.vettoriali);
         // le impostazioni di prima del cambio di nome restano valide
         std::fs::write(path(), "tema = rtete\n").unwrap();
         let old = Settings::load();
@@ -564,6 +605,22 @@ mod tests {
         let bad = Settings::load();
         assert_eq!((bad.font.as_deref(), bad.font_weight, bad.text_scale), (None, FONT_WEIGHT_DEFAULT, TEXT_SCALE_DEFAULT));
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn ogni_stile_tiene_il_suo_piatto() {
+        let mut s = Settings::default();
+        assert!(!s.active_flat());
+        s.flat = true;
+        assert!(s.active_flat());
+        // WhatsApp ha il suo: cambiare l'uno non tocca l'altro
+        s.style = UiStyle::WhatsApp;
+        assert!(!s.active_flat());
+        *s.active_flat_mut() = true;
+        s.style = UiStyle::Telegram;
+        assert!(s.active_flat());
+        s.flat = false;
+        assert!(!s.active_flat());
     }
 
     #[test]

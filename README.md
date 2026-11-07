@@ -97,8 +97,14 @@ dei messaggi**: *A bolle* (com'era) o *Piatto*. Piatto toglie i riquadri
 alle bolle: i messaggi in arrivo stanno sul fondo della cronologia e solo
 i miei hanno un velo di colore; barra e campo di scrittura diventano una
 riga nuda, i pannelli si dividono con un filo di 1 px, la voce aperta è
-un velo d'accento. La scelta sta in `~/.config/rondine/gui.conf`
-(`piatto = true`) e vale per tutti gli stili, Telegram e WhatsApp.
+un velo d'accento.
+
+Come tema e accento, la disposizione è **per stile**: quello Telegram e
+quello WhatsApp hanno la loro (`piatto` e `piatto_whatsapp` in
+`~/.config/rondine/gui.conf`), così si può tenere WhatsApp a bolle e
+Telegram piatto. Col **feed unico** la disposizione è una sola per tutte
+le chat (`piatto_feed`), a meno che non sia acceso il segno «tema»: lì
+segue la chat aperta, come succede al tema.
 
 Vicino c'è **Icone**: *Vettoriali* (predefinito) disegna spillo e campana
 silenziata con lo stesso tratto delle spunte, uguali su ogni sistema;

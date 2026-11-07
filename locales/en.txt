@@ -1869,3 +1869,9 @@ Vector
 
 Vettoriali: spillo e campana disegnati come le spunte, uguali su ogni sistema; Emoji: quelli del sistema.
 Vector: pin and bell drawn like the ticks, the same on every system; Emoji: the system's own.
+
+DISPOSIZIONE DI TELEGRAM
+TELEGRAM LAYOUT
+
+DISPOSIZIONE DI WHATSAPP
+WHATSAPP LAYOUT

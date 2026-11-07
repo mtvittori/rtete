@@ -2233,10 +2233,14 @@ fn settings_appearance(g: &Gui) -> Element<'_, Msg> {
             choice(tr("Squadrati").into(), s.square, Msg::SetSquare(true)),
         ]
         .spacing(8),
-        section(tr("DISPOSIZIONE DEI MESSAGGI")),
+        section(match (separate, s.style) {
+            (false, _) => tr("DISPOSIZIONE DEI MESSAGGI"),
+            (true, UiStyle::Telegram) => tr("DISPOSIZIONE DI TELEGRAM"),
+            (true, UiStyle::WhatsApp) => tr("DISPOSIZIONE DI WHATSAPP"),
+        }),
         row![
-            choice(tr("A bolle").into(), !s.flat, Msg::SetFlat(false)),
-            choice(tr("Piatto").into(), s.flat, Msg::SetFlat(true)),
+            choice(tr("A bolle").into(), !s.active_flat(), Msg::SetFlat(false)),
+            choice(tr("Piatto").into(), s.active_flat(), Msg::SetFlat(true)),
         ]
         .spacing(8),
         section(tr("ICONE")),
