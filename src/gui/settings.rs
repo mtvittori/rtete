@@ -172,6 +172,12 @@ pub struct Settings {
     pub flat_mix: bool,
     /// icone vettoriali (spillo, campana) invece delle emoji del sistema
     pub vettoriali: bool,
+    /// immagine di sfondo della finestra (path), `None` = nessuno
+    pub sfondo: Option<PathBuf>,
+    /// quanto scurire lo sfondo, da 0 a 0.85: più è alto, più il testo si legge
+    pub sfondo_scuro: f32,
+    /// finestra e pannelli traslucidi: si vede il desktop, sfocato dal compositore
+    pub trasparente: bool,
 }
 
 /// Avviata con `--telegram` o `--whatsapp`: un solo ambiente, come
@@ -239,6 +245,9 @@ impl Default for Settings {
             flat_wa: false,
             flat_mix: false,
             vettoriali: true,
+            sfondo: None,
+            sfondo_scuro: 0.35,
+            trasparente: false,
         }
     }
 }
@@ -423,6 +432,13 @@ impl Settings {
                 ("piatto_whatsapp", v) => s.flat_wa = v == "true",
                 ("piatto_feed", v) => s.flat_mix = v == "true",
                 ("icone", v) => s.vettoriali = v != "emoji",
+                ("sfondo", v) => s.sfondo = (!v.is_empty()).then(|| PathBuf::from(v)),
+                ("sfondo_scuro", v) => {
+                    if let Ok(f) = v.parse::<f32>() {
+                        s.sfondo_scuro = f.clamp(0.0, 0.85);
+                    }
+                }
+                ("trasparente", v) => s.trasparente = v == "true",
                 ("lingua", v) => s.lang = LangChoice(Lang::from_code(v)),
                 ("cache_mb", v) => {
                     if let Ok(n) = v.parse::<u32>() {
@@ -479,7 +495,8 @@ impl Settings {
                  stile = {style}\ntema_whatsapp = {}\npreferite = {}\nbarra_ambienti = {}\n\
                  feed_unico = {}\nstile_feed = {}\ntema_feed = {}\nsegno_feed = {}\ndisposizione_feed = {}\n\
                  mostra_online = {}\nmostra_scrivo = {}\nfont = {}\npeso_font = {}\nscala_testo = {:.2}\n\
-                 accento = {}\naccento_whatsapp = {}\naccento_feed = {}\nangoli = {}\npiatto = {}\npiatto_whatsapp = {}\npiatto_feed = {}\nicone = {}\nin_background = {}\n",
+                 accento = {}\naccento_whatsapp = {}\naccento_feed = {}\nangoli = {}\npiatto = {}\npiatto_whatsapp = {}\npiatto_feed = {}\nicone = {}\n\
+                 sfondo = {}\nsfondo_scuro = {:.2}\ntrasparente = {}\nin_background = {}\n",
                 self.scale,
                 self.links_in_app,
                 self.gpu,
@@ -516,6 +533,9 @@ impl Settings {
                 self.flat_wa,
                 self.flat_mix,
                 if self.vettoriali { "vettoriali" } else { "emoji" },
+                self.sfondo.as_ref().map(|p| p.display().to_string()).unwrap_or_default(),
+                self.sfondo_scuro,
+                self.trasparente,
                 self.background,
             ),
         );

@@ -6,6 +6,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod anim;
+mod backdrop;
 mod font_view;
 mod fonts;
 #[cfg(not(unix))]
@@ -107,6 +108,13 @@ pub enum Msg {
     SetFlat(bool),
     /// icone vettoriali (true) o emoji (false) per spillo e silenzio
     SetVectorIcons(bool),
+    /// sceglie l'immagine di sfondo della finestra
+    PickBackdrop,
+    BackdropPicked(Option<std::path::PathBuf>),
+    /// quanto scurire lo sfondo
+    BackdropDim(f32),
+    /// finestra e pannelli traslucidi (vale dal prossimo avvio)
+    Trasparente(bool),
     Scale(f32),
     LinksInApp(bool),
     TgHandler,
@@ -459,6 +467,12 @@ fn main() -> iced::Result {
             None => "Rondine".to_string(),
         })
         .theme(|_: &Gui, _: iced::window::Id| style::theme())
+        // lo sfondo della finestra: coi pannelli traslucidi lascia passare lo
+        // sfondo scelto (o il desktop, se la finestra è trasparente)
+        .style(|_: &Gui, _: &iced::Theme| iced::theme::Style {
+            background_color: style::p().bg,
+            text_color: style::p().text,
+        })
         .scale_factor(|g: &Gui, _: iced::window::Id| g.settings.scale)
         .subscription(Gui::subscription)
         .run()
@@ -636,6 +650,7 @@ fn apply_theme(settings: &Settings) {
         ThemeChoice::Graphite => style::GRAPHITE,
         ThemeChoice::Sepia => style::SEPIA,
     };
+    style::set_translucent(settings.trasparente || settings.sfondo.is_some());
     style::set(match settings.active_accent() {
         Some(rgb) => style::with_accent(pal, rgb),
         None => pal,
@@ -712,6 +727,10 @@ impl Gui {
         }
         let (id, open) = iced::window::open(iced::window::Settings {
             size: self.window_size,
+            // pannelli traslucidi: il desktop resta sotto, e il compositore
+            // può sfocarlo (Hyprland: `decoration:blur`)
+            transparent: self.settings.trasparente,
+            blur: self.settings.trasparente,
             // la × la gestisce `close_window`: col daemon non chiuderebbe l'app
             exit_on_close_request: false,
             // la classe che Hyprland vede (regole finestra, scorciatoie)
@@ -1596,6 +1615,36 @@ impl Gui {
             Msg::SetVectorIcons(on) => {
                 self.settings.vettoriali = on;
                 self.settings.save();
+                Task::none()
+            }
+            Msg::PickBackdrop => {
+                let pick = rfd::AsyncFileDialog::new()
+                    .set_title(tr("Sfondo della finestra"))
+                    .add_filter(tr("Immagini"), &["png", "jpg", "jpeg", "webp", "gif"])
+                    .pick_file();
+                Task::perform(pick, |f| Msg::BackdropPicked(f.map(|f| f.path().to_path_buf())))
+            }
+            Msg::BackdropPicked(path) => {
+                if path.is_some() {
+                    backdrop::forget();
+                }
+                self.settings.sfondo = path;
+                // lo sfondo rende i pannelli traslucidi: la palette va rifatta
+                apply_theme(&self.settings);
+                self.settings.save();
+                Task::none()
+            }
+            Msg::BackdropDim(v) => {
+                self.settings.sfondo_scuro = v;
+                self.settings.save();
+                Task::none()
+            }
+            Msg::Trasparente(on) => {
+                self.settings.trasparente = on;
+                apply_theme(&self.settings);
+                self.settings.save();
+                // il trasparente della finestra si fissa quando la si crea
+                self.app.status = tr("la finestra trasparente vale dal prossimo avvio").into();
                 Task::none()
             }
             Msg::Scale(f) => {

@@ -122,7 +122,7 @@ pub fn view(g: &Gui) -> Element<'_, Msg> {
         .into(),
     };
     // con WhatsApp: a sinistra la barra per passare da un ambiente all'altro
-    if g.parked.is_some() && g.settings.env_rail && !g.settings.mixed() {
+    let content: Element<'_, Msg> = if g.parked.is_some() && g.settings.env_rail && !g.settings.mixed() {
         if style::flat_mode() {
             row![env_rail(g), hairline(), content].into()
         } else {
@@ -130,7 +130,29 @@ pub fn view(g: &Gui) -> Element<'_, Msg> {
         }
     } else {
         content
-    }
+    };
+    with_backdrop(g, content)
+}
+
+/// Lo sfondo scelto, sotto tutto il resto: l'immagine (già ridotta e sfocata da
+/// `backdrop`), il velo che la scurisce perch\u00e9 il testo resti leggibile e la UI.
+fn with_backdrop<'a>(g: &Gui, content: Element<'a, Msg>) -> Element<'a, Msg> {
+    let Some(path) = &g.settings.sfondo else {
+        return content;
+    };
+    let Some(handle) = crate::backdrop::handle(path) else {
+        return content;
+    };
+    let p = style::p();
+    let veil = iced::Color {
+        a: g.settings.sfondo_scuro,
+        ..p.bg
+    };
+    iced::widget::Stack::new()
+        .push(image(handle).width(Fill).height(Fill).content_fit(iced::ContentFit::Cover))
+        .push(container(space()).width(Fill).height(Fill).style(style::fill(veil)))
+        .push(content)
+        .into()
 }
 
 /// i colori dei due servizi, per la barra e le schermate d'avvio
@@ -2268,6 +2290,40 @@ fn settings_appearance(g: &Gui) -> Element<'_, Msg> {
             .size(style::fs(12.0))
             .color(p.muted),
         env_rail_choice(g),
+        section(tr("SFONDO")),
+        {
+            let remove: Element<'_, Msg> = if s.sfondo.is_some() {
+                button(text(tr("Togli")).size(style::fs(14.0)))
+                    .on_press(Msg::BackdropPicked(None))
+                    .padding([7, 14])
+                    .style(style::flat(false))
+                    .into()
+            } else {
+                space().into()
+            };
+            row![
+                button(text(tr("Scegli immagine…")).size(style::fs(14.0)))
+                    .on_press(Msg::PickBackdrop)
+                    .padding([7, 14])
+                    .style(style::primary),
+                remove,
+            ]
+            .spacing(8)
+            .align_y(Center)
+        },
+        row![
+            text(trf!("Scurisci  {}%", format!("{:.0}", s.sfondo_scuro * 100.0))).width(style::fs(170.0)),
+            iced::widget::slider(0.0..=0.85, s.sfondo_scuro, Msg::BackdropDim).step(0.05_f32),
+        ]
+        .spacing(12)
+        .align_y(Center),
+        iced::widget::toggler(s.trasparente)
+            .label(tr("Trasparente: il desktop si vede sotto i pannelli (dal prossimo avvio)"))
+            .text_size(style::fs(style::BODY_PX))
+            .on_toggle(Msg::Trasparente),
+        text(tr("Con lo sfondo i pannelli diventano traslucidi da soli. Hyprland: `windowrule = blur, class:^(rondine-gui)$` se il vetro resta netto."))
+            .size(style::fs(12.0))
+            .color(p.muted),
         section(tr("DIMENSIONE")),
         row![
             text(trf!("Interfaccia  {}%", format!("{:.0}", s.scale * 100.0))).width(style::fs(170.0)),

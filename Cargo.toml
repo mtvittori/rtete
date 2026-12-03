@@ -71,3 +71,15 @@ inherits = "release"
 lto = "thin"
 codegen-units = 16
 strip = false
+
+# Iterare sulla GUI senza pagare LTO e linking ogni volta: dipendenze come in
+# `dev` (compilate una volta), incrementalità accesa, niente debug info.
+# `cargo build --profile dev-gui --features gui,whatsapp --bin rondine-gui`
+[profile.dev-gui]
+inherits = "dev"
+opt-level = 2
+lto = false
+incremental = true
+codegen-units = 256
+debug = 0
+strip = false

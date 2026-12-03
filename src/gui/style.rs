@@ -247,12 +247,47 @@ fn bubble_out(p: &Pal) -> Color {
     OUT_TINT.read().ok().and_then(|g| *g).unwrap_or(p.bubble_out)
 }
 
+/// pannelli traslucidi: gli sfondi prendono un'alpha, così si vede quello che
+/// c'è sotto (lo sfondo scelto, o il desktop con la finestra trasparente)
+static TRANSLUCENT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// quanto sono opachi i pannelli quando la finestra è traslucida
+const PANEL_ALPHA: f32 = 0.82;
+
+pub fn set_translucent(on: bool) {
+    TRANSLUCENT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn translucent() -> bool {
+    TRANSLUCENT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// gli stessi colori coi pannelli resi trasparenti; testo e accenti restano
+/// opachi, che è quello che serve per leggerli
+fn faded(mut p: Pal) -> Pal {
+    for c in [
+        &mut p.bg,
+        &mut p.sidebar,
+        &mut p.header,
+        &mut p.bubble_in,
+        &mut p.bubble_out,
+        &mut p.selected,
+        &mut p.hover,
+    ] {
+        c.a = PANEL_ALPHA;
+    }
+    p
+}
+
 /// la palette in uso
 pub fn p() -> Pal {
     PAL.read().map(|g| *g).unwrap_or(RONDINE)
 }
 
-pub fn set(pal: Pal) {
+pub fn set(mut pal: Pal) {
+    if translucent() {
+        pal = faded(pal);
+    }
     if let Ok(mut g) = PAL.write() {
         *g = pal;
     }
@@ -297,12 +332,15 @@ fn hex(v: &str) -> Option<Color> {
     Some(Color::from_rgb8((n >> 16) as u8, (n >> 8) as u8, n as u8))
 }
 
+/// Mescola due colori: l'alpha resta quello del primo, così un pannello
+/// traslucido mischiato con del nero o con l'accento resta traslucido.
 pub fn mix(a: Color, b: Color, t: f32) -> Color {
-    Color::from_rgb(
-        a.r + (b.r - a.r) * t,
-        a.g + (b.g - a.g) * t,
-        a.b + (b.b - a.b) * t,
-    )
+    Color {
+        r: a.r + (b.r - a.r) * t,
+        g: a.g + (b.g - a.g) * t,
+        b: a.b + (b.b - a.b) * t,
+        a: a.a,
+    }
 }
 
 /// La palette dal colors.toml del tema Omarchy (righe `chiave = "#rrggbb"`).
