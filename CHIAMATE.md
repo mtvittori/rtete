@@ -1,0 +1,152 @@
+# Chiamate e videochiamate: consegne per il prossimo agente
+
+Stato all'11 dicembre 2026. **Nessuna riga di codice sulle chiamate è stata
+scritta.** Qui c'è ciò che è stato verificato, ciò che non lo è, e un ordine
+di lavoro. Rispondere all'utente in italiano.
+
+## Obiettivo
+
+Telefonate, e poi videochiamate, dentro Rondine (GUI iced 0.14), su WhatsApp e
+Telegram. Ordine proposto:
+
+1. voce WhatsApp (la più semplice)
+2. voce Telegram
+3. video, prima sul servizio che funziona meglio
+
+## Regole
+
+- **Non far squillare nessuno senza l'ok dell'utente**: ogni chiamata di prova
+  ha bisogno di una persona che risponda, scelta dall'utente.
+- Non avviare un secondo client sulla sessione già aperta: chiudere prima
+  Rondine, e solo con l'accordo dell'utente.
+- WhatsApp è un client non ufficiale: la libreria avverte che l'account può
+  essere sospeso. Non si sa se le chiamate aumentino il rischio: dirlo
+  all'utente prima della prima prova.
+- Commit e push solo su richiesta. Non modificare `openwiki/` (generata).
+- Niente GPL dentro il binario di Rondine senza parlarne: `asr/` è un
+  programma separato anche per questo. NTgCalls è LGPL-3.0.
+
+## Architettura utile
+
+- La GUI manda `Request` (`src/send.rs`) al worker del servizio, che risponde
+  con `Response`, applicate in `src/sync.rs` allo stato `App` (`src/app.rs`).
+- Worker: `src/backend/tg/worker.rs`, `src/backend/wa/worker.rs`.
+- Eventi in arrivo: `src/backend/wa/live.rs` (match su `Event::…`, riga ~189);
+  `src/backend/tg/live.rs` (`Update::Raw`, riga ~49).
+- Pulsanti in testa alla chat: `src/gui/ui.rs`, riga ~1463 (Cerca e pannello
+  info): lì vanno quelli di chiamata.
+- Icone: `src/gui/icons.rs` (variante nell'enum + `ALL` + disegno + `COUNT`).
+- Microfono: `src/gui/rec.rs` registra con ffmpeg (`-f pulse`). Buon modello
+  per un processo audio; per le chiamate serve PCM a bassa latenza, e
+  `pw-record`/`pw-cat` sono un'alternativa da valutare.
+- Processo esterno con stdin/stdout: `src/asr.rs`.
+
+Esempio completo di funzione da imitare, dal pulsante al worker e ritorno:
+la trascrizione (`grep -rn -i transcri src`).
+
+## WhatsApp
+
+La `whatsapp-rust` **0.7.0 già in uso contiene le chiamate** (verificato nei
+sorgenti in `~/.cargo/registry`), dietro feature non attive:
+
+- `voip-mlow`, oppure `voip-libopus` (richiede libopus; sul PC c'è la 1.6.1);
+  `voip` = entrambe. Da aggiungere in `Cargo.toml`.
+- Trascinano `webrtc-dtls`, `webrtc-sctp`, `webrtc-data` e altre, **non nella
+  cache di cargo**: il primo build va fatto senza `--offline`.
+
+API (`src/client/voip.rs`, `src/voip/facade.rs` della libreria):
+
+| Cosa | Come |
+|---|---|
+| Chiamare | `client.voip().call(&peer).audio(src, sink).start()` → `CallHandle` |
+| In arrivo | `Event::IncomingCall`; `accept(&incoming)`, `reject(&incoming)` |
+| Altri eventi | `MissedCall`, `CallEndedElsewhere` (non devono squillare) |
+| Durante | `set_muted`, `is_muted`, `hangup`, `events()`, `wait_ended` |
+| Video | `start_video`, `accept_video`, `stop_video` |
+| Altro | gruppi (`group`, `invite_participant`), `start_screen_share` |
+
+- **Audio:** canali `async_channel` di `Vec<i16>`, PCM 16 kHz mono, frame da
+  960 campioni (60 ms). `Receiver` e `Sender` implementano già sorgente e uscita.
+  Se l'uscita è lenta i frame vengono scartati.
+- **Video:** H.264 Annex-B già codificato, un access unit (`Vec<u8>`) alla
+  volta; `rtp_timestamp_stride` = 90000 / fps. Codifica e decodifica sono a
+  carico nostro (ffmpeg è plausibile), come il disegno dei fotogrammi in iced.
+- Leggere `agent_docs/voip_audio_codecs.md` nella libreria. Codec consigliato
+  per partire: MLOW, il percorso PCM predefinito.
+- La **0.8.0** è uscita. Issue
+  [#1917](https://github.com/oxidezap/whatsapp-rust/issues/1917): il video 1:1
+  in uscita non veniva decodificato da Android; chiusa a novembre. Per il video
+  conviene provare la 0.8; per la voce basta partire dalla 0.7.
+
+## Telegram
+
+Non esiste una soluzione completa in grammers: ci sono solo i metodi MTProto.
+
+**1. Segnalazione e cifratura, da scrivere.** In `grammers-tl-types` 0.11 ci
+sono già (verificato): `phone.getCallConfig`, `requestCall` (flag `video`),
+`receivedCall`, `acceptCall`, `confirmCall`, `sendSignalingData`,
+`discardCall`; aggiornamenti `updatePhoneCall` e `updatePhoneCallSignalingData`,
+da intercettare in `live.rs`. Serve lo scambio Diffie-Hellman descritto in
+<https://core.telegram.org/api/end-to-end/video-calls>: controllare i parametri
+DH, `g_a_hash`, il fingerprint, e mostrare le emoji di verifica.
+
+**2. Motore audio/video: NTgCalls.** Crate
+[`ntgcalls`](https://crates.io/crates/ntgcalls) 4.0.0-beta07 (4 dicembre 2026),
+LGPL-3.0, progetto <https://github.com/pytgcalls/ntgcalls>. Dichiara chiamate
+private e di gruppo, microfono, camera e schermo. Attenzioni:
+
+- beta, pochissimo usato da Rust;
+- il build script **scarica librerie statiche precompilate** da GitHub (~32 MB):
+  dirlo all'utente prima di compilarlo;
+- possibile conflitto di simboli statici con le altre librerie C del binario
+  (è già successo con SQLite, vedi `Cargo.toml`): tenere pronta l'idea di un
+  processo separato.
+
+Alternativa di riferimento: `gotd/td` (Go) implementa le chiamate 1:1. La crate
+`tgcalls` non compilava su docs.rs: scartata.
+
+## Passi consigliati
+
+1. Build con la feature voip di WhatsApp: verificare che compili e linki (LTO
+   attivo, `panic = "abort"`).
+2. Modello dati: `CallState` in `App` (in uscita, in arrivo, attiva, finita),
+   `Request::Call*`, `Response::Call*`.
+3. Audio in locale, senza rete: microfono → canale → altoparlante.
+4. Interfaccia: pulsante in testa alla chat, pannello chiamata (durata, muto,
+   chiudi), avviso per quelle in arrivo con Rispondi/Rifiuta. Suoneria.
+5. Prova reale con una persona scelta dall'utente: prima in uscita, poi in arrivo.
+6. Eco: con gli altoparlanti serve la cancellazione (PipeWire ha un modulo
+   echo-cancel); per le prime prove, cuffie.
+
+Casi da non dimenticare: chiamata persa, risposta da un altro dispositivo,
+rifiuto, occupato, rete caduta, Rondine chiusa a chiamata aperta, chiamata
+mentre si registra un vocale (il microfono è uno).
+
+## Build, test, installazione
+
+```sh
+cargo build --release --features gui,whatsapp --bin rondine-gui   # ~4-7 min
+cargo test --features gui,whatsapp --no-fail-fast
+```
+
+- `--offline` va bene finché non si aggiungono dipendenze.
+- I build sono lunghi: lanciarli in background.
+- Test: 62 su 63. Fallisce `ogni_testo_ha_la_traduzione_inglese`, per cinque
+  titoli di gruppi di emoji inutilizzati in `locales/en.txt`; preesistente.
+- Traduzioni: ogni testo in `tr("…")`/`trf!` vuole la sua voce in
+  `locales/en.txt` (italiano, inglese, riga vuota), e nessuna voce di troppo.
+- Installata in `~/.local/bin/rondine-gui`. Fare un backup, copiare a fianco e
+  rinominare (il file in uso non si sovrascrive), poi riavviare.
+- La trascrizione si installa a parte con `asr/install.sh`.
+
+## Non ancora provato su account veri
+
+Invio dei vocali e loro onda, trascrizione di un vocale reale, ricerca persone
+nella nuova chat, membri dei gruppi, messaggi fissati. Provati solo con dati finti o un
+audiolibro; un problema qui non dipende dalle chiamate.
+
+## Fonti
+
+- [whatsapp-rust](https://github.com/oxidezap/whatsapp-rust)
+- [NTgCalls](https://github.com/pytgcalls/ntgcalls)
+- [Chiamate Telegram, protocollo](https://core.telegram.org/api/end-to-end/video-calls)
