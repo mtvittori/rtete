@@ -43,9 +43,9 @@ jobs:
           # secrets and env entries here.
           OPENWIKI_LANGSMITH_API_KEY: ${{ secrets.OPENWIKI_LANGSMITH_API_KEY }}
           # Optional: also trace this workflow's own OpenWiki run to LangSmith.
-          LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
-          LANGCHAIN_PROJECT: openwiki
-          LANGCHAIN_TRACING_V2: "true"
+          # LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+          # LANGCHAIN_PROJECT: openwiki
+          LANGCHAIN_TRACING_V2: "false"
 
       - name: Remove transient OpenWiki run state
         if: ${{ !cancelled() }}
