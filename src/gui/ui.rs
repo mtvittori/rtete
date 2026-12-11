@@ -12,19 +12,25 @@ use iced::widget::{
 };
 use iced::{Alignment, Center, Element, Fill, Font, Length};
 
-use rondine::app::{App, TrState};
+use rondine::app::{App, AsrState, TrState};
 use rondine::model::{self, HistoryRow, RowKind};
 use rondine::{tr, trf};
 
+use crate::icons::{icon, Icon};
 use crate::net::Env;
 use crate::settings::EnvMark;
 use crate::style;
 use crate::settings::{Settings, ThemeChoice, UiStyle};
-use crate::{CacheKind, ChatFilter, Confirm, Gui, Msg, Phase, SettingsPage, COMPOSE, FWD_SEARCH, HISTORY};
+use crate::{CacheKind, ChatFilter, Confirm, Gui, Msg, Phase, SettingsPage, CHAT_SEARCH, COMPOSE, FWD_SEARCH, HISTORY, NEW_SEARCH, SEARCH};
 
 const BOLD: Font = Font {
     weight: Weight::Bold,
     ..Font::DEFAULT
+};
+/// segni brevi (TG, WA, contatori) nel carattere a spaziatura fissa
+const MONO: Font = Font {
+    weight: Weight::Bold,
+    ..Font::MONOSPACE
 };
 const STICKER_PX: f32 = 170.0;
 const GRID_COLS: usize = 6;
@@ -33,100 +39,83 @@ const QUOTE_CHARS: usize = 44;
 const COMPACT_W: f32 = 76.0;
 /// sotto questa larghezza la lista chat mostra solo gli avatar
 const COMPACT_BELOW: f32 = 760.0;
-/// larghezza del menu dei temi in Impostazioni
-const THEME_PICK_W: f32 = 300.0;
+/// larghezza della scheda di un tema in Impostazioni
+const THEME_CARD_W: f32 = 150.0;
 /// larghezza della scheda della chat accanto alla cronologia
-const INFO_W: f32 = 360.0;
+const INFO_W: f32 = 288.0;
 /// sotto questa larghezza la scheda prende il posto della cronologia
 const INFO_SIDE_BELOW: f32 = 1050.0;
 /// lato delle miniature nella griglia dei media condivisi
-const SHARED_PX: f32 = 104.0;
-// --- misure della lista chat, delle bolle e della barra degli ambienti
+const SHARED_PX: f32 = 78.0;
+// --- misure della lista chat, delle bolle e dei controlli
 /// larghezza della lista chat
-const UNIGRAM_SIDEBAR_W: f32 = 360.0;
+const UNIGRAM_SIDEBAR_W: f32 = 312.0;
 /// spazio ai lati della lista
-const UNIGRAM_LIST_PAD: f32 = 4.0;
+const UNIGRAM_LIST_PAD: f32 = 8.0;
 /// lato dell'avatar, distanza dal testo e spazio interno di una voce
-const UNIGRAM_ITEM_AVATAR: f32 = 48.0;
+const UNIGRAM_ITEM_AVATAR: f32 = 46.0;
 const UNIGRAM_ITEM_GAP: f32 = 12.0;
-const UNIGRAM_ITEM_PAD: [u16; 2] = [10, 12];
+const UNIGRAM_ITEM_PAD: [u16; 2] = [10, 8];
 /// misure del testo di una voce
 const UNIGRAM_NAME_PX: f32 = 14.0;
-const UNIGRAM_TIME_PX: f32 = 12.0;
+const UNIGRAM_TIME_PX: f32 = 11.0;
 const UNIGRAM_PREVIEW_PX: f32 = 13.0;
-/// barretta che segna la voce aperta
-const UNIGRAM_MARK_W: f32 = 3.0;
-const UNIGRAM_MARK_H: f32 = 16.0;
-/// pastiglia dei messaggi non letti: alta venti, larga almeno venti
+/// pastiglia dei messaggi non letti: pillola tonda
 const UNIGRAM_BADGE_H: f32 = 20.0;
 const UNIGRAM_BADGE_MIN_W: f32 = 20.0;
-const UNIGRAM_BADGE_DIGIT_W: f32 = 7.5;
+const UNIGRAM_BADGE_DIGIT_W: f32 = 7.0;
 const UNIGRAM_BADGE_PAD_X: f32 = 6.0;
-/// raggio degli angoli della pastiglia dei non letti
-const UNIGRAM_BADGE_RADIUS: u32 = 3;
-/// testata della lista: spazio interno, distanza fra ingranaggio e ricerca
-const UNIGRAM_HEAD_PAD: [u16; 2] = [8, 12];
-const UNIGRAM_HEAD_GAP: f32 = 8.0;
-/// distanza fra la ricerca e i filtri
-const UNIGRAM_HEAD_GAP_Y: f32 = 10.0;
-/// campo di ricerca
-const UNIGRAM_SEARCH_PAD: [u16; 2] = [6, 10];
-/// filtri come tab: distanza, spazio interno, spessore della barretta
-const UNIGRAM_TAB_GAP: f32 = 12.0;
-const UNIGRAM_TAB_PAD: [u16; 2] = [4, 8];
-const UNIGRAM_TAB_PX: f32 = 12.0;
-const UNIGRAM_TAB_MARK_H: f32 = 2.0;
-/// filo verticale fra lista e chat
+/// spazio fra i pannelli flottanti e dal bordo della finestra
+const PANEL_GAP: f32 = 8.0;
+/// la barra degli ambienti a sinistra: larghezza e lato di una voce
+const RAIL_W: f32 = 56.0;
+const RAIL_ITEM: f32 = 44.0;
+/// quante chat fissate stanno nella striscia in cima alla lista
+const PINS_MAX: usize = 5;
+/// da questa larghezza le impostazioni hanno l'elenco delle pagine accanto
+const SETTINGS_NAV_FROM: f32 = 700.0;
+const SETTINGS_NAV_W: f32 = 212.0;
+/// filo sottile fra pannelli (verticale o orizzontale)
 const UNIGRAM_DIVIDER_W: f32 = 1.0;
 /// testata della chat: spazio interno, avatar, nome, riquadro del pulsante info
-const UNIGRAM_CHAT_PAD: [u16; 2] = [6, 12];
-const UNIGRAM_CHAT_AVATAR: f32 = 36.0;
-const UNIGRAM_CHAT_NAME_PX: f32 = 14.0;
-const UNIGRAM_INFO_BOX: f32 = 32.0;
+const UNIGRAM_CHAT_PAD: [u16; 2] = [12, 16];
+const UNIGRAM_CHAT_AVATAR: f32 = 40.0;
+const UNIGRAM_CHAT_NAME_PX: f32 = 15.0;
+const UNIGRAM_INFO_BOX: f32 = 40.0;
 /// cronologia: spazio interno e pillola dei messaggi di servizio
-const UNIGRAM_HISTORY_PAD: [u16; 2] = [12, 12];
-const UNIGRAM_SERVICE_PAD: [u16; 2] = [3, 10];
+const UNIGRAM_HISTORY_PAD: [u16; 2] = [12, 20];
+const UNIGRAM_SERVICE_PAD: [u16; 2] = [4, 12];
 const UNIGRAM_SERVICE_PX: f32 = 12.0;
 /// avatar dell'autore nei gruppi e distanza dal messaggio
-const UNIGRAM_AUTHOR_AVATAR: f32 = 30.0;
+const UNIGRAM_AUTHOR_AVATAR: f32 = 32.0;
 const UNIGRAM_AUTHOR_GAP: f32 = 8.0;
 /// oltre questo silenzio un messaggio apre una nuova serie
 const UNIGRAM_SERIES_SECS: i64 = 300;
 /// bolla: larghezza massima e spazio interno
-const UNIGRAM_BUBBLE_W: f32 = 432.0;
+const UNIGRAM_BUBBLE_W: f32 = 440.0;
 const UNIGRAM_BUBBLE_PAD: iced::Padding = iced::Padding {
-    top: 4.0,
-    right: 10.0,
-    bottom: 6.0,
-    left: 10.0,
-};
-/// barra di scrittura: altezza, spazio interno della barra e del suo contorno
-const UNIGRAM_COMPOSE_H: f32 = 48.0;
-const UNIGRAM_COMPOSE_BAR_PAD: [u16; 2] = [0, 8];
-const UNIGRAM_COMPOSE_PAD: [u16; 2] = [10, 8];
-const UNIGRAM_COMPOSE_GAP: f32 = 8.0;
-const UNIGRAM_COMPOSE_OUTER_PAD: iced::Padding = iced::Padding {
-    top: 0.0,
+    top: 7.0,
     right: 12.0,
-    bottom: 0.0,
+    bottom: 7.0,
     left: 12.0,
 };
-/// spazio intorno al pulsante d'invio
-const UNIGRAM_SEND_PAD: [u16; 2] = [6, 8];
-/// barra degli ambienti: larghezza, logo, distanza fra le voci, spazio interno
-/// di una voce, distanza fra logo e nome, misura del nome, area della pastiglia
-/// dei non letti e spazio ai bordi
-const RAIL_W: f32 = 72.0;
-const RAIL_LOGO_PX: f32 = 32.0;
-const RAIL_GAP: f32 = 10.0;
-const RAIL_ITEM_PAD: [u16; 2] = [8, 4];
-const RAIL_ITEM_GAP: f32 = 4.0;
-const RAIL_LABEL_PX: f32 = 12.0;
-const RAIL_BADGE_W: f32 = 36.0;
-const RAIL_PAD: [u16; 2] = [12, 0];
+/// barra di scrittura fluttuante: altezza e spaziature
+const UNIGRAM_COMPOSE_H: f32 = 52.0;
+const UNIGRAM_COMPOSE_BAR_PAD: [u16; 2] = [0, 6];
+const UNIGRAM_COMPOSE_PAD: [u16; 2] = [10, 8];
+const UNIGRAM_COMPOSE_GAP: f32 = 4.0;
+const UNIGRAM_COMPOSE_OUTER_PAD: iced::Padding = iced::Padding {
+    top: 8.0,
+    right: 16.0,
+    bottom: 16.0,
+    left: 16.0,
+};
+/// pulsante icona quadrato nelle barre
+const ICON_BTN_SIZE: f32 = 32.0;
+/// icona di un singolo servizio nello switch integrato
+const SWITCH_LOGO_PX: f32 = 18.0;
 
-/// Altezza di riga (relativa) per i glifi: emoji e simboli disegnano sotto la
-/// linea di base, con l'interlinea normale iced ne taglia la punta in basso.
+/// Altezza di riga (relativa) per emoji nelle reazioni o nei testi.
 const GLYPH_LINE_HEIGHT: f32 = 1.5;
 
 /// Taglia con «…» a circa `max` caratteri (iced non ha l'ellissi).
@@ -152,22 +141,24 @@ pub(crate) fn text<'a>(content: impl text::IntoFragment<'a>) -> iced::widget::Te
     iced::widget::text(content).size(style::fs(style::BODY_PX))
 }
 
-/// Testo di un solo glifo (emoji o simbolo) con l'interlinea alta: i punti
-/// bassi del glifo restano dentro il riquadro invece di essere tagliati.
-/// Input: il simbolo e la dimensione in px. Output: il widget, da concatenare
-/// con `.color`, `.width`, `.align_x`, … Effetti: nessuno.
-fn glyph<'a>(symbol: &'a str, size: f32) -> iced::widget::Text<'a> {
-    text(symbol).size(size).line_height(GLYPH_LINE_HEIGHT)
+/// Area che scorre in verticale, con la barra sottile.
+fn vscroll<'a>(content: impl Into<Element<'a, Msg>>) -> iced::widget::Scrollable<'a, Msg> {
+    let bar = scrollable::Scrollbar::new().width(5).scroller_width(5).margin(2);
+    iced::widget::Scrollable::with_direction(content, scrollable::Direction::Vertical(bar)).style(style::scroll)
+}
+
+/// Pulsante icona compatto e centrato, per barre e intestazioni.
+fn icon_btn<'a>(kind: Icon, color: iced::Color, size: f32, active: bool, msg: Msg) -> Element<'a, Msg> {
+    button(container(icon(kind, color, size)).center(ICON_BTN_SIZE))
+        .on_press(msg)
+        .padding(0)
+        .style(style::icon_button(active))
+        .into()
 }
 
 pub fn view(g: &Gui) -> Element<'_, Msg> {
     style::set_out_tint(out_tint(g));
-    let content: Element<'_, Msg> = match &g.phase {
-        Phase::Connecting(step, s) => loading(g, *step, s),
-        Phase::Failed(e) => failed(g, e),
-        Phase::Linking => wa_linking(g),
-        Phase::Login(l) => tg_login(g, l),
-        Phase::Pairing { qr, code } => wa_pairing(qr.as_ref(), code.as_deref()),
+    match &g.phase {
         Phase::Ready => iced::widget::responsive(move |size| {
             let info = g.show_info && g.app.current_chat().is_some();
             let comments = g.app.comments.as_ref().is_some_and(|c| Some(c.0) == g.app.open);
@@ -177,14 +168,16 @@ pub fn view(g: &Gui) -> Element<'_, Msg> {
                 settings(g)
             } else if g.show_starred {
                 starred_view(g)
+            } else if g.show_new {
+                new_chat(g)
             } else if comments && size.width < INFO_SIDE_BELOW {
                 comments_panel(g, false)
             } else if comments {
-                row![chat(g), comments_panel(g, true)].into()
+                row![chat(g), comments_panel(g, true)].spacing(PANEL_GAP).into()
             } else if info && size.width < INFO_SIDE_BELOW {
                 info_panel(g, false)
             } else if info {
-                row![chat(g), info_panel(g, true)].into()
+                row![chat(g), info_panel(g, true)].spacing(PANEL_GAP).into()
             } else {
                 chat(g)
             };
@@ -195,8 +188,18 @@ pub fn view(g: &Gui) -> Element<'_, Msg> {
             // finestra stretta: la lista diventa una colonna di avatar
             let compact = size.width < COMPACT_BELOW;
             let right_pane: Element<'_, Msg> = container(pane.push(right)).width(Fill).height(Fill).into();
-            // un filo sottile separa la lista dalla chat
-            let main: Element<'_, Msg> = row![sidebar(g, compact), unigram_divider(), right_pane].into();
+            // pannelli flottanti su un fondo più scuro
+            let mut panes = Row::new().spacing(PANEL_GAP);
+            if show_rail(g, compact) {
+                panes = panes.push(rail(g));
+            }
+            panes = panes.push(sidebar(g, compact)).push(right_pane);
+            let main: Element<'_, Msg> = container(panes)
+                .padding(PANEL_GAP)
+                .width(Fill)
+                .height(Fill)
+                .style(style::fill(style::ground()))
+                .into();
             let mut layers = iced::widget::Stack::new().push(main);
             if let Some(what) = g.confirm {
                 layers = layers.push(confirm_dialog(g, what));
@@ -207,16 +210,125 @@ pub fn view(g: &Gui) -> Element<'_, Msg> {
             layers.into()
         })
         .into(),
-    };
-    // con WhatsApp: a sinistra la barra per passare da un ambiente all'altro
-    if g.parked.is_some() && g.settings.env_rail && !g.settings.mixed() {
-        row![env_rail(g), content].into()
-    } else {
-        content
+        phase => {
+            let screen: Element<'_, Msg> = match phase {
+                Phase::Connecting(step, s) => loading(g, *step, s),
+                Phase::Failed(e) => failed(g, e),
+                Phase::Linking => wa_linking(g),
+                Phase::Login(l) => tg_login(g, l),
+                Phase::Pairing { qr, code } => wa_pairing(qr.as_ref(), code.as_deref()),
+                Phase::Ready => unreachable!(),
+            };
+            // fuori dalla lista (login, QR, collegamento): lo switch sta in alto
+            // come pillola centrata, senza occupare una colonna laterale
+            if g.parked.is_some() {
+                let top = container(env_switcher(g, true))
+                    .width(Fill)
+                    .align_x(Center)
+                    .padding([14, 16])
+                    .style(style::fill(style::p().bg));
+                column![top, screen].into()
+            } else {
+                screen
+            }
+        }
     }
 }
 
-/// i colori dei due servizi, per la barra e le schermate d'avvio
+/// La barra degli ambienti a sinistra (non nella finestra stretta).
+fn show_rail(g: &Gui, compact: bool) -> bool {
+    g.settings.env_rail && !compact
+}
+
+/// Nella finestra stretta, senza barra, lo switch Telegram/WhatsApp sta in testata.
+fn show_env_switch(g: &Gui, compact: bool) -> bool {
+    compact && g.parked.is_some() && g.settings.env_rail && !g.settings.mixed()
+}
+
+/// Colore e sigla del servizio, presi dal tema.
+fn env_tag(env: Env) -> (iced::Color, &'static str) {
+    let p = style::p();
+    match env {
+        Env::Telegram => (p.names[2], "TG"),
+        Env::WhatsApp => (p.names[1], "WA"),
+    }
+}
+
+/// La pastiglia TG / WA accanto a un nome o su una foto.
+fn env_pill<'a>(env: Env, size: f32) -> Element<'a, Msg> {
+    let (color, tag) = env_tag(env);
+    container(text(tag).size(style::fs(size)).font(MONO).color(style::on_color(color)))
+        .padding([1, 4])
+        .style(style::rounded(color, 8))
+        .into()
+}
+
+/// La barra a sinistra: servizi, messaggi importanti, impostazioni, profilo.
+fn rail(g: &Gui) -> Element<'_, Msg> {
+    let p = style::p();
+    let item = |face: Element<'static, Msg>, on: bool, badge: Option<(usize, iced::Color)>, m: Msg| -> Element<'static, Msg> {
+        let mut st = iced::widget::Stack::new().push(container(face).center(RAIL_ITEM));
+        if let Some((n, c)) = badge.filter(|b| b.0 > 0) {
+            let dot = container(text(n.min(99).to_string()).size(style::fs(9.0)).font(MONO).color(style::on_color(c)))
+                .padding([1, 4])
+                .style(style::rounded(c, 8));
+            st = st.push(container(dot).width(RAIL_ITEM).height(RAIL_ITEM).padding(3).align_x(iced::Right).align_y(iced::Top));
+        }
+        let bg = on.then(|| style::mix(style::ground(), p.text, 0.12));
+        button(st).on_press(m).padding(0).style(style::soft(bg, p.text, 12)).into()
+    };
+    // in vista una pagina (impostazioni, importanti): nessun servizio acceso
+    let list = !g.show_settings && !g.show_starred;
+    let tint = |on: bool| if on { p.text } else { p.muted };
+    let logo = container(text("rd").size(style::fs(14.0)).font(MONO).color(style::on_color(p.accent)))
+        .center(40)
+        .style(style::rounded(p.accent, 12));
+    let mut col = Column::new().spacing(6).align_x(Center).push(logo).push(
+        container(container(space()).width(24).height(1).style(style::fill(style::line2()))).padding([8, 0]),
+    );
+    let feed = g.feed();
+    if feed {
+        let on = list && g.rail_env.is_none();
+        col = col.push(item(icon(Icon::Chats, tint(on), 20.0), on, None, Msg::RailEnv(None)));
+    }
+    if g.parked.is_some() {
+        for env in [Env::Telegram, Env::WhatsApp] {
+            let (color, tag) = env_tag(env);
+            let on = list && if feed { g.rail_env == Some(env) } else { g.env == env };
+            let face = text(tag).size(style::fs(12.0)).font(MONO).color(tint(on)).into();
+            col = col.push(item(face, on, Some((env_unread(g, env), color)), Msg::RailEnv(Some(env))));
+        }
+    }
+    let star = if g.show_starred { Icon::StarFilled } else { Icon::Star };
+    col = col
+        .push(item(icon(star, tint(g.show_starred), 20.0), g.show_starred, None, Msg::ShowStarred(!g.show_starred)))
+        .push(space().height(Fill))
+        .push(item(icon(Icon::Sliders, tint(g.show_settings), 20.0), g.show_settings, None, Msg::ToggleSettings))
+        .push(button(my_photo(g, 40.0)).on_press(Msg::MyAccount).padding(0).style(style::soft(None, p.text, 100)));
+    container(col).width(RAIL_W).height(Fill).padding([8, 0]).center_x(RAIL_W).into()
+}
+
+/// Chat non lette (non silenziate né archiviate) per uno dei due servizi.
+fn env_unread(g: &Gui, env: Env) -> usize {
+    let count = |app: &App| {
+        app.contacts
+            .iter()
+            .filter(|d| {
+                (d.unread > 0 || d.unread_mark)
+                    && !d.muted
+                    && !d.archived
+                    && d.peer_id != model::WA_STATUS
+            })
+            .count()
+    };
+    if env == g.env {
+        count(&g.app)
+    } else {
+        g.parked.as_ref().map_or(0, |p| count(&p.app))
+    }
+}
+
+/// i colori dei due servizi, per lo switch e le schermate d'avvio
 const TELEGRAM_BLUE: iced::Color = iced::color!(0x2aabee);
 const WHATSAPP_GREEN: iced::Color = iced::color!(0x25d366);
 
@@ -251,58 +363,69 @@ fn service_logo<'a>(env: Env, size: f32, color: bool) -> Element<'a, Msg> {
     svg(handles[i].clone()).width(size).height(size).into()
 }
 
-/// La barra a sinistra con i due ambienti: icona del servizio, nome e le
-/// chat da leggere (quelle non silenziate né archiviate).
-fn env_rail(g: &Gui) -> Element<'_, Msg> {
+/// Selettore compatto Telegram / WhatsApp integrato nella testata (o centrato
+/// con etichetta nelle schermate di avvio e abbinamento).
+fn env_switcher(g: &Gui, labeled: bool) -> Element<'_, Msg> {
     let p = style::p();
-    let unread = |app: &App| {
-        app.contacts
-            .iter()
-            .filter(|d| (d.unread > 0 || d.unread_mark) && !d.muted && !d.archived && d.peer_id != model::WA_STATUS)
-            .count()
-    };
-    let other = g.parked.as_ref().map_or(0, |p| unread(&p.app));
-    let item = |env: Env| -> Element<'_, Msg> {
+    let seg = |env: Env| -> Element<'_, Msg> {
         let (_, name) = brand(env);
-        let n = if env == g.env { unread(&g.app) } else { other };
-        let mut face = iced::widget::Stack::new().push(container(service_logo(env, RAIL_LOGO_PX, true)).center(RAIL_LOGO_PX));
-        if n > 0 {
-            face = face.push(
-                container(
-                    container(text(n.min(99).to_string()).size(style::fs(10.0)).color(iced::Color::WHITE))
-                        .padding([0, 5])
-                        .style(style::pill(p.danger)),
-                )
-                .width(RAIL_BADGE_W)
-                .align_x(iced::Right),
-            );
-        }
         let active = env == g.env;
-        let entry = button(
-            column![face, text(name).size(style::fs(RAIL_LABEL_PX)).color(if active { p.text } else { p.muted })]
-                .spacing(RAIL_ITEM_GAP)
-                .align_x(Center),
-        )
-        .on_press(Msg::SwitchEnv(env))
-        .padding(RAIL_ITEM_PAD)
-        .width(Fill)
-        .style(style::list_item(active));
-        // l'ambiente in vista ha la barretta d'accento a sinistra, come le chat
-        let mut stack = iced::widget::Stack::new().push(entry);
-        if active {
-            stack = stack.push(unigram_open_mark());
-        }
-        stack.into()
+        let n = env_unread(g, env);
+        let content: Element<'_, Msg> = if labeled {
+            let mut r = row![
+                service_logo(env, SWITCH_LOGO_PX, true),
+                text(name)
+                    .size(style::fs(13.0))
+                    .font(if active { BOLD } else { Font::DEFAULT })
+                    .color(if active { p.text } else { p.muted }),
+            ]
+            .spacing(6)
+            .align_y(Center);
+            if n > 0 {
+                r = r.push(
+                    container(
+                        text(n.min(99).to_string())
+                            .size(style::fs(10.5))
+                            .font(BOLD)
+                            .color(style::on_color(p.accent)),
+                    )
+                    .padding([1, 6])
+                    .style(style::unread_badge(false)),
+                );
+            }
+            r.into()
+        } else {
+            let mut face = iced::widget::Stack::new()
+                .push(container(service_logo(env, SWITCH_LOGO_PX, true)).center(24));
+            if n > 0 {
+                let badge = container(
+                    text(n.min(99).to_string())
+                        .size(style::fs(9.0))
+                        .font(BOLD)
+                        .color(style::on_color(p.accent)),
+                )
+                .padding([0, 4])
+                .style(style::switcher_badge);
+                face = face.push(
+                    container(badge)
+                        .width(28)
+                        .height(24)
+                        .align_x(iced::Right)
+                        .align_y(iced::Top),
+                );
+            }
+            face.into()
+        };
+        let pad: [u16; 2] = if labeled { [6, 12] } else { [2, 3] };
+        button(content)
+            .on_press(Msg::SwitchEnv(env))
+            .padding(pad)
+            .style(style::switcher_segment(active))
+            .into()
     };
-    let items = column![item(Env::Telegram), item(Env::WhatsApp)]
-        .spacing(RAIL_GAP)
-        .padding(RAIL_PAD)
-        .width(Fill);
-    // il filo a destra divide la barra dal resto della finestra
-    container(row![items, unigram_divider()].height(Fill))
-        .width(RAIL_W)
-        .height(Fill)
-        .style(style::fill(p.sidebar))
+    container(row![seg(Env::Telegram), seg(Env::WhatsApp)].spacing(2).align_y(Center))
+        .padding(3)
+        .style(style::switcher_track)
         .into()
 }
 
@@ -449,15 +572,16 @@ fn wa_pairing<'a>(qr: Option<&'a iced::widget::qr_code::Data>, code: Option<&'a 
 }
 
 /// Foto a tutta finestra: rotella per lo zoom, trascina per spostarla,
-/// Esc o ✕ per chiudere.
+/// Esc o chiudi per uscire.
 fn photo_viewer(path: &std::path::Path) -> Element<'_, Msg> {
     let p = style::p();
     let bar = row![
         space().width(Fill),
         button(text(tr("Apri fuori")).size(style::fs(13.0)))
             .on_press(Msg::Link(format!("file://{}", path.display())))
+            .padding([6, 12])
             .style(style::flat(false)),
-        button(glyph("✕", 18.0)).on_press(Msg::Cancel).style(style::flat(false)),
+        icon_btn(Icon::Close, iced::Color::WHITE, 18.0, false, Msg::Cancel),
     ]
     .spacing(8)
     .align_y(Center);
@@ -530,18 +654,18 @@ fn loading<'a>(g: &Gui, step: u8, status: &'a str) -> Element<'a, Msg> {
     let (color, name) = brand(g.env);
     let mut steps = Column::new().spacing(8);
     for (i, label) in steps_l.iter().enumerate() {
-        let (mark, color) = match (i as u8).cmp(&step) {
-            std::cmp::Ordering::Less => ("✓", p.link),
-            std::cmp::Ordering::Equal => ("●", p.text),
-            std::cmp::Ordering::Greater => ("○", p.muted),
+        let (mark, color): (Element<'_, Msg>, iced::Color) = match (i as u8).cmp(&step) {
+            std::cmp::Ordering::Less => (icon(Icon::Check, p.link, 14.0), p.link),
+            std::cmp::Ordering::Equal => (icon(Icon::Unread, p.accent, 12.0), p.text),
+            std::cmp::Ordering::Greater => (container(space()).width(14).height(14).into(), p.muted),
         };
         steps = steps.push(
-            row![text(mark).size(13).color(color).width(18), text(*label).size(style::fs(14.0)).color(color)]
+            row![container(mark).center(18), text(*label).size(style::fs(14.0)).color(color)]
                 .spacing(8)
                 .align_y(Center),
         );
     }
-    let card = container(steps).padding([14, 22]).style(style::pill(p.sidebar));
+    let card = container(steps).padding([14, 22]).style(style::card(p.sidebar));
     // con due ambienti il marchio dice quale si sta collegando
     let subtitle = if g.two_envs() { trf!("{} leggero per Linux", name) } else { tr("Telegram leggero per Linux").into() };
     // WhatsApp che non risponde: lo si dice, invece di far girare la rotella
@@ -590,8 +714,8 @@ fn failed<'a>(g: &Gui, e: &'a str) -> Element<'a, Msg> {
         buttons = buttons.push(button(text(tr("Chiudi"))).on_press(Msg::Quit).padding([8, 18]).style(style::flat(false)));
     }
     centered(column![
-        container(text("!").size(46).font(BOLD).color(iced::Color::WHITE))
-            .center(92)
+        container(icon(Icon::Alert, iced::Color::WHITE, 44.0))
+            .center(88)
             .style(style::avatar(p.danger)),
         text(title).size(style::fs(22.0)).font(BOLD),
         container(text(e).color(p.danger).align_x(Center)).max_width(520),
@@ -614,31 +738,54 @@ fn sidebar_width(compact: bool) -> f32 {
     }
 }
 
-/// Il filo verticale fra la lista e la chat.
-fn unigram_divider<'a>() -> Element<'a, Msg> {
+/// Filo orizzontale sottile sotto le intestazioni.
+fn h_divider<'a>() -> Element<'a, Msg> {
     container(space())
-        .width(UNIGRAM_DIVIDER_W)
-        .height(Fill)
+        .width(Fill)
+        .height(UNIGRAM_DIVIDER_W)
         .style(style::divider)
         .into()
 }
 
 /// L'ingranaggio delle impostazioni nella lista.
 fn gear_button(g: &Gui) -> Element<'_, Msg> {
-    button(glyph("⚙", 18.0))
-        .on_press(Msg::ToggleSettings)
-        .padding([4, 10])
-        .style(style::flat(g.show_settings))
-        .into()
+    let p = style::p();
+    let color = if g.show_settings { p.accent } else { p.muted };
+    icon_btn(Icon::Settings, color, 17.0, g.show_settings, Msg::ToggleSettings)
 }
 
-/// La stella delle chat preferite nella lista.
+/// La stella dei messaggi importanti nella lista.
 fn star_button(g: &Gui) -> Element<'_, Msg> {
-    button(glyph("⭐", 16.0))
-        .on_press(Msg::ShowStarred(!g.show_starred))
-        .padding([4, 10])
-        .style(style::flat(g.show_starred))
-        .into()
+    let p = style::p();
+    let (kind, color) = if g.show_starred {
+        (Icon::StarFilled, p.accent)
+    } else {
+        (Icon::Star, p.muted)
+    };
+    icon_btn(kind, color, 16.5, g.show_starred, Msg::ShowStarred(!g.show_starred))
+}
+
+/// Riconosce i prefissi emoji generati da `RowKind::summary()` così la GUI
+/// li sostituisce con icone vettoriali monocromatiche coerenti col tema.
+fn strip_preview_icon(s: &str) -> (Option<Icon>, &str) {
+    const PREFIXES: [(&str, Icon); 10] = [
+        ("🖼 ", Icon::Image),
+        ("📷 ", Icon::Image),
+        ("🎥 ", Icon::Video),
+        ("📹 ", Icon::Video),
+        ("🎤 ", Icon::Mic),
+        ("📄 ", Icon::File),
+        ("🎵 ", Icon::Music),
+        ("📍 ", Icon::MapPin),
+        ("📊 ", Icon::BarChart),
+        ("📇 ", Icon::Contact),
+    ];
+    for (prefix, kind) in PREFIXES {
+        if let Some(rest) = s.strip_prefix(prefix) {
+            return (Some(kind), rest);
+        }
+    }
+    (None, s)
 }
 
 fn sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
@@ -661,6 +808,7 @@ fn sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
                 ChatFilter::Unread => d.unread > 0 || d.unread_mark,
                 ChatFilter::Favorites => favorite(d),
                 ChatFilter::Groups => d.is_group && !d.broadcast,
+                ChatFilter::Channels => d.broadcast,
             }
     };
     // le chat da mostrare con il loro ambiente: col feed unico anche
@@ -670,22 +818,32 @@ fn sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
     if let (true, Some(k)) = (feed, &g.parked) {
         entries.extend(k.app.contacts.iter().map(|d| (g.other_env(), &k.app, d)));
         entries.sort_by_key(|(_, _, d)| (!d.pinned, std::cmp::Reverse(d.last.as_ref().map_or(0, |l| l.date))));
+        // il servizio scelto nella barra a sinistra
+        if let Some(only) = g.rail_env.filter(|_| show_rail(g, compact)) {
+            entries.retain(|e| e.0 == only);
+        }
     }
     // gli stati di WhatsApp non sono una chat: hanno la loro voce in cima
     let status = entries.iter().position(|e| e.2.peer_id == model::WA_STATUS).map(|i| entries.remove(i));
-    let mut list = Column::new();
+    let mut list = Column::new().spacing(2);
     if let (false, false, true, Some((env, _, d))) = (compact, g.show_archived, needle.is_empty(), status) {
-        let mut line = row![glyph("◎", 20.0).color(p.accent).width(46).align_x(Center), text(tr("Stati")).width(Fill)]
-            .spacing(10)
-            .align_y(Center);
+        let badge_ico = container(icon(Icon::Status, p.accent, 18.0))
+            .center(38)
+            .style(style::icon_badge(p.accent, true));
+        let mut line = row![
+            container(badge_ico).width(UNIGRAM_ITEM_AVATAR).align_x(Center),
+            text(tr("Stati")).size(style::fs(UNIGRAM_NAME_PX)).font(BOLD).width(Fill),
+        ]
+        .spacing(UNIGRAM_ITEM_GAP)
+        .align_y(Center);
         if d.unread > 0 {
-            line = line.push(text(d.unread.min(999).to_string()).size(style::fs(12.0)).color(p.accent));
+            line = line.push(unigram_badge(d.unread.min(999).to_string(), false));
         }
         let open_it = Msg::Open(d.peer_id);
         list = list.push(
             button(line)
                 .on_press(if env == g.env { open_it } else { Msg::InEnv(env, Box::new(open_it)) })
-                .padding([9, 10])
+                .padding([8, 10])
                 .width(Fill)
                 .style(style::list_item(env == g.env && open == Some(model::WA_STATUS))),
         );
@@ -695,20 +853,40 @@ fn sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
         // su WhatsApp la voce c'è sempre, come nell'app
         if !archived.is_empty() || g.env == Env::WhatsApp || feed {
             let unread = archived.iter().filter(|d| d.unread > 0 && !d.muted).count();
-            let mut line = row![glyph("📦", 18.0).width(46).align_x(Center), text(tr("Archiviate")).width(Fill)]
-                .spacing(10)
-                .align_y(Center);
+            let badge_ico = container(icon(Icon::Archive, p.muted, 18.0))
+                .center(38)
+                .style(style::icon_badge(p.muted, true));
+            let mut line = row![
+                container(badge_ico).width(UNIGRAM_ITEM_AVATAR).align_x(Center),
+                text(tr("Archiviate")).size(style::fs(UNIGRAM_NAME_PX)).width(Fill),
+            ]
+            .spacing(UNIGRAM_ITEM_GAP)
+            .align_y(Center);
             if unread > 0 {
-                line = line.push(text(unread.to_string()).size(style::fs(12.0)).color(p.accent));
+                line = line.push(unigram_badge(unread.to_string(), true));
             }
             list = list.push(
                 button(line)
                     .on_press(Msg::ShowArchived(true))
-                    .padding([9, 10])
+                    .padding([8, 10])
                     .width(Fill)
                     .style(style::list_item(false)),
             );
         }
+    }
+    // le prime fissate stanno nella striscia in alto: nell'elenco quelle
+    // seguono la data come le altre
+    let strip = !compact && !g.show_archived && needle.is_empty() && g.chat_filter == ChatFilter::All;
+    let pins: Vec<(Env, &App, &model::DialogInfo)> = if strip {
+        entries.iter().filter(|e| e.2.pinned && visible(&e.2)).take(PINS_MAX).copied().collect()
+    } else {
+        Vec::new()
+    };
+    if !pins.is_empty() {
+        let in_strip = |e: &(Env, &App, &model::DialogInfo)| pins.iter().any(|p| p.0 == e.0 && p.2.peer_id == e.2.peer_id);
+        entries.sort_by_key(|e| {
+            (!(e.2.pinned && !in_strip(e)), std::cmp::Reverse(e.2.last.as_ref().map_or(0, |l| l.date)))
+        });
     }
     for &(env, app, d) in entries.iter().filter(|e| visible(&e.2)) {
         // un'azione su una chat dell'altro ambiente passa da lì
@@ -717,23 +895,34 @@ fn sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
         let face_of = |size: f32| -> Element<'_, Msg> {
             if feed { env_badge(avatar(app, d, size), env, size) } else { avatar(app, d, size) }
         };
-        let badge = |n: String| container(text(n).size(style::fs(if compact { 10.0 } else { 12.0 }))).padding([1, 7]).style(badge_style);
         if compact {
-            let mut face = iced::widget::Stack::new().push(face_of(46.0));
+            let mut face = iced::widget::Stack::new().push(face_of(44.0));
             if d.unread > 0 || d.unread_mark {
-                let n = if d.unread > 0 { d.unread.min(999).to_string() } else { String::new() };
-                face = face.push(container(badge(n)).width(style::fs(46.0)).align_x(iced::Right));
+                let b: Element<'_, Msg> = if d.unread > 0 {
+                    container(
+                        text(d.unread.min(99).to_string())
+                            .size(style::fs(10.0))
+                            .font(BOLD)
+                            .color(if d.muted { p.text } else { style::on_color(p.accent) }),
+                    )
+                    .padding([1, 5])
+                    .style(style::unread_badge(d.muted))
+                    .into()
+                } else {
+                    container(space()).width(10).height(10).style(style::unread_badge(d.muted)).into()
+                };
+                face = face.push(container(b).width(44.0).align_x(iced::Right));
             }
             list = list.push(
                 button(container(face).center_x(Fill))
                     .on_press(here(Msg::Open(d.peer_id)))
                     .padding([6, 4])
                     .width(Fill)
-                    .style(style::chat_item(is_open)),
+                    .style(style::list_item(is_open)),
             );
             continue;
         }
-        // voce piatta, foto grande e barretta se è aperta
+        // voce piatta, foto tonda e barretta se è aperta
         list = list.push(
             mouse_area(unigram_chat_item(g, app, d, env)).on_right_press(Msg::ChatMenu(Some(d.peer_id))),
         );
@@ -742,22 +931,22 @@ fn sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
         }
     }
     let head: Element<'_, Msg> = if compact {
-        let gear = gear_button(g);
-        let star = star_button(g);
-        container(column![gear, star].spacing(4).align_x(Center)).center_x(Fill).padding(10).into()
+        let mut col = Column::new().spacing(6).align_x(Center);
+        if show_env_switch(g, true) {
+            col = col.push(env_switcher(g, false));
+        }
+        col = col.push(row![star_button(g), gear_button(g)].spacing(4).align_y(Center));
+        column![container(col).center_x(Fill).padding([10, 4]), h_divider()].into()
     } else if g.show_archived {
-        container(
-            row![
-                button(glyph("←", 18.0)).on_press(Msg::ShowArchived(false)).padding([2, 10]).style(style::flat(false)),
-                text(tr("Archiviate")).size(style::fs(18.0)).font(BOLD).width(Fill),
-            ]
-            .spacing(8)
-            .align_y(Center),
-        )
-        .padding(12)
-        .into()
+        let bar = row![
+            icon_btn(Icon::Back, p.text, 18.0, false, Msg::ShowArchived(false)),
+            text(tr("Archiviate")).size(style::fs(16.0)).font(BOLD).width(Fill),
+        ]
+        .spacing(8)
+        .align_y(Center);
+        column![container(bar).padding([10, 12]), h_divider()].into()
     } else {
-        unigram_sidebar_head(g)
+        unigram_sidebar_head(g, &pins)
     };
     let empty = !compact && !entries.iter().any(|e| visible(&e.2));
     let mut body = Column::new().push(head);
@@ -765,160 +954,185 @@ fn sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
         let what = if g.show_archived { tr("Nessuna chat archiviata") } else { tr("Nessuna chat qui") };
         body = body.push(container(text(what).size(style::fs(13.0)).color(p.muted)).center_x(Fill).padding(20));
     }
-    container(body.push(scrollable(list.padding(list_pad())).height(Fill)))
+    body = body.push(vscroll(list.padding(list_pad())).height(Fill));
+    if g.settings.low_power && !compact {
+        let soft = std::env::var("ICED_BACKEND").is_ok_and(|b| b == "tiny-skia");
+        let label = if soft { tr("poche risorse · tiny-skia · media al clic") } else { tr("poche risorse · media al clic") };
+        let dot = container(space()).width(6).height(6).style(style::rounded(p.accent, 3));
+        body = body.push(h_divider()).push(
+            container(
+                row![dot, text(label).size(style::fs(11.0)).font(Font::MONOSPACE).color(p.muted)].spacing(8).align_y(Center),
+            )
+            .padding([9, 16]),
+        );
+    }
+    container(body)
         .width(sidebar_width(compact))
         .height(Fill)
-        .style(style::fill(p.sidebar))
+        .style(style::panel(p.sidebar))
         .into()
 }
 
-/// Lo spazio ai lati della lista chat. Output: lo spazio. Effetti: nessuno.
+/// Lo spazio intorno alla lista chat.
 fn list_pad() -> iced::Padding {
-    iced::Padding::ZERO.right(UNIGRAM_LIST_PAD).left(UNIGRAM_LIST_PAD)
-}
-
-/// La testata della lista in stile Unigram: ingranaggio e campo di ricerca con
-/// la stella dentro, sotto i filtri come tab con la barretta sull'attivo.
-fn unigram_sidebar_head(g: &Gui) -> Element<'_, Msg> {
-    let search = text_input(tr("Cerca chat…"), &g.filter)
-        .size(style::fs(style::BODY_PX))
-        .style(style::search_box)
-        .on_input(Msg::Filter)
-        .padding(UNIGRAM_SEARCH_PAD);
-    // la stella sta dentro il campo, appoggiata al bordo destro
-    let overlay = container(star_button(g))
-        .width(Fill)
-        .height(Fill)
-        .align_x(iced::Right)
-        .align_y(Center);
-    let boxed: Element<'_, Msg> = iced::widget::Stack::new().push(search).push(overlay).into();
-    let tabs = row![
-        unigram_tab(g, tr("Tutte"), ChatFilter::All),
-        unigram_tab(g, tr("Non lette"), ChatFilter::Unread),
-        unigram_tab(g, tr("Preferite"), ChatFilter::Favorites),
-        unigram_tab(g, tr("Gruppi"), ChatFilter::Groups),
-    ]
-    .spacing(UNIGRAM_TAB_GAP);
-    container(
-        column![
-            row![gear_button(g), boxed].spacing(UNIGRAM_HEAD_GAP).align_y(Center),
-            tabs,
-        ]
-        .spacing(UNIGRAM_HEAD_GAP_Y),
-    )
-    .padding(UNIGRAM_HEAD_PAD)
-    .into()
-}
-
-/// Un filtro della lista in stile Unigram: il testo e, sotto, la barretta
-/// d'accento quando è quello scelto.
-/// Input: la UI, l'etichetta e il filtro. Output: il tab. Effetti: nessuno.
-fn unigram_tab<'a>(g: &Gui, label: &'static str, f: ChatFilter) -> Element<'a, Msg> {
-    let on = g.chat_filter == f;
-    let mark: Element<'a, Msg> = if on {
-        container(space())
-            .width(Fill)
-            .height(UNIGRAM_TAB_MARK_H)
-            .style(style::accent_mark)
-            .into()
-    } else {
-        space().height(UNIGRAM_TAB_MARK_H).into()
-    };
-    button(
-        column![text(label).size(style::fs(UNIGRAM_TAB_PX)), mark]
-            .spacing(4)
-            .width(Fill),
-    )
-    .on_press(Msg::ChatFilter(f))
-    .padding(UNIGRAM_TAB_PAD)
-    .style(style::tab(on))
-    .into()
-}
-
-/// Lo sfondo rosso con testo bianco e angoli appena smussati delle pastiglie
-/// dei non letti.
-/// Input: il tema corrente. Output: lo stile del contenitore.
-fn badge_style(_: &iced::Theme) -> iced::widget::container::Style {
-    iced::widget::container::Style {
-        background: Some(iced::Background::Color(style::p().danger)),
-        text_color: Some(iced::Color::WHITE),
-        border: iced::border::rounded(UNIGRAM_BADGE_RADIUS),
-        ..Default::default()
+    iced::Padding {
+        top: 6.0,
+        right: UNIGRAM_LIST_PAD,
+        bottom: 8.0,
+        left: UNIGRAM_LIST_PAD,
     }
 }
 
-/// La pastiglia dei messaggi non letti: alta venti pixel, rossa e col numero
-/// sempre bianco.
-/// Input: il numero da mostrare. Output: la pastiglia.
-fn unigram_badge<'a>(count: String) -> Element<'a, Msg> {
+/// La testata della lista: titolo, ricerca, chat fissate e filtri.
+fn unigram_sidebar_head<'a>(g: &'a Gui, pins: &[(Env, &'a App, &'a model::DialogInfo)]) -> Element<'a, Msg> {
+    let p = style::p();
+    let title = match (g.feed(), g.rail_env) {
+        (true, Some(e)) => brand(e).1,
+        _ => tr("Chat"),
+    };
+    let mut top = row![text(title).size(style::fs(20.0)).font(BOLD).width(Fill)]
+        .spacing(4)
+        .height(36)
+        .align_y(Center);
+    top = top.push(icon_btn(Icon::Edit, p.muted, 18.0, g.show_new, Msg::NewChat(None)));
+    if !show_rail(g, false) {
+        top = top.push(star_button(g)).push(gear_button(g));
+    }
+    let mut search_row = row![
+        icon(Icon::Search, p.muted, 16.0),
+        text_input(tr("Cerca chat…"), &g.filter)
+            .id(SEARCH)
+            .size(style::fs(14.0))
+            .style(style::flat_input)
+            .on_input(Msg::Filter)
+            .padding([8, 2])
+            .width(Fill),
+    ]
+    .spacing(6)
+    .align_y(Center);
+    search_row = if g.filter.is_empty() {
+        search_row.push(text("Ctrl K").size(style::fs(10.0)).font(Font::MONOSPACE).color(p.muted))
+    } else {
+        search_row.push(
+            button(container(icon(Icon::Close, p.muted, 13.0)).center(20))
+                .on_press(Msg::Filter(String::new()))
+                .padding(0)
+                .style(style::icon_button(false)),
+        )
+    };
+    let search = container(search_row)
+        .padding([1, 12])
+        .width(Fill)
+        .style(style::search_shell(!g.filter.is_empty()));
+    let mut col = column![top, search].spacing(12);
+    if !pins.is_empty() {
+        let faces = pins.iter().map(|&(env, app, d)| {
+            let open = Msg::Open(d.peer_id);
+            let news = (d.unread > 0 || d.unread_mark) && !d.muted;
+            let face = container(avatar(app, d, 42.0)).padding(4).style(style::ring(news));
+            let name = d.name.split_whitespace().next().unwrap_or("");
+            let cell = column![
+                face,
+                text(ellipsize(name, scaled_chars(8)))
+                    .size(style::fs(11.0))
+                    .color(p.muted)
+                    .wrapping(text::Wrapping::None),
+            ]
+            .spacing(4)
+            .align_x(Center)
+            .width(Fill);
+            button(cell)
+                .on_press(if env == g.env { open } else { Msg::InEnv(env, Box::new(open)) })
+                .padding([2, 0])
+                .width(Fill)
+                .style(style::soft(None, p.text, 10))
+                .into()
+        });
+        col = col.push(
+            column![
+                text(tr("FISSATE")).size(style::fs(11.0)).font(BOLD).color(p.muted),
+                // sempre cinque posti: con poche fissate non si allargano
+                Row::with_children(faces).extend((pins.len()..PINS_MAX).map(|_| space().width(Fill).into())),
+            ]
+            .spacing(6),
+        );
+    }
+    let unread = env_unread(g, Env::Telegram) + env_unread(g, Env::WhatsApp);
+    let filter = |label: &'static str, f: ChatFilter| -> Element<'a, Msg> {
+        let on = g.chat_filter == f;
+        let mut line = row![text(label).size(style::fs(12.0))].spacing(6).align_y(Center);
+        if f == ChatFilter::Unread && unread > 0 {
+            line = line.push(text(unread.min(99).to_string()).size(style::fs(10.0)).font(MONO));
+        }
+        button(line).on_press(Msg::ChatFilter(f)).padding([5, 10]).style(style::chip(on)).into()
+    };
+    let mut filters = vec![filter(tr("Tutte"), ChatFilter::All), filter(tr("Non lette"), ChatFilter::Unread)];
+    if !g.settings.favorites.is_empty() || g.chat_filter == ChatFilter::Favorites {
+        filters.push(filter(tr("Preferite"), ChatFilter::Favorites));
+    }
+    filters.push(filter(tr("Gruppi"), ChatFilter::Groups));
+    filters.push(filter(tr("Canali"), ChatFilter::Channels));
+    col = col.push(Row::with_children(filters).spacing(6).wrap());
+    container(col).padding(iced::Padding { top: 16.0, right: 16.0, bottom: 2.0, left: 16.0 }).into()
+}
+
+/// La pastiglia dei messaggi non letti: pillola piena d'accento per chat attive,
+/// discreta e neutra per chat silenziate.
+fn unigram_badge<'a>(count: String, muted: bool) -> Element<'a, Msg> {
+    let p = style::p();
+    let fg = if muted { p.text } else { style::on_color(p.accent) };
     let digits = count.trim().chars().count() as f32;
     let width = (UNIGRAM_BADGE_PAD_X * 2.0 + digits * UNIGRAM_BADGE_DIGIT_W).max(UNIGRAM_BADGE_MIN_W);
-    container(text(count).size(style::fs(UNIGRAM_TIME_PX)).color(iced::Color::WHITE))
+    container(text(count).size(style::fs(UNIGRAM_TIME_PX)).font(BOLD).color(fg))
         .width(width)
         .height(UNIGRAM_BADGE_H)
         .align_x(Center)
         .align_y(Center)
-        .style(badge_style)
+        .style(style::unread_badge(muted))
         .into()
 }
 
-/// La barretta d'accento sul bordo sinistro della chat aperta: sta sopra la
-/// voce ma non cattura i click.
-fn unigram_open_mark<'a>() -> Element<'a, Msg> {
-    let mark = container(space())
-        .width(UNIGRAM_MARK_W)
-        .height(UNIGRAM_MARK_H)
-        .style(style::accent_mark);
-    container(mark)
-        .width(Fill)
-        .height(Fill)
-        .align_x(iced::Left)
-        .align_y(Center)
-        .into()
-}
-
-/// Caratteri che entrano nel nome e nell'anteprima di una voce in stile
-/// Unigram. Input: l'ora da mostrare, la chat. Output: i due limiti.
+/// Caratteri che entrano nel nome e nell'anteprima di una voce.
 fn unigram_list_room(time: &str, d: &model::DialogInfo) -> (usize, usize) {
     let width = sidebar_width(false);
-    let mut room = width - UNIGRAM_ITEM_AVATAR - 52.0 - time.chars().count() as f32 * 7.5;
+    let mut room = width - UNIGRAM_ITEM_AVATAR - 58.0 - time.chars().count() as f32 * 7.5;
     if d.last.as_ref().is_some_and(|l| l.outgoing) {
         room -= 20.0;
     }
     if d.is_group {
         room -= 20.0;
     }
-    let name = (room / 8.6).max(4.0) as usize;
-    let preview = ((width - UNIGRAM_ITEM_AVATAR - 100.0) / 7.2) as usize;
+    let name = (room / 7.8).max(4.0) as usize;
+    let preview = ((width - UNIGRAM_ITEM_AVATAR - 84.0) / 6.6) as usize;
     (name, preview)
 }
 
-/// Una voce della lista in stile Unigram: foto grande, nome sottile, ora e
-/// anteprima piccole, pastiglia dei non letti e barretta se la chat è aperta.
-/// Input: la UI, l'app, la chat e il suo ambiente. Output: la voce.
-/// Effetti: nessuno.
+/// Una voce della lista chat: foto tonda, nome in evidenza, icone vettoriali
+/// coerenti col tema, anteprima e pastiglia dei non letti.
 fn unigram_chat_item<'a>(g: &Gui, app: &App, d: &model::DialogInfo, env: Env) -> Element<'a, Msg> {
     let p = style::p();
     let open = env == g.env && g.app.open.is_some_and(|o| model::same_peer(o, d.peer_id));
     let here = move |m: Msg| if env == g.env { m } else { Msg::InEnv(env, Box::new(m)) };
     let face: Element<'a, Msg> = if g.feed() {
-        env_badge(avatar(app, d, UNIGRAM_ITEM_AVATAR), env, UNIGRAM_ITEM_AVATAR)
+        env_badge(avatar_dot(app, d, UNIGRAM_ITEM_AVATAR, iced::Top), env, UNIGRAM_ITEM_AVATAR)
     } else {
         avatar(app, d, UNIGRAM_ITEM_AVATAR)
     };
     let time = d.last.as_ref().map(|l| list_time(g, l.date)).unwrap_or_default();
+    let muted = if open { style::muted_on(p.selected) } else { p.muted };
     let (name_max, preview_max) = unigram_list_room(&time, d);
-    // riga 1: (gruppo) nome … spunte e ora
-    let mut top = Row::new().spacing(6).align_y(Center);
+    // riga 1: (gruppo/canale) nome … spunte e ora
+    let mut top = Row::new().spacing(5).align_y(Center);
     if d.broadcast {
-        top = top.push(glyph("📢", 12.0));
+        top = top.push(icon(Icon::Channel, p.muted, 13.5));
     } else if d.is_group {
-        top = top.push(glyph("👥", 12.0));
+        top = top.push(icon(Icon::Group, p.muted, 13.5));
     }
     top = top.push(
         container(
             text(ellipsize(&d.name, scaled_chars(name_max)))
                 .size(style::fs(UNIGRAM_NAME_PX))
+                .font(BOLD)
                 .wrapping(text::Wrapping::None),
         )
         .width(Fill)
@@ -928,20 +1142,25 @@ fn unigram_chat_item<'a>(g: &Gui, app: &App, d: &model::DialogInfo, env: Env) ->
         if last.outgoing {
             top = top.push(ticks(last.id, d.read_out, 12.0));
         }
-        top = top.push(text(time).size(style::fs(UNIGRAM_TIME_PX)).color(p.muted));
+        let news = d.unread > 0 && !d.muted;
+        top = top.push(text(time).size(style::fs(UNIGRAM_TIME_PX)).color(if open { muted } else if news { p.accent } else { p.muted }));
     }
-    // riga 2: anteprima o «sta scrivendo…» … icone e pastiglia
-    let (preview, color) = match app.typing_in(d.peer_id) {
-        Some(t) => (format!("{t}{}", dots(g)), p.link),
-        None => (
-            d.last.as_ref().and_then(|l| l.text.lines().next()).unwrap_or("").to_string(),
-            p.muted,
-        ),
+    // riga 2: anteprima (con icona media vettoriale) o «sta scrivendo…» … stato e pastiglia
+    let (preview_icon, preview_text, color) = match app.typing_in(d.peer_id) {
+        Some(t) => (None, format!("{t}{}", dots(g)), if open { p.text } else { p.link }),
+        None => {
+            let raw = d.last.as_ref().and_then(|l| l.text.lines().next()).unwrap_or("");
+            let (ic, clean) = strip_preview_icon(raw);
+            (ic, clean.to_string(), muted)
+        }
     };
-    let mut bottom = Row::new().spacing(6).align_y(Center);
+    let mut bottom = Row::new().spacing(5).align_y(Center);
+    if let Some(ic) = preview_icon {
+        bottom = bottom.push(icon(ic, color, 13.0));
+    }
     bottom = bottom.push(
         container(
-            text(ellipsize(&preview, scaled_chars(preview_max)))
+            text(ellipsize(&preview_text, scaled_chars(preview_max)))
                 .size(style::fs(UNIGRAM_PREVIEW_PX))
                 .color(color)
                 .wrapping(text::Wrapping::None),
@@ -950,35 +1169,36 @@ fn unigram_chat_item<'a>(g: &Gui, app: &App, d: &model::DialogInfo, env: Env) ->
         .clip(true),
     );
     if d.muted {
-        bottom = bottom.push(glyph("🔕", 11.0));
+        bottom = bottom.push(icon(Icon::BellOff, p.muted, 12.5));
     }
     if d.pinned {
-        bottom = bottom.push(glyph("📌", 11.0));
+        bottom = bottom.push(icon(Icon::Pin, p.muted, 12.0));
     }
     if d.unread > 0 {
-        bottom = bottom.push(unigram_badge(d.unread.to_string()));
+        bottom = bottom.push(unigram_badge(d.unread.to_string(), d.muted));
     } else if d.unread_mark {
-        bottom = bottom.push(unigram_badge(" ".into()));
+        bottom = bottom.push(
+            container(space())
+                .width(10)
+                .height(10)
+                .style(style::unread_badge(d.muted)),
+        );
     }
     let line = row![face, column![top, bottom].spacing(3).width(Fill)]
         .spacing(UNIGRAM_ITEM_GAP)
         .align_y(Center);
-    let item = button(line)
+    button(line)
         .on_press(here(Msg::Open(d.peer_id)))
         .padding(UNIGRAM_ITEM_PAD)
         .width(Fill)
-        .style(style::list_item(open || g.chat_menu == Some(d.peer_id)));
-    let mut stack = iced::widget::Stack::new().push(item);
-    if open {
-        stack = stack.push(unigram_open_mark());
-    }
-    stack.into()
+        .style(style::list_item(open || g.chat_menu == Some(d.peer_id)))
+        .into()
 }
 
 /// Col feed unico: il servizio della chat nell'angolo della foto.
 fn env_badge<'a>(face: Element<'a, Msg>, env: Env, size: f32) -> Element<'a, Msg> {
     // un filo del colore della lista intorno, per staccarlo dalla foto
-    let dot = container(service_logo(env, 16.0, true)).center(18).style(style::avatar(style::p().sidebar));
+    let dot = container(env_pill(env, 8.0)).padding(2).style(style::rounded(style::p().sidebar, 10));
     iced::widget::Stack::new()
         .push(face)
         .push(container(dot).width(size).height(size).align_x(iced::Right).align_y(iced::Bottom))
@@ -989,34 +1209,50 @@ fn env_badge<'a>(face: Element<'a, Msg>, env: Env, size: f32) -> Element<'a, Msg
 fn chat_menu<'a>(d: &model::DialogInfo, favorite: bool, here: impl Fn(Msg) -> Msg) -> Element<'a, Msg> {
     let p = style::p();
     let pid = d.peer_id;
-    let item = |icon: &'static str, label: &'static str, m: Msg| -> Element<'a, Msg> {
-        button(row![text(icon).size(style::BODY_PX).line_height(GLYPH_LINE_HEIGHT).width(24), text(label).size(style::fs(14.0))].spacing(8).align_y(Center))
-            .on_press(here(m))
-            .width(Fill)
-            .padding([6, 12])
-            .style(style::flat(false))
-            .into()
+    let item = |ic: Icon, label: &'static str, m: Msg| -> Element<'a, Msg> {
+        button(
+            row![
+                container(icon(ic, p.muted, 15.0)).center(20),
+                text(label).size(style::fs(13.5)),
+            ]
+            .spacing(10)
+            .align_y(Center),
+        )
+        .on_press(here(m))
+        .width(Fill)
+        .padding([7, 12])
+        .style(style::flat(false))
+        .into()
     };
     let unread = d.unread > 0 || d.unread_mark;
     let mut col = column![
-        item("📦", if d.archived { tr("Togli dall'archivio") } else { tr("Archivia") }, Msg::ChatDo(pid, model::ChatAction::Archive(!d.archived))),
-        item("📌", if d.pinned { tr("Non fissare") } else { tr("Fissa in alto") }, Msg::ChatDo(pid, model::ChatAction::Pin(!d.pinned))),
-        item("🔕", if d.muted { tr("Riattiva le notifiche") } else { tr("Silenzia le notifiche") }, Msg::ChatDo(pid, model::ChatAction::Mute(!d.muted))),
-        item("●", if unread { tr("Segna come letta") } else { tr("Segna come da leggere") }, Msg::ChatDo(pid, model::ChatAction::MarkUnread(!unread))),
-        item("⭐", if favorite { tr("Togli dalle preferite") } else { tr("Aggiungi alle preferite") }, Msg::ToggleFavorite(pid)),
+        item(Icon::Archive, if d.archived { tr("Togli dall'archivio") } else { tr("Archivia") }, Msg::ChatDo(pid, model::ChatAction::Archive(!d.archived))),
+        item(Icon::Pin, if d.pinned { tr("Non fissare") } else { tr("Fissa in alto") }, Msg::ChatDo(pid, model::ChatAction::Pin(!d.pinned))),
+        item(if d.muted { Icon::Bell } else { Icon::BellOff }, if d.muted { tr("Riattiva le notifiche") } else { tr("Silenzia le notifiche") }, Msg::ChatDo(pid, model::ChatAction::Mute(!d.muted))),
+        item(Icon::Unread, if unread { tr("Segna come letta") } else { tr("Segna come da leggere") }, Msg::ChatDo(pid, model::ChatAction::MarkUnread(!unread))),
+        item(if favorite { Icon::StarFilled } else { Icon::Star }, if favorite { tr("Togli dalle preferite") } else { tr("Aggiungi alle preferite") }, Msg::ToggleFavorite(pid)),
     ]
-    .spacing(1);
+    .spacing(2);
     col = col.push(
-        button(row![glyph("🗑", style::BODY_PX).width(24), text(if d.is_group { tr("Esci ed elimina") } else { tr("Elimina chat") }).size(style::fs(14.0)).color(p.danger)].spacing(8))
-            .on_press(here(Msg::MenuDelete(pid)))
-            .width(Fill)
-            .padding([6, 12])
-            .style(style::flat(false)),
+        button(
+            row![
+                container(icon(Icon::Trash, p.danger, 15.0)).center(20),
+                text(if d.is_group { tr("Esci ed elimina") } else { tr("Elimina chat") })
+                    .size(style::fs(13.5))
+                    .color(p.danger),
+            ]
+            .spacing(10)
+            .align_y(Center),
+        )
+        .on_press(here(Msg::MenuDelete(pid)))
+        .width(Fill)
+        .padding([7, 12])
+        .style(style::flat(false)),
     );
     container(col)
         .padding(4)
         .width(Fill)
-        .style(style::pill(style::mix(p.sidebar, p.text, 0.06)))
+        .style(style::card(style::mix(p.sidebar, p.text, 0.04)))
         .into()
 }
 
@@ -1047,6 +1283,11 @@ fn list_time(g: &Gui, secs: i64) -> String {
 
 /// Foto profilo tonda (o iniziale su colore) con il pallino «online».
 fn avatar<'a>(app: &App, d: &model::DialogInfo, size: f32) -> Element<'a, Msg> {
+    avatar_dot(app, d, size, iced::Bottom)
+}
+
+/// Come `avatar`, col pallino «online» in alto o in basso.
+fn avatar_dot<'a>(app: &App, d: &model::DialogInfo, size: f32, at: iced::alignment::Vertical) -> Element<'a, Msg> {
     let photo = d.photo_id.filter(|_| app.media_prefs.avatars);
     let face: Element<'a, Msg> = match photo.and_then(|id| app.avatars.get(&id)) {
         Some(path) => image(image::Handle::from_path(path))
@@ -1075,7 +1316,7 @@ fn avatar<'a>(app: &App, d: &model::DialogInfo, size: f32) -> Element<'a, Msg> {
         });
     iced::widget::stack![
         face,
-        container(dot).width(size).height(size).align_x(iced::Right).align_y(iced::Bottom)
+        container(dot).width(size).height(size).align_x(iced::Right).align_y(at)
     ]
     .into()
 }
@@ -1090,15 +1331,7 @@ fn env_chip<'a>(g: &Gui, name: Element<'a, Msg>) -> Element<'a, Msg> {
     if !env_mark(g, EnvMark::Chip) {
         return name;
     }
-    let (color, label) = brand(g.env);
-    let chip = container(
-        row![service_logo(g.env, 11.0, false), text(label).size(style::fs(11.0)).color(iced::Color::WHITE)]
-            .spacing(4)
-            .align_y(Center),
-    )
-    .padding([1, 7])
-    .style(style::pill(color));
-    row![name, chip].spacing(8).align_y(Center).into()
+    row![name, env_pill(g.env, 9.0)].spacing(8).align_y(Center).into()
 }
 
 /// la barra in alto della chat: col segno «barra» ha il colore del servizio
@@ -1107,13 +1340,13 @@ fn header_style(g: &Gui) -> impl Fn(&iced::Theme) -> container::Style {
         Env::Telegram => iced::color!(0x229ed9),
         Env::WhatsApp => iced::color!(0x008069),
     });
+    let top = iced::border::top(style::PANEL_RADIUS);
     move |t| match bar {
         Some(c) => container::Style {
-            background: Some(iced::Background::Color(c)),
             text_color: Some(iced::Color::WHITE),
-            ..Default::default()
+            ..style::rounded(c, top)(t)
         },
-        None => style::fill(style::p().header)(t),
+        None => style::rounded(style::p().header, top)(t),
     }
 }
 
@@ -1139,12 +1372,13 @@ fn initial<'a>(name: &str, size: f32) -> Element<'a, Msg> {
         .find(|c| c.is_alphanumeric())
         .map(|c| c.to_uppercase().collect())
         .unwrap_or_else(|| "?".into());
-    container(text(initial).size(size * 0.42).font(BOLD))
+    let fg = style::on_color(style::avatar_color(name));
+    container(text(initial).size(size * 0.42).font(BOLD).color(fg))
         .width(size)
         .height(size)
         .align_x(Center)
         .align_y(Center)
-        .style(style::avatar(style::name_color(name)))
+        .style(style::avatar(style::avatar_color(name)))
         .into()
 }
 
@@ -1155,21 +1389,32 @@ fn chat(g: &Gui) -> Element<'_, Msg> {
     let Some(chat) = app.current_chat() else {
         return container(text(tr("Scegli una chat a sinistra")).color(style::p().muted))
             .center(Fill)
-            .style(style::fill(style::p().bg))
+            .style(style::panel(style::p().bg))
             .into();
     };
     let header = unigram_chat_header(g, chat);
 
-    let mut body = column![header, history(g)];
+    let mut body = column![header];
+    if let Some(q) = &g.chat_search {
+        body = body.push(chat_search(g, q));
+    }
+    let pinned = app.shared.get(&(chat.peer_id, model::SharedTab::Pinned)).and_then(|v| v.first());
+    if let Some(it) = pinned {
+        body = body.push(pinned_bar(&it.row));
+    }
+    body = body.push(history(g));
     // il pannello sale e scende: resta nel layout finché l'animazione corre
     let panel_h = g.panel.interpolate(0.0, 300.0, g.now);
     if panel_h > 0.5 {
-        body = body.push(container(stickers(app, g.env == Env::WhatsApp)).height(panel_h).clip(true));
+        body = body.push(container(stickers(app, g.env == Env::WhatsApp, g.emoji_tab)).height(panel_h).clip(true));
     }
     body = body.push(banners(app));
     // gli stati si guardano soltanto
     if chat.peer_id != model::WA_STATUS {
-        body = body.push(composer(app, true));
+        body = body.push(match &g.rec {
+            Some(r) => recorder(r),
+            None => composer(app, true),
+        });
     }
     if !app.status.is_empty() {
         body = body.push(
@@ -1179,14 +1424,14 @@ fn chat(g: &Gui) -> Element<'_, Msg> {
     container(body)
         .width(Fill)
         .height(Fill)
-        .style(style::fill(style::p().bg))
+        .style(style::panel(style::p().bg))
         .into()
 }
 
-/// La barra in alto della chat in stile Unigram: foto piccola, nome in
-/// grassetto e il pulsante info dentro un riquadro quadrato.
-/// Input: la UI e la chat aperta. Output: la barra. Effetti: nessuno.
+/// La barra in alto della chat: foto, nome in grassetto, sottotitolo e
+/// pulsante info vettoriale, con filo divisorio in basso.
 fn unigram_chat_header<'a>(g: &'a Gui, chat: &'a model::DialogInfo) -> Element<'a, Msg> {
+    let p = style::p();
     let who = mouse_area(
         row![
             avatar(&g.app, chat, UNIGRAM_CHAT_AVATAR),
@@ -1200,24 +1445,62 @@ fn unigram_chat_header<'a>(g: &'a Gui, chat: &'a model::DialogInfo) -> Element<'
                 ),
                 subtitle(g, chat),
             ]
+            .spacing(1)
         ]
         .spacing(12)
         .align_y(Center),
     )
     .on_press(Msg::ToggleInfo)
     .interaction(iced::mouse::Interaction::Pointer);
-    let info = container(
-        button(glyph("ⓘ", 18.0))
-            .on_press(Msg::ToggleInfo)
-            .padding([4, 10])
-            .style(style::flat(g.show_info)),
-    )
-    .center(UNIGRAM_INFO_BOX);
-    container(row![container(who).width(Fill), info].align_y(Center))
-        .padding(UNIGRAM_CHAT_PAD)
+    let info_color = if env_mark(g, EnvMark::Bar) {
+        iced::Color::WHITE
+    } else if g.show_info {
+        p.accent
+    } else {
+        p.muted
+    };
+    let find_color = if g.chat_search.is_some() && !env_mark(g, EnvMark::Bar) { p.accent } else if env_mark(g, EnvMark::Bar) { iced::Color::WHITE } else { p.muted };
+    let find = container(icon_btn(Icon::Search, find_color, 19.0, g.chat_search.is_some(), Msg::ChatSearch))
+        .center(UNIGRAM_INFO_BOX);
+    let info = container(icon_btn(Icon::Panel, info_color, 20.0, g.show_info, Msg::ToggleInfo))
+        .center(UNIGRAM_INFO_BOX);
+    column![
+        container(row![container(who).width(Fill), find, info].align_y(Center))
+            .padding(UNIGRAM_CHAT_PAD)
+            .width(Fill)
+            .style(header_style(g)),
+        h_divider(),
+    ]
+    .into()
+}
+
+/// Il messaggio fissato sotto la testata: click per raggiungerlo.
+fn pinned_bar(r: &HistoryRow) -> Element<'_, Msg> {
+    let p = style::p();
+    let summary = r.kind.summary();
+    let (kind, clean) = strip_preview_icon(summary.lines().next().unwrap_or(""));
+    let mut what = Row::new().spacing(4).align_y(Center);
+    if let Some(k) = kind {
+        what = what.push(icon(k, p.text, 12.0));
+    }
+    what = what.push(text(clean.to_string()).size(style::fs(13.0)).wrapping(text::Wrapping::None));
+    let line = row![
+        container(space()).width(3).height(30).style(style::rounded(p.accent, 2)),
+        container(column![
+            text(tr("Messaggio fissato")).size(style::fs(12.0)).font(BOLD).color(p.accent),
+            what,
+        ])
         .width(Fill)
-        .style(header_style(g))
-        .into()
+        .clip(true),
+        icon(Icon::Pin, p.muted, 15.0),
+    ]
+    .spacing(10)
+    .align_y(Center);
+    column![
+        button(line).on_press(Msg::Jump(r.id)).padding([6, 16]).width(Fill).style(style::soft(Some(p.header), p.text, 0)),
+        h_divider(),
+    ]
+    .into()
 }
 
 /// sotto il nome della chat: sta scrivendo, online, ultimo accesso
@@ -1232,7 +1515,8 @@ fn subtitle<'a>(g: &Gui, chat: &model::DialogInfo) -> Element<'a, Msg> {
         return text(format!("{t}{}", dots(g))).size(style::fs(12.0)).color(p.link).into();
     }
     let now = jiff::Timestamp::now().as_second();
-    let members = g.app.peer_info.get(&chat.peer_id).and_then(|i| i.members);
+    let members = g.app.peer_info.get(&chat.peer_id).and_then(|i| i.members)
+        .or_else(|| g.app.members.get(&chat.peer_id).map(|m| m.total as i32));
     let line = match chat.seen {
         _ if chat.peer_id == model::WA_STATUS => tr("gli stati dei contatti, per 24 ore").to_string(),
         _ if chat.broadcast => match members {
@@ -1304,8 +1588,9 @@ fn history(g: &Gui) -> Element<'_, Msg> {
                     || r.date - p.date > 300
             });
         // nei gruppi la foto dell'autore a sinistra, solo sull'ultimo
-        // messaggio della serie
-        let mut item = message(g, ring, r, first);
+        // messaggio della serie; le bolle raggruppano gli angoli
+        let last = closes_series(g, r, ring.get(i + 1));
+        let mut item = message(g, ring, r, first, last);
         if group && !r.outgoing && !matches!(r.kind, RowKind::Service(_)) {
             item = author_row(g, r, ring.get(i + 1), item);
         }
@@ -1316,7 +1601,7 @@ fn history(g: &Gui) -> Element<'_, Msg> {
         );
         prev = Some(r);
     }
-    scrollable(col)
+    vscroll(col)
         .id(HISTORY)
         .anchor_bottom()
         .on_scroll(Msg::Scrolled)
@@ -1380,9 +1665,10 @@ fn meta<'a>(g: &Gui, r: &HistoryRow) -> Row<'a, Msg> {
     }
     let mut m = Row::new().spacing(3).align_y(Center);
     if g.app.open.is_some_and(|peer| g.app.is_starred(peer, r.id)) {
-        m = m.push(glyph("⭐", 10.0));
+        m = m.push(icon(Icon::StarFilled, p.names[3], 10.5));
     }
-    m = m.push(text(label).size(style::fs(11.0)).color(p.muted));
+    let color = if r.outgoing { style::muted_on(style::out_bg()) } else { p.muted };
+    m = m.push(text(label).size(style::fs(11.0)).color(color));
     if r.outgoing {
         let read_out = g.app.current_chat().map_or(0, |c| c.read_out);
         m = m.push(ticks(r.id, read_out, 11.0));
@@ -1395,6 +1681,7 @@ fn message<'a>(
     ring: &'a VecDeque<HistoryRow>,
     r: &'a HistoryRow,
     first: bool,
+    last: bool,
 ) -> Element<'a, Msg> {
     let app = &g.app;
     let p = style::p();
@@ -1415,8 +1702,12 @@ fn message<'a>(
     }
     if let Some(f) = &r.fwd {
         // autore nascosto: solo «inoltrato»
-        let label = if f.is_empty() { tr("↪ inoltrato").to_string() } else { trf!("↪ inoltrato da {}", f) };
-        content = content.push(text(label).size(style::fs(12.0)).line_height(GLYPH_LINE_HEIGHT).color(p.link));
+        let label = if f.is_empty() { tr("inoltrato").to_string() } else { trf!("inoltrato da {}", f) };
+        content = content.push(
+            row![icon(Icon::Forward, p.link, 12.0), text(label).size(style::fs(12.0)).color(p.link)]
+                .spacing(5)
+                .align_y(Center),
+        );
     }
     if r.reply_to.is_some() {
         content = content.push(quote(app, ring, r));
@@ -1437,16 +1728,26 @@ fn message<'a>(
         match app.translations.get(&(peer, r.id)) {
             Some(TrState::Shown(t)) => {
                 let label = match &t.source {
-                    Some(src) => trf!("🌐 tradotto da {}", src.to_uppercase()),
-                    None => tr("🌐 tradotto").to_string(),
+                    Some(src) => trf!("tradotto da {}", src.to_uppercase()),
+                    None => tr("tradotto").to_string(),
                 };
-                let line = container(space()).width(Fill).height(1).style(style::fill(iced::Color { a: 0.25, ..p.text }));
+                let line = container(space()).width(Fill).height(1).style(style::fill(iced::Color { a: 0.20, ..p.text }));
                 content = content.push(
-                    column![line, text(label).size(style::fs(11.0)).line_height(GLYPH_LINE_HEIGHT).color(p.link), container(linked(&t.text)).max_width(UNIGRAM_BUBBLE_W - 30.0)]
-                        .spacing(4),
+                    column![
+                        line,
+                        row![icon(Icon::Globe, p.link, 12.0), text(label).size(style::fs(11.0)).color(p.link)]
+                            .spacing(5)
+                            .align_y(Center),
+                        container(linked(&t.text)).max_width(UNIGRAM_BUBBLE_W - 30.0),
+                    ]
+                    .spacing(4),
                 );
             }
-            Some(TrState::Busy) => content = content.push(text(tr("🌐 traduco…")).size(style::fs(11.0)).line_height(GLYPH_LINE_HEIGHT).color(p.muted)),
+            Some(TrState::Busy) => content = content.push(
+                row![icon(Icon::Globe, p.muted, 12.0), text(tr("traduco…")).size(style::fs(11.0)).color(p.muted)]
+                    .spacing(5)
+                    .align_y(Center),
+            ),
             _ => {}
         }
     }
@@ -1456,9 +1757,9 @@ fn message<'a>(
                 .iter()
                 .find(|q| **q == it.emoticon)
                 .copied();
-            let b = button(text(format!("{} {}", it.emoticon, it.count)).size(style::fs(13.0)).line_height(GLYPH_LINE_HEIGHT))
+            let b = button(text(format!("{} {}", it.emoticon, it.count)).size(style::fs(12.0)).line_height(GLYPH_LINE_HEIGHT))
                 .padding([2, 8])
-                .style(style::flat(it.mine));
+                .style(style::reaction(it.mine));
             match emoticon {
                 Some(e) => b.on_press(Msg::React(r.id, e)),
                 None => b,
@@ -1469,17 +1770,21 @@ fn message<'a>(
     }
     if let Some(n) = r.comments {
         let label = match n {
-            0 => tr("💬 Commenta").to_string(),
-            1 => tr("💬 1 commento").to_string(),
-            n => trf!("💬 {} commenti", n),
+            0 => tr("Commenta").to_string(),
+            1 => tr("1 commento").to_string(),
+            n => trf!("{} commenti", n),
         };
-        let line = container(space()).width(Fill).height(1).style(style::fill(iced::Color { a: 0.25, ..p.text }));
+        let line = container(space()).width(Fill).height(1).style(style::fill(iced::Color { a: 0.20, ..p.text }));
         content = content.push(column![
             line,
-            button(text(label).size(13).line_height(GLYPH_LINE_HEIGHT).color(p.link))
-                .on_press(Msg::OpenComments(r.id))
-                .padding([2, 0])
-                .style(|_: &iced::Theme, _| button::Style::default()),
+            button(
+                row![icon(Icon::Comment, p.link, 13.0), text(label).size(style::fs(12.5)).color(p.link)]
+                    .spacing(6)
+                    .align_y(Center),
+            )
+            .on_press(Msg::OpenComments(r.id))
+            .padding([3, 0])
+            .style(|_: &iced::Theme, _| button::Style::default()),
         ]
         .spacing(4));
     }
@@ -1490,7 +1795,7 @@ fn message<'a>(
         container(content)
             .max_width(UNIGRAM_BUBBLE_W)
             .padding(UNIGRAM_BUBBLE_PAD)
-            .style(style::bubble(r.outgoing, selected || flashing, first))
+            .style(style::bubble(r.outgoing, selected || flashing, first, last))
             .into()
     };
     // click: azioni; doppio click: risposta al volo
@@ -1509,7 +1814,7 @@ fn message<'a>(
     col.into()
 }
 
-/// la riga «↱ Autore: inizio del messaggio» sopra una risposta
+/// la riga di citazione sopra una risposta
 fn quote<'a>(app: &'a App, ring: &'a VecDeque<HistoryRow>, r: &'a HistoryRow) -> Element<'a, Msg> {
     let id = r.reply_to.unwrap_or_default();
     let target = ring.iter().find(|x| x.id == id).map(Some).or_else(|| {
@@ -1521,14 +1826,16 @@ fn quote<'a>(app: &'a App, ring: &'a VecDeque<HistoryRow>, r: &'a HistoryRow) ->
         Some(None) => (String::new(), tr("messaggio eliminato").into()),
         None => (String::new(), "…".into()),
     };
-    // come Telegram: barretta colorata, autore sopra, inizio del testo
-    // sotto; tutto tagliato con «…» e chiuso nella bolla (prima una
-    // citazione lunga usciva dai bordi)
     let p = style::p();
     let what = r.reply_quote.clone().unwrap_or(what);
-    let what = ellipsize(what.lines().next().unwrap_or(""), scaled_chars(QUOTE_CHARS));
+    let (what_icon, clean_what) = strip_preview_icon(what.lines().next().unwrap_or(""));
+    let what = ellipsize(clean_what, scaled_chars(QUOTE_CHARS));
     let tint = if who.is_empty() { p.link } else { style::name_color(&who) };
-    let tint = style::mix(tint, iced::Color::WHITE, 0.2);
+    let tint = if style::is_light(p.bg) {
+        tint
+    } else {
+        style::mix(tint, iced::Color::WHITE, 0.15)
+    };
     let mut lines = Column::new().spacing(1);
     if !who.is_empty() {
         lines = lines.push(
@@ -1539,18 +1846,22 @@ fn quote<'a>(app: &'a App, ring: &'a VecDeque<HistoryRow>, r: &'a HistoryRow) ->
                 .wrapping(text::Wrapping::None),
         );
     }
-    // testo quasi pieno: il grigio «muted» sullo sfondo della bolla si perdeva
-    let body = iced::Color { a: 0.85, ..p.text };
-    lines = lines.push(text(what).size(style::fs(12.0)).color(body).wrapping(text::Wrapping::None));
+    let body_c = iced::Color { a: 0.85, ..p.text };
+    let mut what_row = Row::new().spacing(4).align_y(Center);
+    if let Some(ic) = what_icon {
+        what_row = what_row.push(icon(ic, body_c, 11.5));
+    }
+    what_row = what_row.push(text(what).size(style::fs(12.0)).color(body_c).wrapping(text::Wrapping::None));
+    lines = lines.push(what_row);
     let bar = container(space())
         .width(3)
         .height(if who.is_empty() { 16 } else { 32 })
         .style(style::pill(tint));
-    let boxed = container(row![bar, lines].spacing(7).align_y(Center))
-        .padding([4, 8])
+    let boxed = container(row![bar, lines].spacing(8).align_y(Center))
+        .padding([5, 10])
         .max_width(UNIGRAM_BUBBLE_W - 30.0)
         .clip(true)
-        .style(style::quote_box(r.outgoing));
+        .style(style::quote_box(tint));
     // click: salta al messaggio originale (se esiste ancora)
     match target {
         Some(None) => boxed.into(),
@@ -1608,6 +1919,7 @@ fn preview<'a>(app: &App, media: &MediaRef, px: f32) -> Option<Element<'a, Msg>>
         image(image::Handle::from_path(path))
             .width(px)
             .content_fit(iced::ContentFit::ScaleDown)
+            .border_radius(10)
             .into(),
     )
 }
@@ -1621,7 +1933,10 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
             // GIF di Telegram: loop muto nella bolla, click = player
             let px = g.settings.photo_px as f32;
             let src = rondine::loader::cache_raw(media.key(), "mp4");
-            let badge = container(text("GIF").size(style::fs(11.0)).color(iced::Color::WHITE))
+            // poche risorse: ferma finché non la si avvia
+            let still = g.settings.low_power && !g.anims.contains_key(media.key());
+            let click = if still { Msg::AnimPlay(media.key().to_string(), src.clone()) } else { Msg::Play(r.id) };
+            let badge = container(text(if still { tr("GIF · riproduci") } else { "GIF" }).size(style::fs(11.0)).color(iced::Color::WHITE))
                 .padding([1, 6])
                 .style(style::pill(iced::Color::from_rgba(0.0, 0.0, 0.0, 0.55)));
             let clip = iced::widget::stack![
@@ -1629,7 +1944,7 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
                 container(badge).padding(6).align_left(Fill).align_top(Fill),
             ];
             let mut c = column![mouse_area(clip)
-                .on_press(Msg::Play(r.id))
+                .on_press(click)
                 .interaction(iced::mouse::Interaction::Pointer)]
             .spacing(6);
             if !caption.is_empty() {
@@ -1652,7 +1967,7 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
                         img.content_fit(iced::ContentFit::ScaleDown).border_radius(8).into()
                     }
                 }
-                None => container(glyph("🎥", 40.0))
+                None => container(icon(Icon::Video, p.muted, 34.0))
                     .width(px)
                     .height(px * 0.6)
                     .align_x(Center)
@@ -1660,13 +1975,19 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
                     .style(style::pill(p.bubble_in))
                     .into(),
             };
-            let play = button(glyph("▶", 22.0).color(iced::Color::WHITE))
+            let play = button(container(icon(Icon::Play, iced::Color::WHITE, 20.0)).center(44))
                 .on_press(Msg::Play(r.id))
-                .padding([10, 16])
-                .style(|_: &iced::Theme, _| button::Style {
-                    background: Some(iced::Background::Color(iced::Color::from_rgba(0.0, 0.0, 0.0, 0.55))),
-                    border: iced::border::rounded(100),
-                    ..Default::default()
+                .padding(0)
+                .style(|_: &iced::Theme, status| {
+                    let alpha = match status {
+                        button::Status::Hovered | button::Status::Pressed => 0.72,
+                        _ => 0.55,
+                    };
+                    button::Style {
+                        background: Some(iced::Background::Color(iced::Color::from_rgba(0.0, 0.0, 0.0, alpha))),
+                        border: iced::border::rounded(100),
+                        ..Default::default()
+                    }
                 });
             let dur = container(text(model::fmt_secs(*seconds)).size(style::fs(11.0)).color(iced::Color::WHITE))
                 .padding([1, 6])
@@ -1709,18 +2030,31 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
                     .into()
             });
             c = c.push(pic.unwrap_or_else(|| {
+                let p = style::p();
                 // download automatico spento: la foto arriva con un click
                 if !app.media_prefs.photos && !app.pending.contains(media.key()) {
-                    return button(text(if *gif { tr("⬇ Mostra la GIF") } else { tr("⬇ Mostra la foto") }).size(style::fs(13.0)).line_height(GLYPH_LINE_HEIGHT))
-                        .on_press(Msg::LoadPreview(r.id))
-                        .padding([10, 16])
-                        .style(style::flat(true))
-                        .into();
+                    return button(
+                        row![
+                            icon(Icon::Download, p.text, 15.0),
+                            text(if *gif { tr("Mostra la GIF") } else { tr("Mostra la foto") }).size(style::fs(13.0)),
+                        ]
+                        .spacing(8)
+                        .align_y(Center),
+                    )
+                    .on_press(Msg::LoadPreview(r.id))
+                    .padding([9, 14])
+                    .style(style::flat(true))
+                    .into();
                 }
-                text(if *gif { tr("GIF in caricamento…") } else { tr("🖼 foto in caricamento…") })
-                    .line_height(GLYPH_LINE_HEIGHT)
-                    .color(style::p().muted)
-                    .into()
+                row![
+                    icon(Icon::Image, p.muted, 15.0),
+                    text(if *gif { tr("GIF in caricamento…") } else { tr("foto in caricamento…") })
+                        .size(style::fs(13.0))
+                        .color(p.muted),
+                ]
+                .spacing(6)
+                .align_y(Center)
+                .into()
             }));
             if !caption.is_empty() {
                 c = c.push(linked(caption));
@@ -1728,14 +2062,28 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
             c.into()
         }
         RowKind::Doc { name, size, caption, .. } => {
+            let p = style::p();
             let mut info = name.clone();
             if let Some(s) = size {
                 info.push_str(&format!(" · {}", model::fmt_size(*s as f64)));
             }
+            let file_badge = container(icon(Icon::File, p.accent, 20.0))
+                .center(38)
+                .style(style::icon_badge(p.accent, false));
             let mut c = column![row![
-                glyph("📄", 28.0),
+                file_badge,
                 text(info).width(Length::Shrink),
-                button(text(tr("Salva")).size(style::fs(13.0))).on_press(Msg::Save(r.id)).style(style::primary),
+                button(
+                    row![
+                        icon(Icon::Download, style::on_color(p.accent), 13.5),
+                        text(tr("Salva")).size(style::fs(12.5)).color(style::on_color(p.accent)),
+                    ]
+                    .spacing(5)
+                    .align_y(Center),
+                )
+                .on_press(Msg::Save(r.id))
+                .padding([5, 10])
+                .style(style::primary),
             ]
             .spacing(10)
             .align_y(Center)]
@@ -1745,18 +2093,50 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
             }
             c.into()
         }
-        RowKind::Audio { name, seconds, caption, voice, .. } => {
-            let label = if *voice { tr("Messaggio vocale").to_string() } else { name.clone() };
+        RowKind::Audio { name, seconds, caption, voice, wave, .. } => {
+            let p = style::p();
+            let label = name.clone();
+            let play_btn = button(container(icon(Icon::Play, style::on_color(p.accent), 16.0)).center(36))
+                .on_press(Msg::Play(r.id))
+                .padding(0)
+                .style(style::send_round);
+            let what: Element<'a, Msg> = if *voice {
+                let color = if r.outgoing { style::muted_on(style::out_bg()) } else { p.accent };
+                waveform(&model::wave_resample(wave, 40), color)
+            } else {
+                text(label).size(style::fs(14.0)).into()
+            };
+            let script = g.app.open.and_then(|peer| g.app.transcripts.get(&(peer, r.id)));
+            let muted = if r.outgoing { style::muted_on(style::out_bg()) } else { p.muted };
+            let mut under = row![text(model::fmt_secs(*seconds)).size(style::fs(12.0)).color(muted)].spacing(12).align_y(Center);
+            if *voice {
+                let label = match script {
+                    Some(AsrState::Busy) => tr("trascrivo…"),
+                    Some(AsrState::Shown(_)) => tr("Nascondi testo"),
+                    _ => tr("Trascrivi"),
+                };
+                under = under.push(
+                    button(text(label).size(style::fs(12.0)).color(if r.outgoing { muted } else { p.link }))
+                        .on_press_maybe((!matches!(script, Some(AsrState::Busy))).then_some(Msg::Transcribe(r.id)))
+                        .padding([1, 5])
+                        .style(style::flat(false)),
+                );
+            }
             let mut c = column![row![
-                button(glyph("▶", style::BODY_PX)).on_press(Msg::Play(r.id)).style(style::primary),
-                column![
-                    text(label),
-                    text(model::fmt_secs(*seconds)).size(style::fs(12.0)).color(style::p().muted)
-                ],
+                play_btn,
+                column![what, under].spacing(1),
             ]
             .spacing(10)
             .align_y(Center)]
             .spacing(6);
+            if let Some(AsrState::Shown(t)) = script {
+                let said: Element<'a, Msg> = if t.is_empty() {
+                    text(tr("Nessuna parola riconosciuta")).size(style::fs(13.0)).color(muted).into()
+                } else {
+                    container(linked(t)).max_width(UNIGRAM_BUBBLE_W - 30.0).into()
+                };
+                c = c.push(said);
+            }
             if !caption.is_empty() {
                 c = c.push(linked(caption));
             }
@@ -1799,8 +2179,16 @@ fn linked(t: &str) -> Element<'_, Msg> {
 
 /// la barra azioni sotto il messaggio selezionato
 fn actions<'a>(g: &Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
-    let act = |label: &'static str, m: Msg| {
-        button(text(label).size(style::fs(13.0)).line_height(GLYPH_LINE_HEIGHT)).on_press(m).padding([4, 8]).style(style::flat(false))
+    let p = style::p();
+    let act = |ic: Icon, label: &'static str, m: Msg| {
+        button(
+            row![icon(ic, p.muted, 14.0), text(label).size(style::fs(12.5))]
+                .spacing(5)
+                .align_y(Center),
+        )
+        .on_press(m)
+        .padding([5, 9])
+        .style(style::flat(false))
     };
     let mut bar = Row::new().spacing(2).align_y(Center);
     for e in model::QUICK_REACTIONS {
@@ -1812,9 +2200,9 @@ fn actions<'a>(g: &Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
                 .style(style::flat(mine)),
         );
     }
-    bar = bar.push(space().width(8)).push(act(tr("↱ Rispondi"), Msg::Reply(r.id)));
+    bar = bar.push(space().width(6)).push(act(Icon::Reply, tr("Rispondi"), Msg::Reply(r.id)));
     if r.outgoing && matches!(r.kind, RowKind::Text(_)) {
-        bar = bar.push(act(tr("✎ Modifica"), Msg::Edit(r.id)));
+        bar = bar.push(act(Icon::Edit, tr("Modifica"), Msg::Edit(r.id)));
     }
     if matches!(&r.kind, RowKind::Text(t) if !t.trim().is_empty()) {
         let shown = g
@@ -1822,47 +2210,62 @@ fn actions<'a>(g: &Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
             .open
             .and_then(|p| g.app.translations.get(&(p, r.id)))
             .is_some_and(|s| matches!(s, TrState::Shown(_)));
-        bar = bar.push(act(if shown { tr("🌐 Originale") } else { tr("🌐 Traduci") }, Msg::Translate(r.id)));
+        bar = bar.push(act(Icon::Globe, if shown { tr("Originale") } else { tr("Traduci") }, Msg::Translate(r.id)));
     }
     let starred = g.app.open.is_some_and(|peer| g.app.is_starred(peer, r.id));
-    bar = bar.push(act(if starred { tr("☆ Non importante") } else { tr("⭐ Importante") }, Msg::Star(r.id)));
-    bar = bar.push(act(tr("↪ Inoltra"), Msg::Forward(r.id)));
-    bar = bar.push(act(tr("⧉ Copia"), Msg::Copy(r.id)));
+    bar = bar.push(act(
+        if starred { Icon::StarFilled } else { Icon::Star },
+        if starred { tr("Non importante") } else { tr("Importante") },
+        Msg::Star(r.id),
+    ));
+    bar = bar.push(act(Icon::Forward, tr("Inoltra"), Msg::Forward(r.id)));
+    bar = bar.push(act(Icon::Copy, tr("Copia"), Msg::Copy(r.id)));
     if r.outgoing {
         bar = bar.push(
-            button(text(tr("🗑 Elimina")).size(style::fs(13.0)).line_height(GLYPH_LINE_HEIGHT))
-                .on_press(Msg::AskDelete(r.id))
-                .padding([4, 8])
-                .style(style::flat(false)),
+            button(
+                row![icon(Icon::Trash, p.danger, 14.0), text(tr("Elimina")).size(style::fs(12.5)).color(p.danger)]
+                    .spacing(5)
+                    .align_y(Center),
+            )
+            .on_press(Msg::AskDelete(r.id))
+            .padding([5, 9])
+            .style(style::flat(false)),
         );
     }
     container(bar.wrap())
-        .padding(4)
-        .style(style::pill(style::p().sidebar))
+        .padding(5)
+        .style(style::card(p.sidebar))
         .into()
 }
 
 // ------------------------------------------------------ scrittura e pannelli
 
 fn banners(app: &App) -> Element<'_, Msg> {
-    let close = || button(glyph("✕", style::BODY_PX)).on_press(Msg::Cancel).style(style::flat(false));
-    let bar = |label: String, extra: Option<Element<'static, Msg>>| -> Element<'static, Msg> {
-        let mut r = row![text(label).line_height(GLYPH_LINE_HEIGHT).color(style::p().link).width(Fill)].spacing(8).align_y(Center);
+    let p = style::p();
+    let close = || icon_btn(Icon::Close, p.muted, 15.0, false, Msg::Cancel);
+    let bar = |ic: Option<Icon>, label: String, extra: Option<Element<'static, Msg>>| -> Element<'static, Msg> {
+        let mut r = Row::new().spacing(8).align_y(Center);
+        if let Some(k) = ic {
+            r = r.push(icon(k, p.link, 15.0));
+        }
+        r = r.push(text(label).size(style::fs(13.5)).color(p.link).width(Fill));
         if let Some(e) = extra {
             r = r.push(e);
         }
         container(r.push(close()))
             .padding([6, 16])
-            .style(style::fill(style::p().sidebar))
+            .style(style::fill(p.sidebar))
             .into()
     };
     let mut col = Column::new();
     if app.del_arm {
         col = col.push(bar(
+            Some(Icon::Trash),
             tr("Eliminare il messaggio per tutti?").into(),
             Some(
                 button(text(tr("Elimina")).size(style::fs(13.0)))
                     .on_press(Msg::ConfirmDelete)
+                    .padding([5, 12])
                     .style(style::danger)
                     .into(),
             ),
@@ -1872,13 +2275,17 @@ fn banners(app: &App) -> Element<'_, Msg> {
         let what = app
             .open_history()
             .and_then(|ring| ring.iter().find(|r| r.id == id))
-            .map(|r| format!("{}: {}", author(app, r), r.kind.summary()))
+            .map(|r| {
+                let summary = r.kind.summary();
+                let (_, clean) = strip_preview_icon(&summary);
+                format!("{}: {}", author(app, r), clean)
+            })
             .unwrap_or_else(|| tr("messaggio").into());
         let what: String = what.chars().take(100).collect();
-        col = col.push(bar(trf!("↱ Rispondi a {}", what), None));
+        col = col.push(bar(Some(Icon::Reply), trf!("Rispondi a {}", what), None));
     }
     if app.editing.is_some() {
-        col = col.push(bar(tr("✎ Modifica del messaggio — Invio salva").into(), None));
+        col = col.push(bar(Some(Icon::Edit), tr("Modifica del messaggio — Invio salva").into(), None));
     }
     if let Some(e) = attachment(app) {
         col = col.push(e);
@@ -1886,11 +2293,16 @@ fn banners(app: &App) -> Element<'_, Msg> {
     if let Some(name) = &app.uploading {
         col = col.push(
             container(
-                text(trf!("⬆ Invio di «{}» in corso…", name)).size(style::fs(13.0)).line_height(GLYPH_LINE_HEIGHT).color(style::p().muted),
+                row![
+                    icon(Icon::Upload, p.muted, 14.0),
+                    text(trf!("Invio di «{}» in corso…", name)).size(style::fs(13.0)).color(p.muted),
+                ]
+                .spacing(8)
+                .align_y(Center),
             )
             .padding([6, 16])
             .width(Fill)
-            .style(style::fill(style::p().sidebar)),
+            .style(style::fill(p.sidebar)),
         );
     }
     col.into()
@@ -1908,19 +2320,22 @@ fn attachment(app: &App) -> Option<Element<'_, Msg>> {
     };
     let kb = std::fs::metadata(&path).map(|m| m.len() / 1024).unwrap_or(0);
     let size = if kb >= 1024 { format!("{:.1} MB", kb as f64 / 1024.0) } else { format!("{kb} KB") };
-    let thumb: Element<'_, Msg> = if model::is_photo_file(&path) {
-        image(image::Handle::from_path(&path)).height(72).into()
-    } else {
-        container(glyph("📄", 36.0)).center(72).into()
-    };
     let p = style::p();
+    let thumb: Element<'_, Msg> = if model::is_photo_file(&path) {
+        image(image::Handle::from_path(&path)).height(64).border_radius(8).into()
+    } else {
+        container(icon(Icon::File, p.accent, 26.0))
+            .center(56)
+            .style(style::icon_badge(p.accent, false))
+            .into()
+    };
     let info = column![
         text(ellipsize(&name, 60)).font(BOLD),
         text(trf!("{} · scrivi una didascalia e premi Invio", size)).size(style::fs(12.0)).color(p.muted),
     ]
     .spacing(2)
     .width(Fill);
-    let close = button(glyph("✕", style::BODY_PX)).on_press(Msg::Cancel).style(style::flat(false));
+    let close = icon_btn(Icon::Close, p.muted, 16.0, false, Msg::Cancel);
     Some(
         container(row![thumb, info, close].spacing(12).align_y(Center))
             .padding([8, 16])
@@ -1929,17 +2344,15 @@ fn attachment(app: &App) -> Option<Element<'_, Msg>> {
     )
 }
 
-/// La barra di scrittura in stile Unigram: allegato, campo piatto, sticker e
-/// invio d'accento dentro una barra alta, tonda solo in alto.
-/// Input: l'app, se mostrare gli sticker e il testo d'aiuto.
-/// Output: la barra. Effetti: nessuno.
+/// La barra di scrittura fluttuante: allegato, campo piatto, sticker e
+/// invio d'accento con icona vettoriale.
 fn unigram_composer<'a>(app: &'a App, stickers: bool, placeholder: &'a str) -> Element<'a, Msg> {
+    let p = style::p();
     let mut bar = Row::new().spacing(UNIGRAM_COMPOSE_GAP).align_y(Center);
-    bar = bar.push(
-        button(glyph("📎", 18.0))
-            .on_press(Msg::Attach)
-            .style(style::flat(false)),
-    );
+    let round = |k: Icon, color: iced::Color, m: Msg| -> Element<'a, Msg> {
+        button(container(icon(k, color, 20.0)).center(40)).on_press(m).padding(0).style(style::soft(None, color, 100)).into()
+    };
+    bar = bar.push(round(Icon::Paperclip, p.muted, Msg::Attach));
     bar = bar.push(
         text_input(placeholder, &app.compose)
             .size(style::fs(style::BODY_PX))
@@ -1952,23 +2365,253 @@ fn unigram_composer<'a>(app: &'a App, stickers: bool, placeholder: &'a str) -> E
             .width(Fill),
     );
     if stickers {
-        bar = bar.push(
-            button(glyph("😊", 18.0))
-                .on_press(Msg::Stickers)
-                .style(style::flat(app.show_sticker)),
-        );
+        let sc = if app.show_sticker { p.accent } else { p.muted };
+        bar = bar.push(round(Icon::Smile, sc, Msg::Stickers));
     }
+    // campo vuoto: al posto dell'invio c'è il microfono
+    let empty = app.compose.trim().is_empty() && app.editing.is_none() && app.pending_photo.is_none() && app.pending_file.is_none();
+    let (what, go) = if empty && app.uploading.is_none() { (Icon::Mic, Msg::RecStart) } else { (Icon::ArrowUp, Msg::Submit) };
     bar = bar.push(
-        button(glyph("➤", 18.0))
-            .on_press(Msg::Submit)
-            .padding(UNIGRAM_SEND_PAD)
-            .style(style::accent_icon),
+        button(container(icon(what, style::on_color(p.accent), 18.0)).center(40))
+            .on_press(go)
+            .padding(0)
+            .style(style::send_button(true)),
     );
     let inner = container(bar)
         .height(UNIGRAM_COMPOSE_H)
+        .align_y(Center)
         .padding(UNIGRAM_COMPOSE_BAR_PAD)
         .style(style::composer_bar);
     container(inner).padding(UNIGRAM_COMPOSE_OUTER_PAD).into()
+}
+
+/// L'onda di un vocale: una barretta per livello. Senza dati resta piatta.
+fn waveform<'a>(wave: &[u8], color: iced::Color) -> Element<'a, Msg> {
+    const H: f32 = 24.0;
+    let flat = [0; 40];
+    let wave = if wave.is_empty() { &flat[..] } else { wave };
+    Row::with_children(wave.iter().map(|v| {
+        let h = 3.0 + (H - 3.0) * f32::from(*v) / f32::from(model::WAVE_MAX);
+        container(space())
+            .width(3)
+            .height(h)
+            .style(move |_: &iced::Theme| container::Style {
+                background: Some(iced::Background::Color(color)),
+                border: iced::border::rounded(2),
+                ..Default::default()
+            })
+            .into()
+    }))
+    .spacing(2)
+    .height(H)
+    .align_y(Center)
+    .into()
+}
+
+/// Al posto della barra di scrittura mentre si registra un vocale.
+fn recorder<'a>(r: &crate::rec::Recording) -> Element<'a, Msg> {
+    let p = style::p();
+    let secs = r.started.elapsed().as_secs();
+    let dot = container(space()).width(10).height(10).style(|_: &iced::Theme| container::Style {
+        background: Some(iced::Background::Color(style::p().danger)),
+        border: iced::border::rounded(5),
+        ..Default::default()
+    });
+    let bar = row![
+        button(container(icon(Icon::Trash, p.muted, 18.0)).center(40))
+            .on_press(Msg::RecCancel)
+            .padding(0)
+            .style(style::soft(None, p.muted, 100)),
+        dot,
+        text(format!("{}:{:02}", secs / 60, secs % 60)).font(MONO).size(style::fs(14.0)),
+        waveform(&r.live_wave(40), p.accent),
+        text(tr("Esc annulla")).size(style::fs(13.0)).color(p.muted).width(Fill).wrapping(text::Wrapping::None),
+        button(container(icon(Icon::ArrowUp, style::on_color(p.accent), 18.0)).center(40))
+            .on_press(Msg::RecSend)
+            .padding(0)
+            .style(style::send_button(true)),
+    ]
+    .spacing(10)
+    .align_y(Center);
+    let inner = container(bar)
+        .height(UNIGRAM_COMPOSE_H)
+        .align_y(Center)
+        .padding(UNIGRAM_COMPOSE_BAR_PAD)
+        .style(style::composer_bar);
+    container(inner).padding(UNIGRAM_COMPOSE_OUTER_PAD).into()
+}
+
+/// La ricerca nella chat aperta: il campo e, sotto, i messaggi trovati.
+fn chat_search<'a>(g: &'a Gui, q: &'a str) -> Element<'a, Msg> {
+    let p = style::p();
+    let field = container(
+        row![
+            icon(Icon::Search, p.muted, 16.0),
+            text_input(tr("Cerca in questa chat, poi Invio…"), q)
+                .id(CHAT_SEARCH)
+                .size(style::fs(14.0))
+                .style(style::flat_input)
+                .on_input(Msg::ChatSearchText)
+                .on_submit(Msg::ChatSearchGo)
+                .padding([8, 2])
+                .width(Fill),
+            icon_btn(Icon::Close, p.muted, 14.0, false, Msg::ChatSearch),
+        ]
+        .spacing(6)
+        .align_y(Center),
+    )
+    .padding([1, 12])
+    .style(style::search_shell(!q.is_empty()));
+    let mut col = column![field].spacing(6);
+    match &g.app.search_results {
+        Some(hits) if hits.is_empty() => {
+            col = col.push(text(tr("Nessun messaggio trovato")).size(style::fs(12.0)).color(p.muted));
+        }
+        Some(hits) => {
+            let rows = hits.iter().map(|h| {
+                let from = if h.outgoing { tr("Tu") } else { h.from.as_str() };
+                let head = row![
+                    text(ellipsize(from, 40)).size(style::fs(12.0)).font(BOLD).width(Fill),
+                    text(short_date(g, h.ts)).size(style::fs(11.0)).color(p.muted),
+                ];
+                let line = text(ellipsize(h.snippet.lines().next().unwrap_or(""), scaled_chars(90)))
+                    .size(style::fs(13.0))
+                    .color(p.muted);
+                button(column![head, line].spacing(1))
+                    .on_press(Msg::ChatSearchHit(h.id))
+                    .padding([6, 10])
+                    .width(Fill)
+                    .style(style::flat(false))
+                    .into()
+            });
+            col = col.push(container(vscroll(Column::with_children(rows).spacing(2))).max_height(240));
+        }
+        None => {}
+    }
+    column![container(col).padding([8, 16]).width(Fill).style(style::fill(p.bg)), h_divider()].into()
+}
+
+/// «Nuova chat»: la rubrica del servizio, e con Invio la sua ricerca.
+fn new_chat(g: &Gui) -> Element<'_, Msg> {
+    let p = style::p();
+    let app = &g.app;
+    let typed = g.new_filter.trim();
+    let needle = typed.to_lowercase();
+    let person = |d: &model::DialogInfo| -> Element<'_, Msg> {
+        button(
+            row![avatar(app, d, 36.0), text(d.name.clone()).width(Fill)]
+                .spacing(12)
+                .align_y(Center),
+        )
+        .on_press(Msg::OpenPerson(d.peer_id))
+        .padding([6, 10])
+        .width(Fill)
+        .style(style::flat(false))
+        .into()
+    };
+    let label = |t: &'static str| text(t).size(style::fs(11.0)).font(BOLD).color(p.muted);
+    let note = |t: &'static str| text(t).size(style::fs(12.0)).color(p.muted);
+    let mut list = Column::new().spacing(2);
+    match app.found.as_ref().filter(|(q, _)| q == typed) {
+        Some((_, l)) if l.is_empty() => list = list.push(note(tr("Nessuno trovato"))),
+        Some((_, l)) => {
+            list = list.push(label(tr("RISULTATI"))).extend(l.iter().map(person)).push(space().height(10));
+        }
+        None => {}
+    }
+    match &app.people {
+        None => list = list.push(note(tr("carico…"))),
+        Some(l) => {
+            let mut near = l.iter().filter(|d| d.name.to_lowercase().contains(&needle)).peekable();
+            if near.peek().is_some() {
+                list = list.push(label(tr("CONTATTI"))).extend(near.take(300).map(person));
+            }
+        }
+    }
+    let mut head = row![text(tr("Nuova chat")).size(style::fs(20.0)).font(BOLD).width(Fill)].spacing(6).align_y(Center);
+    if g.parked.as_ref().is_some_and(|k| matches!(k.phase, Phase::Ready)) {
+        for env in [Env::Telegram, Env::WhatsApp] {
+            head = head.push(
+                button(text(brand(env).1).size(style::fs(12.0)))
+                    .on_press(Msg::NewChat(Some(env)))
+                    .padding([5, 10])
+                    .style(style::chip(g.env == env)),
+            );
+        }
+    }
+    head = head.push(icon_btn(Icon::Close, p.muted, 17.0, false, Msg::Cancel));
+    let hint = match g.env {
+        Env::Telegram => tr("Invio cerca su Telegram: nome, @username o numero col +"),
+        Env::WhatsApp => tr("Per chi non è in rubrica: numero col + e Invio"),
+    };
+    let mut col = column![
+        head,
+        text_input(tr("Cerca una persona…"), &g.new_filter)
+            .id(NEW_SEARCH)
+            .size(style::fs(style::BODY_PX))
+            .style(style::input)
+            .on_input(Msg::NewFilter)
+            .on_submit(Msg::FindPeople)
+            .padding(9),
+        note(hint),
+    ]
+    .spacing(12)
+    .max_width(520);
+    if !app.status.is_empty() {
+        col = col.push(text(app.status.as_str()).size(style::fs(12.0)).color(p.muted));
+    }
+    container(col.push(vscroll(list).height(Fill)))
+        .padding(24)
+        .center_x(Fill)
+        .height(Fill)
+        .style(style::panel(p.bg))
+        .into()
+}
+
+/// I membri di un gruppo nella sua scheda: online per primi, col ruolo.
+fn members<'a>(g: &'a Gui, m: &'a model::Members) -> Element<'a, Msg> {
+    const FIRST: usize = 6;
+    let p = style::p();
+    let now = jiff::Timestamp::now().as_second();
+    let seen = m.list.iter().filter(|m| m.dialog.seen.online(now)).count() as i32;
+    let online = m.online.unwrap_or(0).max(seen);
+    let mut head = row![text(tr("Membri")).size(style::fs(14.0)).font(BOLD).width(Fill)].align_y(Center);
+    if online > 0 {
+        head = head.push(text(trf!("{} online", online)).size(style::fs(12.0)).color(p.link));
+    }
+    let mut col = column![head].spacing(2);
+    let shown = if g.all_members { m.list.len() } else { FIRST };
+    for who in m.list.iter().take(shown) {
+        let name = if who.me { tr("Tu").to_string() } else { ellipsize(&who.dialog.name, scaled_chars(22)) };
+        let mut line = row![avatar(&g.app, &who.dialog, 30.0), text(name).size(style::fs(13.5)).width(Fill)]
+            .spacing(10)
+            .align_y(Center);
+        let role = match who.role {
+            model::Role::Owner => tr("proprietario"),
+            model::Role::Admin => tr("admin"),
+            model::Role::Member => "",
+        };
+        if !role.is_empty() {
+            line = line.push(text(role).size(style::fs(11.0)).color(p.muted));
+        }
+        col = col.push(
+            button(line)
+                .on_press_maybe((!who.me).then_some(Msg::OpenPerson(who.dialog.peer_id)))
+                .padding([4, 6])
+                .width(Fill)
+                .style(style::soft(None, p.text, 10)),
+        );
+    }
+    if m.list.len() > FIRST {
+        let t = if g.all_members { tr("Mostra meno").to_string() } else { trf!("Mostra tutti ({})", m.list.len()) };
+        col = col.push(
+            button(text(t).size(style::fs(12.0)))
+                .on_press(Msg::AllMembers)
+                .padding([4, 6])
+                .style(style::soft(None, p.link, 10)),
+        );
+    }
+    col.into()
 }
 
 /// La barra di scrittura della chat; il testo d'aiuto cambia con l'allegato.
@@ -1979,12 +2622,75 @@ fn composer(app: &App, stickers: bool) -> Element<'_, Msg> {
     unigram_composer(app, stickers, placeholder)
 }
 
-/// `wa`: WhatsApp, che non ha set né preferiti: solo gli sticker recenti.
-fn stickers(app: &App, wa: bool) -> Element<'_, Msg> {
-    // schede in alto come Telegram: preferiti, recenti, tutti i set
-    let here = app.open_set.filter(|_| app.set_level);
-    let tab = |label: &'static str, on: bool, m: Msg| {
-        button(text(label).size(style::fs(13.0)).line_height(GLYPH_LINE_HEIGHT)).on_press(m).padding([4, 10]).style(style::flat(on))
+/// Le emoji del pannello, per gruppi (titolo, emoji).
+const EMOJI: &[(&str, &[&str])] = &[
+    ("Faccine", &[
+        "😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "🙃", "😉", "😊", "😇", "🥰", "😍", "🤩",
+        "😘", "😗", "😚", "😙", "😋", "😛", "😜", "🤪", "😝", "🤑", "🤗", "🤭", "🤫", "🤔", "🤐", "🤨",
+        "😐", "😑", "😶", "😏", "😒", "🙄", "😬", "😌", "😔", "😪", "🤤", "😴", "😷", "🤒", "🤕", "🤢",
+        "🤮", "🤧", "🥵", "🥶", "🥴", "😵", "🤯", "🤠", "🥳", "😎", "🤓", "🧐", "😕", "😟", "🙁", "😮",
+        "😯", "😲", "😳", "🥺", "😦", "😧", "😨", "😰", "😥", "😢", "😭", "😱", "😖", "😣", "😞", "😓",
+        "😩", "😫", "🥱", "😤", "😡", "😠", "🤬", "😈", "👿", "💀", "💩", "🤡", "👻", "👽", "🤖", "😺",
+    ]),
+    ("Gesti", &[
+        "👍", "👎", "👌", "🤌", "✌️", "🤞", "🤟", "🤘", "🤙", "👈", "👉", "👆", "👇", "☝️", "✋", "🤚",
+        "🖐️", "🖖", "👋", "👏", "🙌", "👐", "🤲", "🤝", "🙏", "✍️", "💪", "👀", "🧠", "👶", "🧒", "👦",
+        "👧", "🧑", "👨", "👩", "🧓", "👴", "👵", "🙋", "🙆", "🙅", "🤷", "🤦", "💁", "🙇", "🏃", "💃",
+    ]),
+    ("Cuori", &[
+        "❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💔", "❣️", "💕", "💞", "💓", "💗", "💖",
+        "💘", "💝", "💋", "💯", "💢", "💥", "💫", "💦", "💨", "💬", "💤", "✨", "⭐", "🌟", "🔥", "🎉",
+    ]),
+    ("Natura e cibo", &[
+        "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🐔",
+        "🐧", "🐦", "🦆", "🦉", "🐴", "🦄", "🐝", "🦋", "🐌", "🐢", "🐍", "🐙", "🐬", "🐳", "🌸", "🌹",
+        "🌻", "🌷", "🌱", "🌲", "🍀", "🍁", "☀️", "🌙", "☁️", "🌧️", "⛄", "🌈", "🍎", "🍐", "🍊", "🍋",
+        "🍌", "🍉", "🍇", "🍓", "🍒", "🍑", "🥑", "🍅", "🥕", "🌽", "🥐", "🍞", "🧀", "🍕", "🍔", "🍟",
+        "🌭", "🌮", "🍝", "🍣", "🍦", "🍰", "🎂", "🍫", "🍪", "☕", "🍵", "🍺", "🍻", "🍷", "🥂", "🍾",
+    ]),
+    ("Oggetti e simboli", &[
+        "⚽", "🏀", "🎾", "🏆", "🎮", "🎲", "🎵", "🎶", "🎸", "🎤", "🎧", "📷", "📱", "💻", "⌚", "💡",
+        "📚", "✏️", "📌", "📎", "🔑", "🔒", "🎁", "🎈", "🎄", "💰", "💸", "🛒", "🚗", "🚲", "✈️", "🚀",
+        "🏠", "🏖️", "⏰", "📅", "✅", "❌", "❗", "❓", "⚠️", "🚫", "🆗", "🆕", "➡️", "⬅️", "🔝", "🔴",
+    ]),
+];
+
+/// La scheda delle emoji: un clic aggiunge l'emoji al testo.
+fn emoji_grid<'a>() -> Element<'a, Msg> {
+    let p = style::p();
+    let mut col = Column::new().spacing(4);
+    for (title, list) in EMOJI {
+        col = col.push(text(tr(*title)).size(style::fs(12.0)).color(p.muted));
+        let cells = Row::with_children(list.iter().map(|&e| {
+            button(container(text(e).size(24).line_height(GLYPH_LINE_HEIGHT)).center(36))
+                .on_press(Msg::Emoji(e))
+                .padding(0)
+                .style(style::flat(false))
+                .into()
+        }))
+        .spacing(2)
+        .wrap();
+        col = col.push(cells).push(space().height(6));
+    }
+    scrollable(col).height(Fill).width(Fill).into()
+}
+
+/// `wa`: WhatsApp, che non ha set né preferiti: emoji e sticker recenti.
+/// `emoji`: la scheda delle emoji è quella aperta.
+fn stickers(app: &App, wa: bool, emoji: bool) -> Element<'_, Msg> {
+    let p = style::p();
+    // schede in alto come Telegram: emoji, preferiti, recenti, tutti i set
+    let here = app.open_set.filter(|_| app.set_level && !emoji);
+    let tab = |ic: Icon, label: &'static str, on: bool, m: Msg| {
+        let fg = if on { p.accent } else { p.muted };
+        button(
+            row![icon(ic, fg, 14.0), text(label).size(style::fs(13.0)).color(if on { p.text } else { p.muted })]
+                .spacing(6)
+                .align_y(Center),
+        )
+        .on_press(m)
+        .padding([5, 10])
+        .style(style::flat(on))
     };
     let title = match here {
         Some(model::FAVED_SET) | Some(model::RECENT_SET) | None => "",
@@ -1996,16 +2702,18 @@ fn stickers(app: &App, wa: bool) -> Element<'_, Msg> {
             .unwrap_or(""),
     };
     let mut head = Row::new().spacing(6).align_y(Center);
+    head = head.push(tab(Icon::Smile, tr("Emoji"), emoji, Msg::EmojiTab));
     if !wa {
-        head = head.push(tab(tr("⭐ Preferiti"), here == Some(model::FAVED_SET), Msg::OpenSet(model::FAVED_SET)));
+        head = head.push(tab(Icon::Star, tr("Preferiti"), here == Some(model::FAVED_SET), Msg::OpenSet(model::FAVED_SET)));
     }
-    head = head.push(tab(tr("🕘 Recenti"), here == Some(model::RECENT_SET), Msg::OpenSet(model::RECENT_SET)));
+    head = head.push(tab(Icon::Clock, tr("Recenti"), here == Some(model::RECENT_SET), Msg::OpenSet(model::RECENT_SET)));
     if !wa {
         head = head
-            .push(tab(tr("☰ Set"), here.is_none(), Msg::SetsBack))
+            .push(tab(Icon::Grid, tr("Set"), here.is_none() && !emoji, Msg::SetsBack))
             .push(text(title).font(BOLD).wrapping(text::Wrapping::None));
     }
     let inner: Element<'_, Msg> = match here {
+        _ if emoji => emoji_grid(),
         None => match &app.sets {
             None => text(tr("carico i set…")).color(style::p().muted).into(),
             Some(sets) => {
@@ -2094,8 +2802,8 @@ fn invite<'a>(title: &str, members: i32) -> Element<'a, Msg> {
     container(
         row![
             text(trf!("Invito a «{}» · {} membri", title, members)).color(p.link).width(Fill),
-            button(text(tr("Unisciti")).size(style::fs(13.0))).on_press(Msg::Join).style(style::primary),
-            button(glyph("✕", style::BODY_PX)).on_press(Msg::Cancel).style(style::flat(false)),
+            button(text(tr("Unisciti")).size(style::fs(13.0))).on_press(Msg::Join).padding([5, 12]).style(style::primary),
+            icon_btn(Icon::Close, p.muted, 16.0, false, Msg::Cancel),
         ]
         .spacing(8)
         .align_y(Center),
@@ -2106,7 +2814,61 @@ fn invite<'a>(title: &str, members: i32) -> Element<'a, Msg> {
     .into()
 }
 
+/// Le impostazioni: nella finestra larga l'elenco delle pagine sta accanto.
 fn settings(g: &Gui) -> Element<'_, Msg> {
+    iced::widget::responsive(move |size| {
+        let wide = size.width >= SETTINGS_NAV_FROM;
+        if !wide {
+            return settings_page(g, false);
+        }
+        container(row![settings_nav(g), settings_page(g, true)])
+            .width(Fill)
+            .height(Fill)
+            .style(style::panel(style::p().bg))
+            .into()
+    })
+    .into()
+}
+
+/// Le pagine delle impostazioni in colonna.
+fn settings_nav(g: &Gui) -> Element<'_, Msg> {
+    let p = style::p();
+    let mut pages = vec![
+        (Icon::User, tr("Il mio account"), SettingsPage::Account),
+        (Icon::Palette, tr("Aspetto"), SettingsPage::Appearance),
+        (Icon::Bell, tr("Notifiche"), SettingsPage::Notifications),
+        (Icon::Image, tr("Immagini e media"), SettingsPage::Media),
+        (Icon::HardDrive, tr("Dati e archiviazione"), SettingsPage::Storage),
+        (Icon::Monitor, tr("Dispositivi"), SettingsPage::Devices),
+        (Icon::Globe, tr("Traduzione"), SettingsPage::Translation),
+    ];
+    if g.env == Env::Telegram {
+        pages.push((Icon::Link, "Link", SettingsPage::Links));
+    }
+    let items = pages.into_iter().map(|(ic, label, page)| {
+        let on = g.settings_page == page;
+        let fg = if on { p.text } else { p.muted };
+        button(
+            row![icon(ic, if on { p.accent } else { p.muted }, 16.0), text(label).size(style::fs(14.0)).color(fg)]
+                .spacing(10)
+                .align_y(Center),
+        )
+        .on_press(Msg::Page(page))
+        .padding([10, 12])
+        .width(Fill)
+        .style(style::soft(on.then_some(p.selected), fg, 8))
+        .into()
+    });
+    let title = container(text(tr("Impostazioni")).size(style::fs(18.0)).font(BOLD)).padding([4, 12]);
+    container(column![title, Column::with_children(items).spacing(2)].spacing(10))
+        .padding([20, 12])
+        .width(SETTINGS_NAV_W)
+        .height(Fill)
+        .style(style::rounded(p.sidebar, iced::border::left(style::PANEL_RADIUS)))
+        .into()
+}
+
+fn settings_page(g: &Gui, nav: bool) -> Element<'_, Msg> {
     let p = style::p();
     let (title, body) = match g.settings_page {
         SettingsPage::Main => (tr("Impostazioni"), settings_main(g)),
@@ -2120,30 +2882,25 @@ fn settings(g: &Gui) -> Element<'_, Msg> {
         SettingsPage::Translation => (tr("Traduzione"), settings_translation(g)),
     };
     let mut head = Row::new().spacing(8).align_y(Center);
-    if g.settings_page != SettingsPage::Main {
-        head = head.push(
-            button(glyph("←", 18.0))
-                .on_press(Msg::Page(SettingsPage::Main))
-                .padding([2, 10])
-                .style(style::flat(false)),
-        );
+    if g.settings_page != SettingsPage::Main && !nav {
+        head = head.push(icon_btn(Icon::Back, p.text, 18.0, false, Msg::Page(SettingsPage::Main)));
     }
     head = head
         .push(text(title).size(style::fs(22.0)).font(BOLD).width(Fill))
-        .push(button(glyph("✕", style::BODY_PX)).on_press(Msg::ToggleSettings).style(style::flat(false)));
-    let mut col = column![head, body].spacing(18).max_width(620);
+        .push(icon_btn(Icon::Close, p.muted, 17.0, false, Msg::ToggleSettings));
+    let mut col = column![head, body].spacing(18).max_width(720);
     if !g.app.status.is_empty() {
         col = col.push(text(g.app.status.as_str()).size(style::fs(12.0)).color(p.muted));
     }
-    container(scrollable(container(col).padding(28)).height(Fill))
+    container(vscroll(container(col).padding(28)).height(Fill))
         .width(Fill)
         .height(Fill)
-        .style(style::fill(p.bg))
+        .style(style::panel(p.bg))
         .into()
 }
 
 pub(crate) fn section<'a>(title: &'static str) -> Element<'a, Msg> {
-    text(title).size(style::fs(13.0)).font(BOLD).color(style::p().link).into()
+    text(title).size(style::fs(12.0)).font(BOLD).color(style::p().muted).into()
 }
 
 /// un pulsante di scelta fra alternative (tema, misura, tetto)
@@ -2177,19 +2934,32 @@ fn settings_main(g: &Gui) -> Element<'_, Msg> {
             who = who.push(text(format!("@{}", pr.username)).size(style::fs(13.0)).color(p.link));
         }
     }
-    let card = button(row![my_photo(g, 64.0), who.width(Fill), glyph("›", 20.0).color(p.muted)].spacing(14).align_y(Center))
-        .on_press(Msg::Page(SettingsPage::Account))
-        .width(Fill)
-        .padding(12)
-        .style(style::flat(false));
-    let entry = |icon: &'static str, label: &'static str, sub: &'static str, page: SettingsPage| -> Element<'_, Msg> {
+    let card = button(
+        row![
+            my_photo(g, 60.0),
+            who.width(Fill),
+            icon(Icon::ChevronRight, p.muted, 18.0),
+        ]
+        .spacing(14)
+        .align_y(Center),
+    )
+    .on_press(Msg::Page(SettingsPage::Account))
+    .width(Fill)
+    .padding(12)
+    .style(style::flat(false));
+    let entry = |ic: Icon, tint: iced::Color, label: &'static str, sub: &'static str, page: SettingsPage| -> Element<'_, Msg> {
+        let badge = container(icon(ic, tint, 17.0))
+            .center(34)
+            .style(style::icon_badge(tint, false));
         button(
             row![
-                text(icon).size(20).line_height(GLYPH_LINE_HEIGHT).width(30),
-                column![text(label), text(sub).size(style::fs(12.0)).color(p.muted)].spacing(1).width(Fill),
-                glyph("›", 18.0).color(p.muted),
+                badge,
+                column![text(label).font(BOLD).size(style::fs(14.5)), text(sub).size(style::fs(12.0)).color(p.muted)]
+                    .spacing(1)
+                    .width(Fill),
+                icon(Icon::ChevronRight, p.muted, 16.0),
             ]
-            .spacing(10)
+            .spacing(12)
             .align_y(Center),
         )
         .on_press(Msg::Page(page))
@@ -2204,20 +2974,20 @@ fn settings_main(g: &Gui) -> Element<'_, Msg> {
     let devices_sub = if telegram { tr("sessioni attive dell'account") } else { tr("questo PC collegato a WhatsApp") };
     let list = Column::new()
         .spacing(2)
-        .push(entry("👤", tr("Il mio account"), account_sub, SettingsPage::Account))
-        .push(entry("🎨", tr("Aspetto"), tr("lingua, tema, dimensione, accelerazione GPU"), SettingsPage::Appearance))
-        .push(entry("🔔", tr("Notifiche"), tr("avvisi dei messaggi nuovi, online e «sta scrivendo»"), SettingsPage::Notifications))
-        .push(entry("🖼", tr("Immagini e media"), tr("download automatico, miniature, misura delle foto"), SettingsPage::Media))
-        .push(entry("💾", tr("Dati e archiviazione"), tr("cache e spazio su disco"), SettingsPage::Storage))
-        .push(entry("💻", tr("Dispositivi"), devices_sub, SettingsPage::Devices));
+        .push(entry(Icon::User, p.accent, tr("Il mio account"), account_sub, SettingsPage::Account))
+        .push(entry(Icon::Palette, p.names[4], tr("Aspetto"), tr("lingua, tema, dimensione, accelerazione GPU"), SettingsPage::Appearance))
+        .push(entry(Icon::Bell, p.names[0], tr("Notifiche"), tr("avvisi dei messaggi nuovi, online e «sta scrivendo»"), SettingsPage::Notifications))
+        .push(entry(Icon::Image, p.names[1], tr("Immagini e media"), tr("download automatico, miniature, misura delle foto"), SettingsPage::Media))
+        .push(entry(Icon::HardDrive, p.names[3], tr("Dati e archiviazione"), tr("cache e spazio su disco"), SettingsPage::Storage))
+        .push(entry(Icon::Monitor, p.names[5], tr("Dispositivi"), devices_sub, SettingsPage::Devices));
     let mut list = list;
-    list = list.push(entry("🌐", tr("Traduzione"), tr("traduzione dei messaggi con DeepL, Groq e altri"), SettingsPage::Translation));
+    list = list.push(entry(Icon::Globe, p.names[2], tr("Traduzione"), tr("traduzione dei messaggi con DeepL, Groq e altri"), SettingsPage::Translation));
     if telegram {
-        list = list.push(entry("🔗", "Link", tr("t.me e tg:// dentro Rondine"), SettingsPage::Links));
+        list = list.push(entry(Icon::Link, p.names[6], "Link", tr("t.me e tg:// dentro Rondine"), SettingsPage::Links));
     }
     column![
-        container(card).style(style::pill(p.sidebar)),
-        container(list).padding(4).style(style::pill(p.sidebar)),
+        container(card).style(style::card(p.sidebar)),
+        container(list).padding(6).style(style::card(p.sidebar)),
         text(format!("Rondine {}", env!("CARGO_PKG_VERSION"))).size(style::fs(12.0)).color(p.muted),
     ]
     .spacing(16)
@@ -2323,7 +3093,7 @@ fn settings_appearance(g: &Gui) -> Element<'_, Msg> {
             (true, UiStyle::Telegram) => tr("TEMA DI TELEGRAM"),
             (true, UiStyle::WhatsApp) => tr("TEMA DI WHATSAPP"),
         }),
-        theme_pick(g),
+        theme_cards(g),
     ];
     // il tema vale per un servizio solo: si dice quale
     if let Some(hint) = theme_hint(s, separate) {
@@ -2331,6 +3101,7 @@ fn settings_appearance(g: &Gui) -> Element<'_, Msg> {
     }
     items.extend([
         muted_line(tr("Con il tema Omarchy i colori seguono `omarchy theme set` mentre Rondine è aperta.")),
+        low_power_card(s),
         env_rail_choice(g),
         section(tr("DIMENSIONE")),
         row![
@@ -2350,45 +3121,102 @@ fn settings_appearance(g: &Gui) -> Element<'_, Msg> {
     Column::with_children(items).spacing(14).into()
 }
 
-/// Una voce del menu dei temi: la scelta e la sua etichetta.
-#[derive(Clone, PartialEq, Debug)]
-struct ThemeOption {
-    choice: ThemeChoice,
-    label: String,
-}
-
-impl std::fmt::Display for ThemeOption {
-    /// L'etichetta da mostrare nel menu. Input: il formatter.
-    /// Output: l'esito della scrittura. Effetti: nessuno.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(&self.label)
-    }
-}
-
-/// Le voci del menu dei temi, nell'ordine in cui compaiono.
-/// Input: l'etichetta del tema Omarchy. Output: le voci. Effetti: nessuno.
-fn theme_options(omarchy_label: String) -> Vec<ThemeOption> {
-    vec![
-        ThemeOption { choice: ThemeChoice::Omarchy, label: omarchy_label },
-        ThemeOption { choice: ThemeChoice::Rondine, label: tr("Rondine scuro").into() },
-        ThemeOption { choice: ThemeChoice::WhatsApp, label: tr("Verde WhatsApp").into() },
-        ThemeOption { choice: ThemeChoice::TelegramLight, label: tr("Telegram chiaro").into() },
-        ThemeOption { choice: ThemeChoice::Unigram, label: tr("Unigram chiaro").into() },
-    ]
-}
-
-/// Il menu dei temi, con quello in uso già scelto.
-/// Input: la UI. Output: il menu. Effetti: nessuno.
-fn theme_pick(g: &Gui) -> Element<'_, Msg> {
-    let omarchy_label = match style::omarchy_name() {
-        Some(n) => trf!("Tema Omarchy · {}", n),
-        None => tr("Tema Omarchy").into(),
+/// I temi come schede con l'anteprima dei colori.
+fn theme_cards(g: &Gui) -> Element<'_, Msg> {
+    let omarchy_sub = match style::omarchy_name() {
+        Some(n) => trf!("{} · dal vivo", n),
+        None => tr("dal vivo").into(),
     };
-    let options = theme_options(omarchy_label);
-    let selected = options.iter().find(|o| o.choice == g.settings.active_theme()).cloned();
-    iced::widget::pick_list(options, selected, |o: ThemeOption| Msg::SetTheme(o.choice))
-        .text_size(style::fs(style::BODY_PX))
-        .width(THEME_PICK_W)
+    let options: [(ThemeChoice, &'static str, String); 5] = [
+        (ThemeChoice::Omarchy, "Omarchy", omarchy_sub),
+        (ThemeChoice::Rondine, tr("Rondine scuro"), tr("predefinito").into()),
+        (ThemeChoice::TelegramLight, tr("Telegram chiaro"), "Day".into()),
+        (ThemeChoice::Unigram, tr("Unigram chiaro"), tr("sfondo verde").into()),
+        (ThemeChoice::WhatsApp, tr("Verde WhatsApp"), tr("scuro").into()),
+    ];
+    let now = g.settings.active_theme();
+    Row::with_children(options.into_iter().map(|(c, label, sub)| theme_card(c, label, sub, c == now)))
+        .spacing(12)
+        .wrap()
+        .vertical_spacing(12)
+        .into()
+}
+
+fn theme_card<'a>(choice: ThemeChoice, label: &'static str, sub: String, on: bool) -> Element<'a, Msg> {
+    let q = style::palette(choice);
+    let bar = |w: Length, h: f32, c: iced::Color| container(space()).width(w).height(h).style(style::rounded(c, h / 2.0));
+    let list = container(column![bar(Fill, 6.0, q.accent), bar(Fill, 6.0, q.bubble_in), bar(Fill, 6.0, q.bubble_in)].spacing(6))
+        .padding([8, 6])
+        .width(Length::FillPortion(3))
+        .height(Fill)
+        .style(style::rounded(q.sidebar, iced::border::left(8)));
+    let chat = container(
+        column![
+            bar(Length::Fixed(50.0), 12.0, q.bubble_in),
+            container(bar(Length::Fixed(46.0), 12.0, q.bubble_out)).align_right(Fill),
+        ]
+        .spacing(5),
+    )
+    .padding(8)
+    .width(Length::FillPortion(7))
+    .align_bottom(Fill);
+    let preview = container(row![list, chat]).height(72).width(Fill).style(style::rounded(q.bg, 8));
+    button(
+        column![
+            preview,
+            container(
+                column![
+                    text(label).size(style::fs(13.0)),
+                    text(sub).size(style::fs(11.0)).color(style::p().muted),
+                ]
+                .spacing(1),
+            )
+            .padding([0, 4]),
+        ]
+        .spacing(8),
+    )
+    .on_press(Msg::SetTheme(choice))
+    .padding(iced::Padding { top: 6.0, right: 6.0, bottom: 10.0, left: 6.0 })
+    .width(THEME_CARD_W)
+    .style(style::theme_card(on))
+    .into()
+}
+
+/// La modalità poche risorse e cosa comporta.
+fn low_power_card(s: &Settings) -> Element<'_, Msg> {
+    let p = style::p();
+    let on = s.low_power;
+    let head = row![
+        column![
+            text(tr("Modalità poche risorse")).size(style::fs(14.0)).font(BOLD),
+            text(tr("Stesso aspetto, meno memoria e meno rete")).size(style::fs(12.0)).color(p.muted),
+        ]
+        .spacing(2)
+        .width(Fill),
+        iced::widget::toggler(on).on_toggle(Msg::LowPower),
+    ]
+    .spacing(16)
+    .align_y(Center);
+    let notes = [
+        (tr("Disegno in software, dal prossimo avvio"), "tiny-skia"),
+        (tr("Iniziali al posto delle foto profilo"), ""),
+        (tr("Foto e miniature al clic"), ""),
+        (tr("GIF ferme finché non le avvii"), ""),
+        (tr("Cache di foto e sticker"), "32 MB"),
+        (tr("Tema riletto al ritorno sulla finestra"), ""),
+    ];
+    let lines = notes.into_iter().map(|(label, note)| {
+        row![
+            icon(Icon::Check, if on { p.accent } else { style::line2() }, 14.0),
+            text(label).size(style::fs(13.0)).color(if on { p.text } else { p.muted }).width(Fill),
+            text(note).size(style::fs(11.0)).font(Font::MONOSPACE).color(p.muted),
+        ]
+        .spacing(12)
+        .align_y(Center)
+        .into()
+    });
+    container(column![container(head).padding([12, 16]), h_divider(), container(Column::with_children(lines).spacing(12)).padding([14, 16])])
+        .style(style::card(p.sidebar))
         .into()
 }
 
@@ -2444,14 +3272,14 @@ fn env_rail_choice(g: &Gui) -> Element<'_, Msg> {
     } else {
         col = col.push(
             iced::widget::toggler(g.settings.env_rail)
-                .label(tr("Barra a sinistra per passare da uno all'altro")).text_size(style::fs(style::BODY_PX))
+                .label(tr("Selettore rapido tra Telegram e WhatsApp")).text_size(style::fs(style::BODY_PX))
                 .on_toggle(Msg::EnvRail),
         );
     }
     let hint = if mixed {
         tr("Nella lista il servizio si vede dal logo sulla foto; nella chat aperta dai segni accesi qui sopra (celeste Telegram, verde WhatsApp). Account e dispositivi in queste impostazioni sono quelli dell'ultima chat aperta (Ctrl+1 Telegram, Ctrl+2 WhatsApp).")
     } else {
-        tr("Senza barra: Ctrl+1 Telegram, Ctrl+2 WhatsApp. Per averli come due app separate: rondine-gui --telegram e rondine-gui --whatsapp.")
+        tr("Senza selettore: Ctrl+1 Telegram, Ctrl+2 WhatsApp. Per averli come due app separate: rondine-gui --telegram e rondine-gui --whatsapp.")
     };
     col.push(text(hint).size(style::fs(12.0)).color(style::p().muted)).into()
 }
@@ -2550,7 +3378,7 @@ fn settings_storage(g: &Gui) -> Element<'_, Msg> {
     .wrap();
     column![
         section(tr("SPAZIO USATO")),
-        container(usage).padding(14).style(style::pill(p.sidebar)),
+        container(usage).padding(14).style(style::card(p.sidebar)),
         text(trf!("Totale: {}", model::fmt_size(total as f64))).font(BOLD),
         text(tr("La cronologia non resta sul disco: si salvano solo anteprime e foto profilo."))
             .size(style::fs(12.0))
@@ -2617,7 +3445,7 @@ fn settings_devices(g: &Gui) -> Element<'_, Msg> {
             )
             .padding(12)
             .width(Fill)
-            .style(style::pill(p.sidebar)),
+            .style(style::card(p.sidebar)),
         );
     }
     if g.env == Env::WhatsApp {
@@ -2712,8 +3540,16 @@ fn settings_translation<'a>(g: &'a Gui) -> Element<'a, Msg> {
     .spacing(12)
     .align_y(Center);
     match &g.app.tr_test {
-        Some(Ok(t)) => test = test.push(text(format!("✓ {t}")).color(p.link).width(Fill)),
-        Some(Err(e)) => test = test.push(text(format!("✕ {e}")).color(p.danger).width(Fill)),
+        Some(Ok(t)) => test = test.push(
+            row![icon(Icon::Check, p.link, 15.0), text(t.as_str()).color(p.link).width(Fill)]
+                .spacing(6)
+                .align_y(Center),
+        ),
+        Some(Err(e)) => test = test.push(
+            row![icon(Icon::Close, p.danger, 15.0), text(e.as_str()).color(p.danger).width(Fill)]
+                .spacing(6)
+                .align_y(Center),
+        ),
         None if !c.ready() => test = test.push(text(tr("inserisci prima la chiave")).size(style::fs(12.0)).color(p.muted)),
         None => {}
     }
@@ -2722,7 +3558,7 @@ fn settings_translation<'a>(g: &'a Gui) -> Element<'a, Msg> {
         .push(test)
         .push(section(tr("PRIVACY")))
         .push(
-            text(tr("I messaggi da tradurre vengono inviati al servizio scelto, solo quando premi «🌐 Traduci» o nelle chat a traduzione automatica (si attiva dalla scheda della chat). La chiave resta in ~/.config/rondine/translate.conf, leggibile solo da te."))
+            text(tr("I messaggi da tradurre vengono inviati al servizio scelto, solo quando premi «Traduci» o nelle chat a traduzione automatica (si attiva dalla scheda della chat). La chiave resta in ~/.config/rondine/translate.conf, leggibile solo da te."))
                 .size(style::fs(12.0))
                 .color(p.muted),
         )
@@ -2767,12 +3603,14 @@ fn starred_view(g: &Gui) -> Element<'_, Msg> {
     let mut list: Vec<&rondine::starred::Star> = g.app.starred.iter().collect();
     list.sort_by_key(|s| std::cmp::Reverse(s.date));
     let head = row![
-        text(tr("⭐ Messaggi importanti")).size(style::fs(20.0)).font(BOLD).line_height(GLYPH_LINE_HEIGHT).width(Fill),
-        button(glyph("✕", style::BODY_PX)).on_press(Msg::ShowStarred(false)).style(style::flat(false)),
+        icon(Icon::StarFilled, p.names[3], 20.0),
+        text(tr("Messaggi importanti")).size(style::fs(20.0)).font(BOLD).width(Fill),
+        icon_btn(Icon::Close, p.muted, 17.0, false, Msg::ShowStarred(false)),
     ]
+    .spacing(10)
     .align_y(Center);
     let body: Element<'_, Msg> = if list.is_empty() {
-        text(tr("Nessun messaggio importante: aprine uno e premi «⭐ Importante» nelle sue azioni."))
+        text(tr("Nessun messaggio importante: aprine uno e premi «Importante» nelle sue azioni."))
             .color(p.muted)
             .into()
     } else {
@@ -2789,12 +3627,12 @@ fn starred_view(g: &Gui) -> Element<'_, Msg> {
             .spacing(4)
             .width(Fill);
             row![
-                button(container(card).padding([8, 12]).style(style::bubble(false, false, true)))
+                button(container(card).padding([8, 12]).style(style::bubble(false, false, true, true)))
                     .on_press(Msg::OpenStarred(s.chat, s.id))
                     .padding(0)
                     .width(Fill)
                     .style(|_: &iced::Theme, _| button::Style::default()),
-                button(glyph("✕", 12.0)).on_press(Msg::Unstar(s.chat, s.id)).style(style::flat(false)),
+                icon_btn(Icon::Close, p.muted, 14.0, false, Msg::Unstar(s.chat, s.id)),
             ]
             .spacing(6)
             .align_y(Center)
@@ -2806,7 +3644,7 @@ fn starred_view(g: &Gui) -> Element<'_, Msg> {
         .padding(24)
         .center_x(Fill)
         .height(Fill)
-        .style(style::fill(p.bg))
+        .style(style::panel(p.bg))
         .into()
 }
 
@@ -2832,12 +3670,12 @@ fn info_panel(g: &Gui, side: bool) -> Element<'_, Msg> {
     };
     let top = row![
         text(title).size(style::fs(16.0)).font(BOLD).width(Fill),
-        button(glyph("✕", style::BODY_PX)).on_press(Msg::ToggleInfo).style(style::flat(false)),
+        icon_btn(Icon::Close, p.muted, 17.0, false, Msg::ToggleInfo),
     ]
     .align_y(Center);
     let face = column![
-        avatar(app, chat, 96.0),
-        text(chat.name.as_str()).size(style::fs(20.0)).font(BOLD).align_x(Center),
+        avatar(app, chat, 72.0),
+        text(chat.name.as_str()).size(style::fs(16.0)).font(BOLD).align_x(Center),
         subtitle(g, chat),
     ]
     .spacing(6)
@@ -2869,44 +3707,67 @@ fn info_panel(g: &Gui, side: bool) -> Element<'_, Msg> {
                 details = details.push(info_field(linked(&i.about), label));
             }
             if i.blocked {
-                details = details.push(text(tr("🚫 Hai bloccato questo utente")).size(style::fs(13.0)).line_height(GLYPH_LINE_HEIGHT).color(p.danger));
+                details = details.push(
+                    row![
+                        icon(Icon::Ban, p.danger, 14.0),
+                        text(tr("Hai bloccato questo utente")).size(style::fs(13.0)).color(p.danger),
+                    ]
+                    .spacing(6)
+                    .align_y(Center),
+                );
             }
         }
     }
 
     // azioni: blocco (solo utenti veri, non i Messaggi salvati) ed eliminazione
-    let act = |label: String, color: iced::Color, m: Msg| {
-        button(text(label).line_height(GLYPH_LINE_HEIGHT).color(color))
-            .on_press(m)
-            .width(Fill)
-            .padding([8, 12])
-            .style(style::flat(false))
+    let act = |ic: Icon, label: &'static str, color: iced::Color, m: Msg| {
+        button(
+            row![icon(ic, color, 15.0), text(label).size(style::fs(14.0)).color(color)]
+                .spacing(10)
+                .align_y(Center),
+        )
+        .on_press(m)
+        .width(Fill)
+        .padding([8, 12])
+        .style(style::flat(false))
     };
     let mut acts = Column::new().spacing(2);
     if let Some(i) = info.filter(|i| user && !i.me) {
-        let (label, m) = if i.blocked {
-            (tr("✅ Sblocca utente"), Msg::AskBlock(false))
+        let (ic, label, m) = if i.blocked {
+            (Icon::CheckCircle, tr("Sblocca utente"), Msg::AskBlock(false))
         } else {
-            (tr("🚫 Blocca utente"), Msg::AskBlock(true))
+            (Icon::Ban, tr("Blocca utente"), Msg::AskBlock(true))
         };
-        acts = acts.push(act(label.into(), p.text, m));
+        acts = acts.push(act(ic, label, p.text, m));
     }
-    let del_label = if user {
-        tr("🗑 Elimina chat")
+    let (del_icon, del_label) = if user {
+        (Icon::Trash, tr("Elimina chat"))
     } else if chat.broadcast {
-        tr("🚪 Abbandona canale")
+        (Icon::LogOut, tr("Abbandona canale"))
     } else {
-        tr("🚪 Esci dal gruppo")
+        (Icon::LogOut, tr("Esci dal gruppo"))
     };
-    acts = acts.push(act(del_label.into(), p.danger, Msg::AskDeleteChat));
-    let auto_tr = iced::widget::toggler(app.translate.is_auto(chat.peer_id))
-        .label(tr("🌐 Traduci da solo i messaggi di questa chat")).text_size(style::fs(style::BODY_PX))
-        .text_line_height(GLYPH_LINE_HEIGHT)
-        .on_toggle(Msg::AutoTranslate);
-    let mute = iced::widget::toggler(!chat.muted)
-        .label(tr("🔔 Notifiche"))
-        .text_line_height(GLYPH_LINE_HEIGHT)
-        .on_toggle(|on| Msg::ChatDo(chat.peer_id, model::ChatAction::Mute(!on)));
+    acts = acts.push(act(del_icon, del_label, p.danger, Msg::AskDeleteChat));
+    let auto_tr = row![
+        icon(Icon::Globe, p.muted, 16.0),
+        iced::widget::toggler(app.translate.is_auto(chat.peer_id))
+            .label(tr("Traduci da solo i messaggi di questa chat"))
+            .text_size(style::fs(14.0))
+            .on_toggle(Msg::AutoTranslate)
+            .width(Fill),
+    ]
+    .spacing(10)
+    .align_y(Center);
+    let mute = row![
+        icon(if chat.muted { Icon::BellOff } else { Icon::Bell }, p.muted, 16.0),
+        iced::widget::toggler(!chat.muted)
+            .label(tr("Notifiche"))
+            .text_size(style::fs(14.0))
+            .on_toggle(|on| Msg::ChatDo(chat.peer_id, model::ChatAction::Mute(!on)))
+            .width(Fill),
+    ]
+    .spacing(10)
+    .align_y(Center);
     // messaggi effimeri: come i «messaggi temporanei» di WhatsApp
     let ttl_now = info.map_or(0, |i| i.ttl);
     let ttl_choice = |label: &'static str, secs: i32| -> Element<'_, Msg> {
@@ -2917,7 +3778,12 @@ fn info_panel(g: &Gui, side: bool) -> Element<'_, Msg> {
             .into()
     };
     let ephemeral = column![
-        text(tr("⏱ Messaggi effimeri")).size(style::fs(14.0)).line_height(GLYPH_LINE_HEIGHT),
+        row![
+            icon(Icon::Clock, p.muted, 15.0),
+            text(tr("Messaggi effimeri")).size(style::fs(14.0)),
+        ]
+        .spacing(8)
+        .align_y(Center),
         row![
             ttl_choice(tr("Spenti"), 0),
             ttl_choice(tr("24 ore"), 86_400),
@@ -2933,8 +3799,8 @@ fn info_panel(g: &Gui, side: bool) -> Element<'_, Msg> {
     let tabs = Row::with_children(model::SharedTab::ALL.iter().map(|&t| {
         button(text(t.label()).size(style::fs(13.0)))
             .on_press(Msg::InfoTab(t))
-            .padding([4, 10])
-            .style(style::flat(g.info_tab == t))
+            .padding([5, 10])
+            .style(if g.info_tab == t { style::soft(Some(style::tinted()), p.accent, 14) } else { style::soft(None, p.muted, 14) })
             .into()
     }))
     .spacing(4)
@@ -2948,6 +3814,7 @@ fn info_panel(g: &Gui, side: bool) -> Element<'_, Msg> {
                 model::SharedTab::Links => tr("Nessun link"),
                 model::SharedTab::Audio => tr("Nessun brano"),
                 model::SharedTab::Voice => tr("Nessun messaggio vocale"),
+                model::SharedTab::Pinned => "",
             };
             text(what).size(style::fs(12.0)).color(p.muted).into()
         }
@@ -2960,14 +3827,40 @@ fn info_panel(g: &Gui, side: bool) -> Element<'_, Msg> {
         },
     };
 
-    let sep = || container(space()).width(Fill).height(1).style(style::fill(p.selected));
-    let body = column![top, face, details, sep(), mute, acts, auto_tr, ephemeral, sep(), tabs, shared]
-        .spacing(14)
-        .padding(iced::Padding::new(18.0).right(24.0));
-    container(scrollable(body).height(Fill))
+    let sep = || container(space()).width(Fill).height(1).style(style::fill(style::line()));
+    let tile = |ic: Icon, label: &'static str, on: bool, m: Msg| -> Element<'_, Msg> {
+        let fg = if on { p.accent } else { p.text };
+        button(
+            container(column![icon(ic, fg, 18.0), text(label).size(style::fs(11.0)).color(fg)].spacing(4).align_x(Center))
+                .center_x(Fill)
+                .center_y(56),
+        )
+        .on_press(m)
+        .padding(0)
+        .width(Fill)
+        .style(style::soft(Some(style::field()), fg, 12))
+        .into()
+    };
+    let (bell, bell_label) = if chat.muted { (Icon::BellOff, tr("Riattiva")) } else { (Icon::Bell, tr("Silenzia")) };
+    let auto_on = app.translate.is_auto(chat.peer_id);
+    let quick = row![
+        tile(bell, bell_label, chat.muted, Msg::ChatDo(chat.peer_id, model::ChatAction::Mute(!chat.muted))),
+        tile(Icon::Globe, tr("Traduci"), auto_on, Msg::AutoTranslate(!auto_on)),
+        tile(Icon::More, tr("Altro"), g.info_more, Msg::InfoMore),
+    ]
+    .spacing(8);
+    let mut body = column![top, face, quick, details].spacing(16).padding(16);
+    if g.info_more {
+        body = body.push(sep()).push(mute).push(auto_tr).push(ephemeral).push(acts);
+    }
+    if let Some(m) = app.members.get(&chat.peer_id).filter(|m| !m.list.is_empty()) {
+        body = body.push(sep()).push(members(g, m));
+    }
+    body = body.push(sep()).push(tabs).push(shared);
+    container(vscroll(body).height(Fill))
         .width(if side { Length::Fixed(INFO_W) } else { Length::Fill })
         .height(Fill)
-        .style(style::fill(p.sidebar))
+        .style(style::panel(p.sidebar))
         .into()
 }
 
@@ -2978,35 +3871,42 @@ fn comments_panel(g: &Gui, side: bool) -> Element<'_, Msg> {
         return space().into();
     };
     let top = row![
-        text(tr("Commenti")).size(16).font(BOLD).width(Fill),
-        button(glyph("✕", style::fs(style::BODY_PX))).on_press(Msg::CloseComments).style(style::flat(false)),
+        text(tr("Commenti")).size(style::fs(16.0)).font(BOLD).width(Fill),
+        icon_btn(Icon::Close, p.muted, 17.0, false, Msg::CloseComments),
     ]
     .align_y(Center);
     let list: Element<'_, Msg> = match res {
-        None => text(tr("carico i commenti…")).size(12).color(p.muted).into(),
-        Some(Err(e)) => text(e.as_str()).size(12).color(p.danger).into(),
-        Some(Ok(c)) if c.rows.is_empty() => text(tr("Ancora nessun commento")).size(12).color(p.muted).into(),
+        None => text(tr("carico i commenti…")).size(style::fs(12.0)).color(p.muted).into(),
+        Some(Err(e)) => text(e.as_str()).size(style::fs(12.0)).color(p.danger).into(),
+        Some(Ok(c)) if c.rows.is_empty() => text(tr("Ancora nessun commento")).size(style::fs(12.0)).color(p.muted).into(),
         Some(Ok(c)) => Column::with_children(c.rows.iter().map(|r| {
             let who = if r.outgoing { tr("Tu") } else { r.from.as_str() };
             let time = local(g, r.date).map(|z| z.strftime("%H:%M").to_string()).unwrap_or_default();
             container(
                 column![
-                    row![text(who).size(13).font(BOLD).color(p.link).width(Fill), text(time).size(11).color(p.muted)],
+                    row![text(who).size(style::fs(13.0)).font(BOLD).color(p.link).width(Fill), text(time).size(style::fs(11.0)).color(p.muted)],
                     body(g, r),
                 ]
                 .spacing(2),
             )
             .width(Fill)
             .padding([6, 10])
-            .style(style::bubble(r.outgoing, false, true))
+            .style(style::bubble(r.outgoing, false, true, true))
             .into()
         }))
         .spacing(6)
         .into(),
     };
     let ready = matches!(res, Some(Ok(_)));
-    let mut input = iced::widget::text_input(tr("Scrivi un commento…"), &g.comment_draft).padding(8);
-    let mut send = button(glyph("➤", style::fs(style::BODY_PX))).style(style::flat(false));
+    let can_send = ready && !g.comment_draft.trim().is_empty();
+    let mut input = iced::widget::text_input(tr("Scrivi un commento…"), &g.comment_draft)
+        .size(style::fs(14.0))
+        .style(style::input)
+        .padding(8);
+    let send_fg = if can_send { style::on_color(p.accent) } else { p.muted };
+    let mut send = button(container(icon(Icon::Send, send_fg, 15.5)).center(34))
+        .padding(0)
+        .style(style::send_button(can_send));
     if ready {
         input = input.on_input(Msg::CommentDraft).on_submit(Msg::SendComment);
         send = send.on_press(Msg::SendComment);
@@ -3021,7 +3921,7 @@ fn comments_panel(g: &Gui, side: bool) -> Element<'_, Msg> {
     container(body)
         .width(if side { Length::Fixed(INFO_W) } else { Length::Fill })
         .height(Fill)
-        .style(style::fill(p.sidebar))
+        .style(style::panel(p.sidebar))
         .into()
 }
 
@@ -3042,9 +3942,9 @@ fn short_date(g: &Gui, secs: i64) -> String {
 /// foto e video in una griglia di miniature quadrate (click: visore o player)
 fn shared_grid<'a>(app: &'a App, items: &'a [model::SharedItem]) -> Element<'a, Msg> {
     let p = style::p();
-    let mut rows = Column::new().spacing(3);
+    let mut rows = Column::new().spacing(6);
     for chunk in items.chunks(3) {
-        let mut line = Row::new().spacing(3);
+        let mut line = Row::new().spacing(6);
         for it in chunk {
             let r = &it.row;
             let (media, video) = match &r.kind {
@@ -3057,22 +3957,28 @@ fn shared_grid<'a>(app: &'a App, items: &'a [model::SharedItem]) -> Element<'a, 
                     .width(SHARED_PX)
                     .height(SHARED_PX)
                     .content_fit(iced::ContentFit::Cover)
-                    .border_radius(4)
+                    .border_radius(10)
                     .into(),
-                None => container(text(if video { "🎥" } else { "🖼" }).size(28).line_height(GLYPH_LINE_HEIGHT))
+                None => container(icon(if video { Icon::Video } else { Icon::Image }, p.muted, 24.0))
                     .center(SHARED_PX)
                     .style(style::pill(p.bubble_in))
                     .into(),
             };
             let cell: Element<'a, Msg> = if video {
-                let play = container(glyph("▶", 16.0).color(iced::Color::WHITE))
-                    .padding([4, 9])
-                    .style(style::pill(iced::Color::from_rgba(0.0, 0.0, 0.0, 0.55)));
+                let play = container(icon(Icon::Play, iced::Color::WHITE, 14.0))
+                    .center(32)
+                    .style(style::avatar(iced::Color::from_rgba(0.0, 0.0, 0.0, 0.55)));
                 iced::widget::stack![thumb, container(play).center(SHARED_PX)].into()
             } else {
                 thumb
             };
-            let msg = if video { Msg::Play(r.id) } else { Msg::View(r.id) };
+            // poche risorse: la miniatura si scarica al primo click
+            let missing = !app.previews.contains_key(media.key());
+            let msg = match (video, missing) {
+                (true, _) => Msg::Play(r.id),
+                (false, true) => Msg::LoadPreview(r.id),
+                (false, false) => Msg::View(r.id),
+            };
             line = line.push(
                 mouse_area(cell)
                     .on_press(msg)
@@ -3088,36 +3994,39 @@ fn shared_grid<'a>(app: &'a App, items: &'a [model::SharedItem]) -> Element<'a, 
 fn shared_row<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
     let p = style::p();
     let when = short_date(g, r.date);
-    let (icon, name, extra, action): (&str, String, String, Option<(&str, Msg)>) = match &r.kind {
+    let (ic, name, extra, action): (Icon, String, String, Option<(Option<&str>, Msg)>) = match &r.kind {
         RowKind::Doc { name, size, .. } => (
-            "📄",
+            Icon::File,
             name.clone(),
             size.map(|s| model::fmt_size(s as f64)).unwrap_or_default(),
-            Some((tr("Salva"), Msg::Save(r.id))),
+            Some((Some(tr("Salva")), Msg::Save(r.id))),
         ),
         RowKind::Audio { voice: true, seconds, .. } => (
-            "🎤",
+            Icon::Mic,
             author(&g.app, r).to_string(),
             model::fmt_secs(*seconds),
-            Some(("▶", Msg::Play(r.id))),
+            Some((None, Msg::Play(r.id))),
         ),
         RowKind::Audio { name, seconds, .. } => {
-            ("🎵", name.clone(), model::fmt_secs(*seconds), Some(("▶", Msg::Play(r.id))))
+            (Icon::Music, name.clone(), model::fmt_secs(*seconds), Some((None, Msg::Play(r.id))))
         }
         RowKind::Video { round, seconds, .. } => (
-            if *round { "📹" } else { "🎥" },
+            Icon::Video,
             if *round { author(&g.app, r).to_string() } else { tr("Video").into() },
             model::fmt_secs(*seconds),
-            Some(("▶", Msg::Play(r.id))),
+            Some((None, Msg::Play(r.id))),
         ),
-        RowKind::Photo { .. } => ("🖼", tr("Foto").into(), String::new(), Some((tr("Apri"), Msg::View(r.id)))),
-        other => ("💬", other.summary(), String::new(), None),
+        RowKind::Photo { .. } => (Icon::Image, tr("Foto").into(), String::new(), Some((Some(tr("Apri")), Msg::View(r.id)))),
+        other => (Icon::Comment, other.summary(), String::new(), None),
     };
     let sub = [extra, when].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
+    let badge = container(icon(ic, p.accent, 17.0))
+        .center(34)
+        .style(style::icon_badge(p.accent, false));
     let mut line = row![
-        text(icon).size(22).line_height(GLYPH_LINE_HEIGHT),
+        badge,
         column![
-            text(ellipsize(&name, scaled_chars(34))).wrapping(text::Wrapping::None),
+            text(ellipsize(&name, scaled_chars(34))).size(style::fs(13.5)).wrapping(text::Wrapping::None),
             text(sub).size(style::fs(11.0)).color(p.muted),
         ]
         .spacing(2)
@@ -3126,7 +4035,19 @@ fn shared_row<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
     .spacing(10)
     .align_y(Center);
     if let Some((label, m)) = action {
-        line = line.push(button(text(label).size(style::fs(12.0))).on_press(m).padding([4, 10]).style(style::primary));
+        let btn: Element<'a, Msg> = match label {
+            Some(l) => button(text(l).size(style::fs(12.0)).color(style::on_color(p.accent)))
+                .on_press(m)
+                .padding([4, 10])
+                .style(style::primary)
+                .into(),
+            None => button(container(icon(Icon::Play, style::on_color(p.accent), 13.0)).center(28))
+                .on_press(m)
+                .padding(0)
+                .style(style::send_round)
+                .into(),
+        };
+        line = line.push(btn);
     }
     container(line).padding([4, 0]).into()
 }
@@ -3259,14 +4180,7 @@ fn confirm_dialog(g: &Gui, what: Confirm) -> Element<'_, Msg> {
         .spacing(8)
         .align_y(Center),
     );
-    let card = container(card).padding(22).max_width(440).style(move |_: &iced::Theme| {
-        iced::widget::container::Style {
-            background: Some(iced::Background::Color(p.sidebar)),
-            text_color: Some(p.text),
-            border: iced::border::rounded(14),
-            ..Default::default()
-        }
-    });
+    let card = container(card).padding(22).max_width(440).style(style::card(p.sidebar));
     // il velo prende tutti i click: sotto non si preme niente per sbaglio
     iced::widget::opaque(
         mouse_area(
@@ -3310,7 +4224,7 @@ fn forward_picker(g: &Gui) -> Element<'_, Msg> {
         column![
             row![
                 text(tr("Inoltra a…")).size(style::fs(20.0)).font(BOLD).width(Fill),
-                button(glyph("✕", style::BODY_PX)).on_press(Msg::Cancel).style(style::flat(false)),
+                icon_btn(Icon::Close, p.muted, 17.0, false, Msg::Cancel),
             ]
             .align_y(Center),
             text_input(tr("Cerca chat…"), &g.fwd_filter).size(style::fs(style::BODY_PX))
@@ -3326,6 +4240,6 @@ fn forward_picker(g: &Gui) -> Element<'_, Msg> {
     .padding(24)
     .center_x(Fill)
     .height(Fill)
-    .style(style::fill(p.bg))
+    .style(style::panel(p.bg))
     .into()
 }

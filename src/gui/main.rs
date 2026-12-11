@@ -5,9 +5,11 @@
 mod anim;
 mod font_view;
 mod fonts;
+mod icons;
 mod marks;
 mod net;
 mod notify;
+mod rec;
 mod settings;
 mod style;
 mod ui;
@@ -29,7 +31,10 @@ use crate::settings::{Settings, ThemeChoice};
 
 pub const COMPOSE: &str = "compose";
 pub const HISTORY: &str = "history";
+pub const SEARCH: &str = "search";
 pub const FWD_SEARCH: &str = "fwd-search";
+pub const CHAT_SEARCH: &str = "chat-search";
+pub const NEW_SEARCH: &str = "new-search";
 pub const LOGIN_FIELD: &str = "login";
 /// Passi per unità della scala (1/20): il fattore si arrotonda a questo multiplo
 const SCALE_STEPS: f32 = 20.0;
@@ -48,6 +53,8 @@ pub enum Msg {
     /// una GIF è entrata in vista: la decodifica (chiave, file sorgente)
     AnimShow(String, std::path::PathBuf),
     AnimHide(String),
+    /// click su una GIF ferma (poche risorse): la avvia
+    AnimPlay(String, std::path::PathBuf),
     AnimLoaded(String, Result<std::sync::Arc<anim::Anim>, String>),
     AnimTick(std::time::Instant),
     /// click su una citazione: porta al messaggio originale
@@ -64,6 +71,7 @@ pub enum Msg {
     Copy(i32),
     Save(i32),
     Play(i32),
+    Transcribe(i32),
     /// 📎: selettore dei file del portale
     Attach,
     Picked(Option<std::path::PathBuf>),
@@ -74,6 +82,10 @@ pub enum Msg {
     /// Ctrl-V fuori dal campo di scrittura
     PasteKey,
     Stickers,
+    /// la scheda delle emoji nel pannello sticker
+    EmojiTab,
+    /// aggiunge un'emoji al testo che si sta scrivendo
+    Emoji(&'static str),
     OpenSet(i64),
     SetsBack,
     SendSticker(usize),
@@ -148,6 +160,35 @@ pub enum Msg {
     /// passa a Telegram o a WhatsApp
     SwitchEnv(Env),
     EnvRail(bool),
+    /// la barra a sinistra col feed unico: solo un servizio, o tutte (None)
+    RailEnv(Option<Env>),
+    /// la mia foto nella barra: apre il profilo
+    MyAccount,
+    LowPower(bool),
+    /// «Altro» nella scheda della chat
+    InfoMore,
+    /// Ctrl+K: il cursore nella ricerca
+    FocusSearch,
+    /// apre «Nuova chat» (sul servizio dato, se non è quello in vista)
+    NewChat(Option<Env>),
+    NewFilter(String),
+    /// Invio in «Nuova chat»: cerca sul servizio
+    FindPeople,
+    /// apre la chat con una persona (rubrica, ricerca o membro di un gruppo)
+    OpenPerson(ChatId),
+    /// mostra o nasconde la ricerca nella chat aperta
+    ChatSearch,
+    ChatSearchText(String),
+    ChatSearchGo,
+    /// un risultato: porta al messaggio
+    ChatSearchHit(i32),
+    /// tutti i membri del gruppo, o solo i primi
+    AllMembers,
+    /// microfono: comincia, butta via, ferma e invia
+    RecStart,
+    RecCancel,
+    RecSend,
+    Recorded(Result<rec::Voice, String>),
     Unified(bool),
     EnvMark(crate::settings::EnvMark, bool),
     ShowOnline(bool),
@@ -240,6 +281,7 @@ pub enum ChatFilter {
     Unread,
     Favorites,
     Groups,
+    Channels,
 }
 
 /// L'azione in attesa di conferma nel popup.
@@ -321,6 +363,8 @@ pub struct Gui {
     pub fwd_filter: String,
     /// animazioni: pannello sticker, barra azioni del messaggio scelto
     pub panel: iced::Animation<bool>,
+    /// il pannello mostra le emoji invece degli sticker
+    pub emoji_tab: bool,
     pub bar: iced::Animation<bool>,
     /// l'istante del frame che si sta disegnando
     pub now: std::time::Instant,
@@ -360,6 +404,19 @@ pub struct Gui {
     pub cache_usage: [(usize, u64); 3],
     pub chat_filter: ChatFilter,
     pub show_archived: bool,
+    /// col feed unico: il servizio scelto nella barra a sinistra
+    pub rail_env: Option<Env>,
+    /// la scheda della chat mostra anche le azioni meno usate
+    pub info_more: bool,
+    /// «Nuova chat» al posto della chat, e cosa vi si cerca
+    pub show_new: bool,
+    pub new_filter: String,
+    /// la ricerca nella chat aperta (`None`: chiusa)
+    pub chat_search: Option<String>,
+    /// la scheda del gruppo mostra tutti i membri
+    pub all_members: bool,
+    /// il vocale che si sta registrando
+    pub rec: Option<rec::Recording>,
     /// la chat della lista col menu aperto
     pub chat_menu: Option<ChatId>,
     /// la lista dei messaggi importanti al posto della chat
@@ -372,7 +429,7 @@ fn main() -> iced::Result {
     i18n::set(Settings::load().lang.resolve());
     // GPU (wgpu) per uno scorrimento fluido; dalle impostazioni si passa
     // al disegno software (tiny-skia, ~35 MB in meno). ICED_BACKEND vince.
-    if std::env::var_os("ICED_BACKEND").is_none() && !Settings::load().gpu {
+    if std::env::var_os("ICED_BACKEND").is_none() && !Settings::load().use_gpu() {
         std::env::set_var("ICED_BACKEND", "tiny-skia");
     }
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -403,7 +460,7 @@ fn main() -> iced::Result {
         focus_existing(id);
         return Ok(());
     }
-    net::start(app_id, solo != Some(Env::WhatsApp), link, Settings::load().cache_mb as u64 * 1024 * 1024);
+    net::start(app_id, solo != Some(Env::WhatsApp), link, Settings::load().cache_bytes());
     // WhatsApp già collegato: si connette insieme a Telegram
     #[cfg(feature = "whatsapp")]
     if solo != Some(Env::Telegram) && rondine::backend::wa::has_session() {
@@ -465,6 +522,7 @@ fn boot() -> Gui {
     let env = if cfg!(feature = "whatsapp") { settings.style } else { Env::Telegram };
     apply_theme(settings.active_theme());
     style::set_text_scale(settings.text_scale);
+    style::set_low(settings.low_power);
     // senza font scelto il sistema dei font resta intatto
     if settings.font.is_some() {
         fonts::apply(settings.font.as_deref(), settings.font_weight);
@@ -498,6 +556,7 @@ fn boot() -> Gui {
         forwarding: None,
         fwd_filter: String::new(),
         panel: iced::Animation::new(false).quick(),
+        emoji_tab: false,
         bar: iced::Animation::new(false).quick(),
         now: std::time::Instant::now(),
         jump: None,
@@ -521,6 +580,13 @@ fn boot() -> Gui {
         cache_usage: [(0, 0); 3],
         chat_filter: ChatFilter::All,
         show_archived: false,
+        rail_env: None,
+        info_more: false,
+        show_new: false,
+        new_filter: String::new(),
+        chat_search: None,
+        all_members: false,
+        rec: None,
         chat_menu: None,
         show_starred: false,
         app: active.app,
@@ -558,14 +624,7 @@ fn round_scale(factor: f32) -> f32 {
 }
 
 fn apply_theme(choice: ThemeChoice) {
-    let pal = match choice {
-        ThemeChoice::Omarchy => style::omarchy().unwrap_or(style::RONDINE),
-        ThemeChoice::Rondine => style::RONDINE,
-        ThemeChoice::WhatsApp => style::WHATSAPP,
-        ThemeChoice::TelegramLight => style::TELEGRAM_LIGHT,
-        ThemeChoice::Unigram => style::UNIGRAM,
-    };
-    style::set(pal);
+    style::set(style::palette(choice));
 }
 
 impl Gui {
@@ -584,6 +643,22 @@ impl Gui {
                         && key.as_ref() == keyboard::Key::Character("v") =>
                 {
                     Some(Msg::PasteKey)
+                }
+                // da qualunque campo
+                iced::Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
+                    if modifiers.command() && key.as_ref() == keyboard::Key::Character("k") =>
+                {
+                    Some(Msg::FocusSearch)
+                }
+                iced::Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
+                    if modifiers.command() && key.as_ref() == keyboard::Key::Character("f") =>
+                {
+                    Some(Msg::ChatSearch)
+                }
+                iced::Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
+                    if modifiers.command() && key.as_ref() == keyboard::Key::Character("n") =>
+                {
+                    Some(Msg::NewChat(None))
                 }
                 _ => None,
             }),
@@ -605,7 +680,10 @@ impl Gui {
             Some(80)
         } else if !self.app.typing.is_empty() || self.typing_sent.is_some() || self.app.read_mark_pending {
             Some(400)
-        } else if self.settings.active_theme() == ThemeChoice::Omarchy {
+        } else if self.rec.is_some() {
+            // l'onda del vocale che scorre
+            Some(if self.settings.low_power { 400 } else { 100 })
+        } else if self.settings.active_theme() == ThemeChoice::Omarchy && !self.settings.low_power {
             Some(2000)
         } else {
             None
@@ -654,6 +732,9 @@ impl Gui {
             }
             Msg::Focus(on) => {
                 self.focused = on;
+                if on {
+                    self.recheck_theme();
+                }
                 self.send_presence();
                 if !on {
                     self.stop_typing();
@@ -792,7 +873,11 @@ impl Gui {
                 self.app.want_older = true;
                 Task::none()
             }
-            Msg::AnimShow(key, src) => {
+            // con le poche risorse una GIF parte solo col click
+            Msg::AnimShow(key, _) if self.settings.low_power && !self.anims.contains_key(&key) => {
+                return Task::none();
+            }
+            Msg::AnimShow(key, src) | Msg::AnimPlay(key, src) => {
                 self.anim_visible.insert(key.clone());
                 if self.anims.contains_key(&key) || !self.anim_busy.insert(key.clone()) {
                     return Task::none();
@@ -949,6 +1034,16 @@ impl Gui {
                 }
                 Task::none()
             }
+            Msg::Transcribe(id) => {
+                let media = self.row_media(id, |k| match k {
+                    model::RowKind::Audio { media, voice: true, .. } => Some(media.clone()),
+                    _ => None,
+                });
+                if let (Some(media), Some(req), Some(peer)) = (media, self.req(), self.app.open) {
+                    self.app.toggle_transcript(peer, id, media, &req);
+                }
+                Task::none()
+            }
             Msg::Play(id) => {
                 let job = self.row_media(id, |k| match k {
                     model::RowKind::Audio { media, name, voice, .. } => {
@@ -1015,14 +1110,29 @@ impl Gui {
                     }
                 }
                 // come Telegram: la prima volta si apre sui preferiti;
-                // WhatsApp non ha set né preferiti, solo i recenti
-                if self.app.show_sticker && self.app.open_set.is_none() {
-                    let first = if self.env == Env::WhatsApp { model::RECENT_SET } else { model::FAVED_SET };
-                    return self.handle(Msg::OpenSet(first));
+                // WhatsApp, come WhatsApp Desktop, si apre sulle emoji
+                if self.app.show_sticker && self.app.open_set.is_none() && !self.emoji_tab {
+                    if self.env == Env::WhatsApp {
+                        return self.handle(Msg::EmojiTab);
+                    }
+                    return self.handle(Msg::OpenSet(model::FAVED_SET));
                 }
                 Task::none()
             }
+            Msg::EmojiTab => {
+                self.emoji_tab = true;
+                Task::none()
+            }
+            Msg::Emoji(e) => {
+                let cap = self.app.compose_cap();
+                if self.app.compose.chars().count() + e.chars().count() <= cap {
+                    self.app.compose.push_str(e);
+                    self.typed();
+                }
+                operation::focus(COMPOSE)
+            }
             Msg::OpenSet(set_id) => {
+                self.emoji_tab = false;
                 self.app.open_set = Some(set_id);
                 self.app.set_level = true;
                 let short = self
@@ -1041,6 +1151,7 @@ impl Gui {
                 Task::none()
             }
             Msg::SetsBack => {
+                self.emoji_tab = false;
                 self.app.set_level = false;
                 Task::none()
             }
@@ -1084,22 +1195,20 @@ impl Gui {
                 if let Some(req) = self.req() {
                     self.app.flush_read_mark(&req);
                 }
-                let stamp = style::omarchy_stamp();
-                if stamp != self.theme_stamp {
-                    self.theme_stamp = stamp;
-                    apply_theme(self.settings.active_theme());
-                }
+                self.recheck_theme();
                 Task::none()
             }
             Msg::ToggleSettings => {
                 self.show_settings = !self.show_settings;
                 if self.show_settings {
                     self.tg_handler = settings::tg_handler();
-                    self.settings_page = SettingsPage::Main;
+                    self.settings_page = SettingsPage::Appearance;
                     self.show_info = false;
+                    self.show_starred = false;
                     if let Some(req) = self.req() {
                         let _ = req.send(Request::Profile);
                     }
+                    return Task::perform(fonts::load_list(), |_| Msg::FontsLoaded);
                 }
                 Task::none()
             }
@@ -1188,7 +1297,7 @@ impl Gui {
                 Task::none()
             }
             Msg::PruneNow => {
-                rondine::loader::prune_cache_to(self.settings.cache_mb as u64 * 1024 * 1024);
+                rondine::loader::prune_cache_to(self.settings.cache_bytes());
                 // le anteprime tolte dal disco si riscaricano quando servono
                 self.app.previews.retain(|_, p| p.exists());
                 self.measure_cache();
@@ -1411,6 +1520,171 @@ impl Gui {
             Msg::EnvRail(on) => {
                 self.settings.env_rail = on;
                 self.settings.save();
+                Task::none()
+            }
+            Msg::RailEnv(env) => {
+                self.show_settings = false;
+                self.show_starred = false;
+                if self.feed() {
+                    self.rail_env = env;
+                    Task::none()
+                } else {
+                    match env {
+                        Some(e) => self.switch_env(e),
+                        None => Task::none(),
+                    }
+                }
+            }
+            Msg::MyAccount => {
+                let open = if self.show_settings { Task::none() } else { self.handle(Msg::ToggleSettings) };
+                Task::batch([open, self.handle(Msg::Page(SettingsPage::Account))])
+            }
+            Msg::InfoMore => {
+                self.info_more = !self.info_more;
+                Task::none()
+            }
+            Msg::FocusSearch => {
+                self.show_archived = false;
+                return operation::focus(SEARCH);
+            }
+            Msg::NewChat(env) => {
+                if let Some(env) = env {
+                    let _ = self.switch_env(env);
+                }
+                let Some(req) = self.req() else {
+                    return Task::none();
+                };
+                self.show_settings = false;
+                self.show_starred = false;
+                self.forwarding = None;
+                self.show_new = true;
+                self.new_filter.clear();
+                self.app.found = None;
+                let _ = req.send(Request::People { query: String::new() });
+                return operation::focus(NEW_SEARCH);
+            }
+            Msg::NewFilter(s) => {
+                self.new_filter = s;
+                Task::none()
+            }
+            Msg::FindPeople => {
+                let query = self.new_filter.trim().to_string();
+                if let (false, Some(req)) = (query.is_empty(), self.req()) {
+                    self.app.status = trf!("cerco «{}»…", query);
+                    self.app.found = None;
+                    let _ = req.send(Request::People { query });
+                }
+                Task::none()
+            }
+            Msg::OpenPerson(pid) => {
+                let a = &self.app;
+                let known = a.contacts.iter().any(|d| d.peer_id == pid);
+                let who = a
+                    .found
+                    .iter()
+                    .flat_map(|(_, l)| l)
+                    .chain(a.people.iter().flatten())
+                    .chain(a.open.and_then(|o| a.members.get(&o)).iter().flat_map(|m| m.list.iter().map(|m| &m.dialog)))
+                    .find(|d| d.peer_id == pid)
+                    .cloned();
+                if let (false, Some(d)) = (known, who) {
+                    let at = self.app.contacts.iter().take_while(|c| c.pinned).count();
+                    self.app.contacts.insert(at, d);
+                }
+                self.open_chat(pid)
+            }
+            Msg::ChatSearch => {
+                self.app.search_results = None;
+                if self.chat_search.take().is_some() || self.app.current_chat().is_none() {
+                    return operation::focus(COMPOSE);
+                }
+                self.show_settings = false;
+                self.show_starred = false;
+                self.show_new = false;
+                self.chat_search = Some(String::new());
+                return operation::focus(CHAT_SEARCH);
+            }
+            Msg::ChatSearchText(s) => {
+                if self.chat_search.is_some() {
+                    self.chat_search = Some(s);
+                    self.app.search_results = None;
+                }
+                Task::none()
+            }
+            Msg::ChatSearchGo => {
+                let query = self.chat_search.as_deref().unwrap_or("").trim().to_string();
+                if let (false, Some(chat), Some(req)) = (query.is_empty(), self.app.current_chat(), self.req()) {
+                    let _ = req.send(Request::Search { peer_ref: chat.peer_ref, query: query.clone() });
+                    self.app.status = trf!("cerco «{}»…", query);
+                }
+                Task::none()
+            }
+            Msg::ChatSearchHit(id) => {
+                self.jump = Some(id);
+                self.continue_jump()
+            }
+            Msg::AllMembers => {
+                self.all_members = !self.all_members;
+                Task::none()
+            }
+            Msg::RecStart => {
+                if let (None, Some(chat)) = (&self.rec, self.app.current_chat().map(|c| c.peer_ref)) {
+                    match rec::Recording::start(self.env, chat) {
+                        Ok(r) => {
+                            self.app.status.clear();
+                            self.rec = Some(r);
+                        }
+                        Err(e) => self.app.status = e,
+                    }
+                }
+                Task::none()
+            }
+            Msg::RecCancel => {
+                self.rec = None;
+                Task::none()
+            }
+            Msg::RecSend => {
+                let Some(r) = self.rec.take() else {
+                    return Task::none();
+                };
+                let reply_to = self.app.replying.take();
+                // ffmpeg ci mette un attimo a chiudere il file: fuori dall'interfaccia
+                let (tx, rx) = iced::futures::channel::oneshot::channel();
+                std::thread::spawn(move || {
+                    let _ = tx.send(r.finish(reply_to));
+                });
+                Task::perform(rx, |res| Msg::Recorded(res.unwrap_or_else(|e| Err(e.to_string()))))
+            }
+            Msg::Recorded(Err(e)) => {
+                self.app.status = e;
+                Task::none()
+            }
+            Msg::Recorded(Ok(v)) => self.in_env(v.env, move |g| {
+                if let Some(req) = g.req() {
+                    g.app.uploading = Some(tr("messaggio vocale").into());
+                    let kind = SendKind::Voice { path: v.path.display().to_string(), seconds: v.seconds, wave: v.wave };
+                    let job = SendJob { peer: v.chat, peer_id: v.chat.id, kind, reply_to: v.reply_to };
+                    let _ = req.send(Request::Send(job));
+                }
+                Task::none()
+            }),
+            Msg::LowPower(on) => {
+                self.settings.low_power = on;
+                style::set_low(on);
+                self.settings.save();
+                let prefs = self.settings.media_prefs();
+                self.app.media_prefs = prefs;
+                if let Some(p) = &mut self.parked {
+                    p.app.media_prefs = prefs;
+                }
+                if on {
+                    // i fotogrammi già decodificati sono la memoria più grossa
+                    self.anims.clear();
+                    self.anim_order.clear();
+                    self.anim_busy.clear();
+                    self.anim_visible.clear();
+                }
+                self.app.status = tr("il disegno cambia dal prossimo avvio").into();
                 Task::none()
             }
             Msg::ShowOnline(on) => {
@@ -1648,6 +1922,17 @@ impl Gui {
         if std::mem::take(&mut self.show_starred) {
             return;
         }
+        if self.forwarding.is_none() && !self.show_settings && std::mem::take(&mut self.show_new) {
+            return;
+        }
+        if self.rec.take().is_some() {
+            return;
+        }
+        if self.forwarding.is_none() && !self.show_settings && self.chat_search.take().is_some() {
+            self.app.search_results = None;
+            self.app.status.clear();
+            return;
+        }
         if self.forwarding.take().is_some() {
             return;
         }
@@ -1709,6 +1994,15 @@ impl Gui {
         Task::none()
     }
 
+    /// Riapplica il tema Omarchy se è cambiato sul disco.
+    fn recheck_theme(&mut self) {
+        let stamp = style::omarchy_stamp();
+        if stamp != self.theme_stamp {
+            self.theme_stamp = stamp;
+            apply_theme(self.settings.active_theme());
+        }
+    }
+
     fn measure_cache(&mut self) {
         for (i, kind) in [CacheKind::Media, CacheKind::Avatars, CacheKind::Temp].into_iter().enumerate() {
             self.cache_usage[i] = rondine::loader::dir_usage(&kind.dir());
@@ -1749,8 +2043,12 @@ impl Gui {
             return;
         };
         let (peer_ref, peer) = (chat.peer_ref, chat.peer_id);
+        let members = chat.is_group && !chat.broadcast && peer != model::WA_STATUS;
         if fresh {
             let _ = req.send(Request::Info { peer_ref, peer });
+            if members {
+                let _ = req.send(Request::Members { peer_ref, peer });
+            }
             self.app.shared_asked.retain(|(p, _)| *p != peer);
         }
         if self.app.shared_asked.insert((peer, self.info_tab)) {
@@ -1795,6 +2093,7 @@ impl Gui {
         }
         if self.app.older_done.contains(&peer) {
             self.jump = None;
+            self.app.status = tr("messaggio troppo indietro: non è fra quelli caricati").into();
         } else if !self.app.older_busy.contains(&peer) {
             self.app.want_older = true;
             if let Some(req) = self.req() {
@@ -1923,6 +2222,11 @@ impl Gui {
                         }
                     }
                 }
+                // l'esito si vede nell'elenco, non nella riga di stato
+                let searched = matches!(
+                    &r,
+                    rondine::send::Response::Searched { res: Ok(_), .. } | rondine::send::Response::People { res: Ok(_), .. }
+                );
                 let first_page = matches!(&r, rondine::send::Response::Hist { .. });
                 let profile = matches!(&r, rondine::send::Response::Profile(Ok(_)));
                 // WhatsApp scollegato da qui: si torna alla pagina per collegarlo
@@ -1934,6 +2238,10 @@ impl Gui {
                     return Task::none();
                 }
                 handle_response(&mut self.app, r, &req);
+                if searched {
+                    self.app.status.clear();
+                    return Task::none();
+                }
                 if profile {
                     if let Some(p) = &self.app.profile {
                         self.pf = p.clone();
@@ -1973,6 +2281,8 @@ impl Gui {
         }
         // il «sta scrivendo» va annullato dal servizio a cui è stato mandato
         self.stop_typing();
+        self.leave_chat();
+        self.show_new = false;
         let Some(mut p) = self.parked.take() else {
             return Task::none();
         };
@@ -2000,6 +2310,7 @@ impl Gui {
         let mixed = self.settings.mixed();
         // quello che era aperto riguardava l'altro ambiente
         self.show_info = false;
+        self.info_more = false;
         self.show_settings = false;
         self.show_starred = false;
         self.chat_menu = None;
@@ -2066,6 +2377,15 @@ impl Gui {
         notify::show(self.env, peer, &d.name, &body, icon.map(|p| p.as_path()));
     }
 
+    /// Cambiando chat la ricerca si chiude e un vocale a metà si butta:
+    /// non deve finire a un altro.
+    fn leave_chat(&mut self) {
+        self.rec = None;
+        self.chat_search = None;
+        self.app.search_results = None;
+        self.all_members = false;
+    }
+
     fn open_chat(&mut self, pid: ChatId) -> Task<Msg> {
         notify::dismiss(pid);
         let Some(i) = self.app.contacts.iter().position(|c| model::same_peer(c.peer_id, pid)) else {
@@ -2073,6 +2393,7 @@ impl Gui {
         };
         self.app.contact_cursor = i;
         self.show_settings = false;
+        self.show_new = false;
         self.show_starred = false;
         self.chat_menu = None;
         if self.app.open == Some(pid) {
@@ -2080,13 +2401,19 @@ impl Gui {
         }
         let chat = &self.app.contacts[i];
         let (peer_ref, peer) = (chat.peer_ref, chat.peer_id);
+        self.leave_chat();
         self.app.open = Some(pid);
         // i sensori della chat vecchia spariscono senza avvisare
         self.anim_visible.clear();
         self.jump = None;
         if let Some(req) = self.req() {
             let _ = req.send(Request::Hist { peer_ref, peer });
+            // i messaggi fissati, per la barra sopra la chat
+            if self.env == Env::Telegram {
+                let _ = req.send(Request::Shared { peer_ref, peer, tab: model::SharedTab::Pinned });
+            }
         }
+        self.info_more = false;
         let a = &mut self.app;
         a.status = tr("carico la cronologia…").into();
         a.editing = None;

@@ -161,6 +161,37 @@ pub async fn play_job(
     }
 }
 
+/// Trascrive un vocale, che `download` mette nel file che riceve.
+pub fn transcribe_job<F, Fut>(peer: ChatId, id: i32, out: mpsc::UnboundedSender<Response>, download: F)
+where
+    F: FnOnce(PathBuf) -> Fut + Send + 'static,
+    Fut: Future<Output = Result<(), String>> + Send,
+{
+    // una alla volta: usa già più core
+    static GATE: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
+    tokio::spawn(async move {
+        let _gate = GATE.acquire().await;
+        let res = async {
+            // prima di scaricare: senza il programma non serve
+            let asr = crate::asr::find()?;
+            let dir = paths::tmp_dir();
+            tokio::fs::create_dir_all(&dir).await.map_err(|e| e.to_string())?;
+            let file = dir.join(format!("asr-{}-{id}.ogg", peer.0));
+            let res = match download(file.clone()).await {
+                Ok(()) => {
+                    let audio = file.clone();
+                    tokio::task::spawn_blocking(move || asr.run(&audio)).await.unwrap_or_else(|e| Err(e.to_string()))
+                }
+                Err(e) => Err(e),
+            };
+            let _ = tokio::fs::remove_file(&file).await;
+            res
+        }
+        .await;
+        let _ = out.send(Response::Transcribed { peer, id, res });
+    });
+}
+
 /// Traduce il testo di un messaggio (`auto`: chat tradotta da sola);
 /// `permits` tiene poche traduzioni alla volta, per non sbattere sui
 /// limiti del servizio.

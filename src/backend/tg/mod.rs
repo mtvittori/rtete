@@ -664,6 +664,18 @@ pub async fn dialog_from_message(
     })
 }
 
+/// L'onda di un vocale, se c'è.
+fn wave_of(doc: &grammers_client::media::Document) -> Vec<u8> {
+    let Some(tl::enums::Document::Document(d)) = &doc.raw.document else {
+        return Vec::new();
+    };
+    let wave = d.attributes.iter().find_map(|a| match a {
+        tl::enums::DocumentAttribute::Audio(a) => a.waveform.as_deref(),
+        _ => None,
+    });
+    crate::model::wave_unpack(wave.unwrap_or_default())
+}
+
 /// Parse into a projected row: sticker / foto / gif / file / nota / testo.
 pub fn row_kind(media: Option<Media>, text: String) -> RowKind {
     // intera: le viste la mandano a capo, i riassunti la tagliano
@@ -724,6 +736,7 @@ pub fn row_kind(media: Option<Media>, text: String) -> RowKind {
                     seconds: doc.duration().unwrap_or(0.0) as u32,
                     caption: cap,
                     voice: doc.name().is_none(),
+                    wave: wave_of(&doc),
                 };
             }
             RowKind::Doc {
@@ -1064,6 +1077,140 @@ pub async fn send_document(
         .map_err(|e| e.to_string())
 }
 
+/// Invia un messaggio vocale (Ogg/Opus): senza nome del file, che lo
+/// farebbe sembrare un brano.
+pub async fn send_voice(
+    client: &Client,
+    peer_ref: ChatRef,
+    path: &std::path::Path,
+    seconds: u32,
+    wave: &[u8],
+    reply_to: Option<i32>,
+) -> Result<grammers_client::message::Message, String> {
+    let uploaded = client.upload_file(path).await.map_err(|e| format!("upload: {e}"))?;
+    let media = tl::types::InputMediaUploadedDocument {
+        nosound_video: false,
+        force_file: false,
+        spoiler: false,
+        file: uploaded.raw,
+        thumb: None,
+        mime_type: "audio/ogg".into(),
+        attributes: vec![tl::types::DocumentAttributeAudio {
+            voice: true,
+            duration: seconds as i32,
+            title: None,
+            performer: None,
+            waveform: (!wave.is_empty()).then(|| crate::model::wave_pack(&crate::model::wave_resample(wave, 100))),
+        }
+        .into()],
+        stickers: None,
+        ttl_seconds: None,
+        video_cover: None,
+        video_timestamp: None,
+    };
+    client
+        .send_message(to_peer_ref(peer_ref), InputMessage::new().media(media).reply_to(reply_to))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// La voce di lista di una chat che può non essere ancora fra i dialoghi.
+async fn dialog_from_peer(peer: &grammers_client::peer::Peer) -> Option<DialogInfo> {
+    let peer_ref = peer.to_ref().await.ok().flatten()?;
+    let (photo_id, seen) = peer_extras(peer);
+    let name = match peer {
+        grammers_client::peer::Peer::User(u) => u.full_name(),
+        p => p.name().unwrap_or_default().to_string(),
+    };
+    Some(DialogInfo {
+        muted: false,
+        archived: false,
+        unread_mark: false,
+        broadcast: is_broadcast(peer),
+        photo_id,
+        seen,
+        name: if name.trim().is_empty() { tr("senza nome").to_string() } else { name },
+        is_group: !matches!(peer, grammers_client::peer::Peer::User(_)),
+        peer_id: to_chat_id(peer.id()),
+        peer_ref: to_chat_ref(peer_ref),
+        unread: 0,
+        pinned: false,
+        last: None,
+        read_out: 0,
+    })
+}
+
+/// I membri di un gruppo (i primi `limit`), col ruolo e chi è online.
+pub async fn members(client: &Client, peer_ref: ChatRef, limit: usize) -> Result<crate::model::Members, String> {
+    use crate::model::{Member, Members, Role as R};
+    use grammers_client::peer::{Peer, Role};
+    let mut out = Members::default();
+    let mut iter = client.iter_participants(to_peer_ref(peer_ref));
+    while out.list.len() < limit {
+        let Some(p) = iter.next().await.map_err(|e| e.to_string())? else { break };
+        let role = match p.role {
+            Role::Creator(_) => R::Owner,
+            Role::Admin(_) => R::Admin,
+            Role::User(_) => R::Member,
+            _ => continue,
+        };
+        let me = p.user.is_self();
+        if let Some(dialog) = dialog_from_peer(&Peer::User(p.user)).await {
+            out.list.push(Member { dialog, role, me });
+        }
+    }
+    out.total = iter.total().await.unwrap_or(0).max(out.list.len());
+    if let Ok(tl::enums::ChatOnlines::Onlines(o)) =
+        client.invoke(&tl::functions::messages::GetOnlines { peer: to_peer_ref(peer_ref).into() }).await
+    {
+        out.online = Some(o.onlines);
+    }
+    out.sort(jiff::Timestamp::now().as_second());
+    Ok(out)
+}
+
+/// Con chi iniziare una chat: la rubrica, o la ricerca di Telegram
+/// (nome, @username, numero col +).
+pub async fn people(client: &Client, query: &str) -> Result<Vec<DialogInfo>, String> {
+    use grammers_client::peer::{Peer, User};
+    let err = |e: InvocationError| e.to_string();
+    let query = query.trim();
+    let (users, chats, order) = if query.is_empty() {
+        match client.invoke(&tl::functions::contacts::GetContacts { hash: 0 }).await.map_err(err)? {
+            tl::enums::contacts::Contacts::Contacts(c) => (c.users, Vec::new(), None),
+            tl::enums::contacts::Contacts::NotModified => return Ok(Vec::new()),
+        }
+    } else if let Some(phone) = crate::model::phone_digits(query) {
+        match client.invoke(&tl::functions::contacts::ResolvePhone { phone }).await {
+            Ok(tl::enums::contacts::ResolvedPeer::Peer(p)) => (p.users, Vec::new(), None),
+            // numero senza Telegram (o che non si fa trovare)
+            Err(InvocationError::Rpc(e)) if e.name == "PHONE_NOT_OCCUPIED" => return Ok(Vec::new()),
+            Err(e) => return Err(err(e)),
+        }
+    } else {
+        let q = query.trim_start_matches('@').to_string();
+        let req = tl::functions::contacts::Search { broadcasts: false, bots: false, q, limit: 30 };
+        let tl::enums::contacts::Found::Found(f) = client.invoke(&req).await.map_err(err)?;
+        let order: Vec<ChatId> = f.my_results.into_iter().chain(f.results).map(|p| to_chat_id(p.into())).collect();
+        (f.users, f.chats, Some(order))
+    };
+    let peers = users
+        .into_iter()
+        .map(|u| Peer::User(User::from_raw(client, u)))
+        .chain(chats.into_iter().map(|c| Peer::from_raw(client, c)));
+    let mut out = Vec::new();
+    for p in peers {
+        if let Some(d) = dialog_from_peer(&p).await {
+            out.push(d);
+        }
+    }
+    match order {
+        Some(o) => out.sort_by_key(|d| o.iter().position(|id| *id == d.peer_id).unwrap_or(usize::MAX)),
+        None => out.sort_by_cached_key(|d| d.name.to_lowercase()),
+    }
+    Ok(out)
+}
+
 /// Modifica in place un testo già inviato (restituito id invariato).
 pub async fn edit_text(
     client: &Client,
@@ -1160,6 +1307,7 @@ fn shared_filter(tab: SharedTab) -> tl::enums::MessagesFilter {
         SharedTab::Links => F::InputMessagesFilterUrl,
         SharedTab::Audio => F::InputMessagesFilterMusic,
         SharedTab::Voice => F::InputMessagesFilterRoundVoice,
+        SharedTab::Pinned => F::InputMessagesFilterPinned,
     }
 }
 
@@ -1495,6 +1643,8 @@ pub async fn search_chat(
                 let date = m.date().to_string();
                 let date = date.replace('T', " ").chars().take(16).collect::<String>();
                 out.push(SearchHit {
+                    id: m.id(),
+                    ts: m.date().as_second(),
                     outgoing: m.outgoing(),
                     from: sender_name(&m),
                     date,

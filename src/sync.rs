@@ -314,7 +314,9 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
             Ok(()) => app.status = tr("cancellato").into(),
             Err(err) => app.status = trf!("cancellazione: {}", err),
         },
-        Response::Searched(res) => match res {
+        // la chat è cambiata intanto: risultati di un'altra
+        Response::Searched { peer, .. } if app.open != Some(peer) => {}
+        Response::Searched { res, .. } => match res {
             Ok(hits) => {
                 let n = hits.len();
                 app.search_results = Some(hits);
@@ -379,6 +381,29 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
                 c.2 = Some(res);
             }
         }
+        Response::Members { peer, res } => {
+            // elenco nascosto o riservato agli admin: la sezione non c'è
+            if let Ok(m) = res {
+                if let Some(i) = app.peer_info.get_mut(&peer) {
+                    i.members.get_or_insert(m.total as i32);
+                }
+                app.members.insert(peer, m);
+            }
+        }
+        Response::People { query, res } => {
+            let list = match res {
+                Ok(l) => l,
+                Err(err) => {
+                    app.status = trf!("contatti: {}", err);
+                    Vec::new()
+                }
+            };
+            if query.is_empty() {
+                app.people = Some(list);
+            } else {
+                app.found = Some((query, list));
+            }
+        }
         Response::Info { peer, info } => match info {
             Ok(info) => {
                 app.peer_info.insert(peer, info);
@@ -386,6 +411,11 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
             Err(err) => app.status = trf!("info: {}", err),
         },
         Response::Shared { peer, tab, items } => match items {
+            Ok(items) if tab == model::SharedTab::Pinned => {
+                app.shared.insert((peer, tab), items);
+            }
+            // la barra dei fissati resta nascosta, senza disturbare
+            Err(_) if tab == model::SharedTab::Pinned => {}
             Ok(items) => {
                 let medias: Vec<MediaRef> = items
                     .iter()
@@ -450,6 +480,15 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
                 };
             }
             Err(err) => app.status = trf!("dispositivi: {}", err),
+        },
+        Response::Transcribed { peer, id, res } => match res {
+            Ok(t) => {
+                app.transcripts.insert((peer, id), crate::app::AsrState::Shown(t));
+            }
+            Err(err) => {
+                app.transcripts.remove(&(peer, id));
+                app.status = trf!("trascrizione: {}", err);
+            }
         },
         Response::Translated { peer, id, auto, target, res } => match res {
             Ok(t) if t.same_as(&target) => {

@@ -98,6 +98,16 @@ pub fn preview_media(kind: &model::RowKind) -> Option<&MediaRef> {
     }
 }
 
+/// La trascrizione di un vocale.
+#[derive(Clone, Debug)]
+pub enum AsrState {
+    /// chiesta, in arrivo
+    Busy,
+    Shown(String),
+    /// nascosta dall'utente: si rimostra senza rifarla
+    Hidden(String),
+}
+
 /// La traduzione di un messaggio.
 #[derive(Clone, Debug)]
 pub enum TrState {
@@ -212,6 +222,12 @@ pub struct App {
     pub quoted_failed: HashMap<ChatId, (Instant, u32)>,
     /// schede delle chat (bio, membri, bloccato), chieste aprendo le info
     pub peer_info: HashMap<ChatId, model::PeerInfo>,
+    /// membri dei gruppi di cui si è aperta la scheda
+    pub members: HashMap<ChatId, model::Members>,
+    /// la rubrica, per iniziare una chat nuova (`None`: in arrivo)
+    pub people: Option<Vec<model::DialogInfo>>,
+    /// l'ultima ricerca di persone sul servizio: cosa e chi
+    pub found: Option<(String, Vec<model::DialogInfo>)>,
     /// commenti aperti: canale, id del post, esito (None = in arrivo)
     pub comments: Option<(ChatId, i32, Option<Result<model::Comments, String>>)>,
     /// contenuti condivisi per chat e tipo (media, file, link…)
@@ -225,6 +241,8 @@ pub struct App {
     /// servizio di traduzione e chat tradotte da sole
     pub translate: crate::translate::Config,
     pub translations: HashMap<(ChatId, i32), TrState>,
+    /// vocali trascritti
+    pub transcripts: HashMap<(ChatId, i32), AsrState>,
     /// messaggi da tradurre: (chat, id, automatica)
     pub tr_queue: Vec<(ChatId, i32, bool)>,
     /// esito della traduzione di prova nelle impostazioni
@@ -642,6 +660,20 @@ impl App {
         }
     }
 
+    /// Mostra o nasconde la trascrizione di un vocale (fatta la prima volta).
+    pub fn toggle_transcript(&mut self, peer: ChatId, id: i32, media: model::MediaRef, req: &mpsc::UnboundedSender<Request>) {
+        let next = match self.transcripts.remove(&(peer, id)) {
+            Some(AsrState::Shown(t)) => AsrState::Hidden(t),
+            Some(AsrState::Hidden(t)) => AsrState::Shown(t),
+            Some(AsrState::Busy) => AsrState::Busy,
+            None => {
+                let _ = req.send(Request::Transcribe { peer, id, media });
+                AsrState::Busy
+            }
+        };
+        self.transcripts.insert((peer, id), next);
+    }
+
     /// Chat a traduzione automatica: mette in coda i messaggi in arrivo
     /// non ancora tradotti (gli ultimi `last`).
     pub fn auto_translate(&mut self, peer: ChatId, last: usize) {
@@ -765,6 +797,7 @@ impl App {
         self.shared.retain(|(p, _), _| *p != peer);
         self.shared_asked.retain(|(p, _)| *p != peer);
         self.translations.retain(|(p, _), _| *p != peer);
+        self.transcripts.retain(|(p, _), _| *p != peer);
         if self.open == Some(peer) {
             self.open = None;
             self.msg_cursor = None;

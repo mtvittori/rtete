@@ -195,6 +195,18 @@ pub fn row_of(store: &mut Store, jid: &str, m: &StoredMsg) -> HistoryRow {
     }
 }
 
+/// L'onda di un vocale (WhatsApp la manda da 0 a 100), se c'è.
+fn wave_of(media: &MediaRef) -> Vec<u8> {
+    let Some(m) = media.get::<WaMedia>() else {
+        return Vec::new();
+    };
+    let Some(audio) = m.msg.get_base_message().audio_message.as_option() else {
+        return Vec::new();
+    };
+    let max = u32::from(crate::model::WAVE_MAX);
+    audio.waveform.iter().flatten().map(|v| (u32::from(*v).min(100) * max / 100) as u8).collect()
+}
+
 /// `text` è il testo del messaggio già con le menzioni risolte.
 fn row_kind(jid: &str, m: &StoredMsg, text: &str) -> RowKind {
     if m.deleted {
@@ -214,6 +226,7 @@ fn row_kind(jid: &str, m: &StoredMsg, text: &str) -> RowKind {
             gif: false,
         },
         ("voice" | "audio", Some(media)) => RowKind::Audio {
+            wave: wave_of(&media),
             media,
             name: if m.kind == "voice" { String::new() } else { "audio".into() },
             seconds: m.secs,
@@ -335,6 +348,36 @@ pub async fn upload_message(client: &Client, path: &std::path::Path, caption: &s
         });
     }
     Ok(msg)
+}
+
+/// Carica un vocale (Ogg/Opus) e ne fa il messaggio.
+pub async fn voice_message(client: &Client, path: &std::path::Path, seconds: u32, wave: &[u8]) -> Result<wa::Message, String> {
+    let data = tokio::fs::read(path).await.map_err(|e| e.to_string())?;
+    let up = client
+        .upload(data, MediaType::Audio, Default::default())
+        .await
+        .map_err(|e| format!("upload: {e}"))?;
+    let audio = wa::message::AudioMessage {
+        url: Some(up.url),
+        direct_path: Some(up.direct_path),
+        media_key: Some(up.media_key.to_vec()),
+        file_enc_sha256: Some(up.file_enc_sha256.to_vec()),
+        file_sha256: Some(up.file_sha256.to_vec()),
+        file_length: Some(up.file_length),
+        media_key_timestamp: Some(up.media_key_timestamp),
+        mimetype: Some("audio/ogg; codecs=opus".into()),
+        seconds: Some(seconds),
+        ptt: Some(true),
+        // 64 livelli da 0 a 100
+        waveform: (!wave.is_empty()).then(|| {
+            crate::model::wave_resample(wave, 64)
+                .into_iter()
+                .map(|v| (u32::from(v) * 100 / u32::from(crate::model::WAVE_MAX)) as u8)
+                .collect()
+        }),
+        ..Default::default()
+    };
+    Ok(wa::Message { audio_message: MessageField::some(audio), ..Default::default() })
 }
 
 // ---------------- accesso e avvio --------------------------------------

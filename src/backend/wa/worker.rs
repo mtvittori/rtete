@@ -8,12 +8,12 @@ use whatsapp_rust::prelude::*;
 use whatsapp_rust::send::RevokeType;
 
 use super::store::{chat_id_of, StoredMsg};
-use super::{download_to, fetch_raw, media_ref, now_secs, row_of, stored_from, upload_message, Wa, WaMedia};
+use super::{download_to, fetch_raw, media_ref, now_secs, row_of, stored_from, upload_message, voice_message, Wa, WaMedia};
 use crate::app::{MAX_HISTORY, OLDER_PAGE, SHARED_PAGE};
 use crate::i18n::tr;
-use crate::model::{ChatAction, ChatRef, HistoryRow, PeerInfo, SearchHit, SharedItem, SharedTab};
+use crate::model::{phone_digits, ChatAction, DialogInfo, Member, Members, Role, ChatRef, HistoryRow, PeerInfo, SearchHit, SharedItem, SharedTab};
 use crate::send::{Request, Response, SendDone, SendJob, SendKind};
-use crate::worker::{conv_job, save_job, translate_job, translate_test_job, Player};
+use crate::worker::{conv_job, save_job, transcribe_job, translate_job, translate_test_job, Player};
 
 /// Le funzioni che WhatsApp non ha (o che il prototipo non fa ancora).
 fn unsupported<T>() -> Result<T, String> {
@@ -261,6 +261,15 @@ impl Wa {
                 }
                 self.keep_sent(&jid, &msg, &sent.message_id)
             }
+            SendKind::Voice { path, seconds, wave } => {
+                let mut msg = voice_message(&self.client, std::path::Path::new(&path), seconds, &wave).await?;
+                if let Some(ctx) = context {
+                    msg.set_context_info(ctx);
+                }
+                let sent = self.client.send_message(to, msg.clone()).await.map_err(|e| e.to_string())?;
+                let _ = std::fs::remove_file(&path);
+                self.keep_sent(&jid, &msg, &sent.message_id)
+            }
             SendKind::Sticker(media) => {
                 // lo sticker già sul CDN di WhatsApp: si rimanda lo stesso file
                 let base = media.get::<WaMedia>().ok_or("sticker non di WhatsApp")?.msg.get_base_message().clone();
@@ -380,6 +389,43 @@ impl Wa {
         })
     }
 
+    /// I membri di un gruppo. Chi è online WhatsApp non lo dice.
+    async fn members(&self, chat: ChatRef) -> Result<Members, String> {
+        let jid: Jid = self.jid(chat)?.parse().map_err(|e| format!("{e:?}"))?;
+        let meta = self.client.groups().get_metadata(&jid).await.map_err(|e| e.to_string())?;
+        let mine: Vec<String> =
+            [self.client.pn(), self.client.lid()].into_iter().flatten().map(|j| j.to_non_ad_string()).collect();
+        let mut store = self.store();
+        let mut out = Members { total: meta.participants.len(), ..Default::default() };
+        for p in &meta.participants {
+            let role = if p.is_super_admin() {
+                Role::Owner
+            } else if p.is_admin() {
+                Role::Admin
+            } else {
+                Role::Member
+            };
+            let anon = p.jid.to_non_ad_string();
+            let who = p.phone_number.as_ref().map_or_else(|| anon.clone(), |j| j.to_non_ad_string());
+            let me = mine.contains(&anon) || mine.contains(&who);
+            out.list.push(Member { dialog: store.person(&who), role, me });
+        }
+        out.sort(now_secs());
+        Ok(out)
+    }
+
+    /// Con chi iniziare una chat: la rubrica, o un numero da controllare.
+    async fn people(&self, query: &str) -> Result<Vec<DialogInfo>, String> {
+        let Some(phone) = phone_digits(query) else {
+            return Ok(self.store().people(query));
+        };
+        let found = self.client.contacts().is_on_whatsapp(&[Jid::pn(phone.as_str())]).await.map_err(|e| e.to_string())?;
+        let jids = found.into_iter().filter(|r| r.is_registered).map(|r| r.pn_jid.unwrap_or(r.jid).to_non_ad_string());
+        let jids: Vec<String> = jids.collect();
+        let mut store = self.store();
+        Ok(jids.iter().map(|j| store.person(j)).collect())
+    }
+
     fn search(&self, chat: ChatRef, query: &str) -> Result<Vec<SearchHit>, String> {
         let jid = self.jid(chat)?;
         let mut store = self.store();
@@ -387,6 +433,8 @@ impl Wa {
         Ok(hits
             .into_iter()
             .map(|m| SearchHit {
+                id: m.id,
+                ts: m.ts,
                 outgoing: m.me,
                 from: if m.me { String::new() } else { store.display_name(if m.sender.is_empty() { &jid } else { &m.sender }) },
                 date: jiff::Timestamp::from_second(m.ts)
@@ -406,6 +454,7 @@ impl Wa {
             SharedTab::Audio => &["audio"],
             SharedTab::Voice => &["voice"],
             SharedTab::Links => &["text"],
+            SharedTab::Pinned => &[],
         };
         let picked: Vec<StoredMsg> = store
             .messages(&jid)
@@ -530,13 +579,24 @@ pub fn run_worker(wa: Wa, mut req_rx: mpsc::UnboundedReceiver<Request>, out: mps
                     });
                 }
                 Request::Search { peer_ref, query } => {
-                    let _ = out.send(Response::Searched(wa.search(peer_ref, &query)));
+                    let _ = out.send(Response::Searched { peer: peer_ref.id, res: wa.search(peer_ref, &query) });
                 }
                 Request::Shared { peer_ref, peer, tab } => {
                     let _ = out.send(Response::Shared { peer, tab, items: wa.shared(peer_ref, tab) });
                 }
                 Request::Comments { peer, id, .. } => {
                     let _ = out.send(Response::Comments { peer, id, res: Err("commenti solo su Telegram".into()) });
+                }
+                Request::Members { peer_ref, peer } => {
+                    tokio::spawn(async move {
+                        let _ = out.send(Response::Members { peer, res: wa.members(peer_ref).await });
+                    });
+                }
+                Request::People { query } => {
+                    tokio::spawn(async move {
+                        let res = wa.people(&query).await;
+                        let _ = out.send(Response::People { query, res });
+                    });
                 }
                 Request::Info { peer_ref, peer } => {
                     let _ = out.send(Response::Info { peer, info: wa.info(peer_ref) });
@@ -556,6 +616,11 @@ pub fn run_worker(wa: Wa, mut req_rx: mpsc::UnboundedReceiver<Request>, out: mps
                     tokio::spawn(async move {
                         let res = save_job(name, |tmp| download_to(&wa.client, &media, tmp)).await;
                         let _ = out.send(Response::Saved(res));
+                    });
+                }
+                Request::Transcribe { peer, id, media } => {
+                    transcribe_job(peer, id, out, move |target| async move {
+                        download_to(&wa.client, &media, target).await
                     });
                 }
                 Request::Play { media, fname, label, video } => {

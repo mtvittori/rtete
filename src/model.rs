@@ -227,6 +227,9 @@ pub enum RowKind {
         caption: String,
         /// true: vocale (ogg opus senza nome).
         voice: bool,
+        /// l'onda del vocale, da 0 a `WAVE_MAX` (vuota se chi l'ha mandato
+        /// non l'ha messa)
+        wave: Vec<u8>,
     },
     /// video (anche tondo): miniatura in GUI, `note` è l'etichetta per la TUI.
     Video {
@@ -325,6 +328,53 @@ pub fn is_photo_file(path: &std::path::Path) -> bool {
         .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "png" | "jpg" | "jpeg"))
 }
 
+/// Il livello massimo dell'onda di un vocale (5 bit, come su Telegram).
+pub const WAVE_MAX: u8 = 31;
+
+/// L'onda ridotta (o stirata) a `n` livelli: il più alto di ogni tratto.
+pub fn wave_resample(wave: &[u8], n: usize) -> Vec<u8> {
+    if wave.is_empty() {
+        return Vec::new();
+    }
+    let at = |i: usize| i * wave.len() / n;
+    (0..n)
+        .map(|i| wave[at(i)..at(i + 1).max(at(i) + 1)].iter().copied().max().unwrap_or(0))
+        .collect()
+}
+
+/// L'onda di Telegram: livelli da 5 bit uno in fila all'altro.
+pub fn wave_unpack(bytes: &[u8]) -> Vec<u8> {
+    (0..bytes.len() * 8 / 5)
+        .map(|i| {
+            let (byte, shift) = (i * 5 / 8, i * 5 % 8);
+            let next = bytes.get(byte + 1).copied().unwrap_or(0);
+            ((u16::from_le_bytes([bytes[byte], next]) >> shift) as u8) & WAVE_MAX
+        })
+        .collect()
+}
+
+/// L'inverso di `wave_unpack`.
+pub fn wave_pack(wave: &[u8]) -> Vec<u8> {
+    let mut out = vec![0u8; (wave.len() * 5).div_ceil(8)];
+    for (i, v) in wave.iter().enumerate() {
+        let (byte, shift) = (i * 5 / 8, i * 5 % 8);
+        let [lo, hi] = (u16::from((*v).min(WAVE_MAX)) << shift).to_le_bytes();
+        out[byte] |= lo;
+        if hi != 0 {
+            out[byte + 1] |= hi;
+        }
+    }
+    out
+}
+
+/// Le cifre di un numero di telefono internazionale («+39 333…»), se lo è.
+pub fn phone_digits(s: &str) -> Option<String> {
+    let rest = s.trim().strip_prefix('+')?;
+    let digits: String = rest.chars().filter(char::is_ascii_digit).collect();
+    let clean = rest.chars().all(|c| c.is_ascii_digit() || " -().".contains(c));
+    (clean && (7..=15).contains(&digits.len())).then_some(digits)
+}
+
 /// Confronto fra chat (uguaglianza degli id).
 pub fn same_peer(a: ChatId, b: ChatId) -> bool {
     a == b
@@ -359,6 +409,36 @@ pub struct PeerInfo {
     pub ttl: i32,
 }
 
+/// Un membro di un gruppo.
+pub struct Member {
+    /// la chat privata con lui (può non essere ancora fra i dialoghi)
+    pub dialog: DialogInfo,
+    pub role: Role,
+    pub me: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Role {
+    Owner,
+    Admin,
+    Member,
+}
+
+/// I membri di un gruppo: i primi dell'elenco, quanti sono e quanti online.
+#[derive(Default)]
+pub struct Members {
+    pub list: Vec<Member>,
+    pub total: usize,
+    pub online: Option<i32>,
+}
+
+impl Members {
+    /// Prima chi è online, poi chi amministra, poi per nome.
+    pub fn sort(&mut self, now: i64) {
+        self.list.sort_by_cached_key(|m| (!m.dialog.seen.online(now), m.role, m.dialog.name.to_lowercase()));
+    }
+}
+
 /// Le schede dei contenuti condivisi di una chat.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum SharedTab {
@@ -367,6 +447,8 @@ pub enum SharedTab {
     Links,
     Audio,
     Voice,
+    /// i messaggi fissati: non è una scheda, serve alla barra sopra la chat
+    Pinned,
 }
 
 impl SharedTab {
@@ -380,6 +462,7 @@ impl SharedTab {
             SharedTab::Links => "Link",
             SharedTab::Audio => tr("Musica"),
             SharedTab::Voice => tr("Vocali"),
+            SharedTab::Pinned => tr("Fissati"),
         }
     }
 }
@@ -417,6 +500,9 @@ pub struct Session {
 
 /// Un colpo da ricerca: id, data, autore e testo potentemente tagsliato.
 pub struct SearchHit {
+    pub id: i32,
+    /// secondi Unix
+    pub ts: i64,
     pub outgoing: bool,
     pub from: String,
     pub date: String,

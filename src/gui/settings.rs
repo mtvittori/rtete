@@ -142,6 +142,9 @@ pub struct Settings {
     /// gli altri vedono «sta scrivendo» mentre scrivo
     pub show_typing: bool,
     pub theme_mix: ThemeChoice,
+    /// modalità poche risorse: disegno software, niente download da soli,
+    /// GIF ferme, cache minima; le altre preferenze restano com'erano
+    pub low_power: bool,
 }
 
 /// Avviata con `--telegram` o `--whatsapp`: un solo ambiente, come
@@ -198,6 +201,7 @@ impl Default for Settings {
             show_online: true,
             show_typing: true,
             theme_mix: ThemeChoice::Omarchy,
+            low_power: false,
         }
     }
 }
@@ -255,11 +259,23 @@ impl Settings {
 
     /// cosa scaricare da solo, per lo stato condiviso
     pub fn media_prefs(&self) -> rondine::app::MediaPrefs {
+        let full = !self.low_power;
         rondine::app::MediaPrefs {
-            photos: self.auto_photos,
-            video_thumbs: self.video_thumbs,
-            avatars: self.avatars,
+            photos: full && self.auto_photos,
+            video_thumbs: full && self.video_thumbs,
+            avatars: full && self.avatars,
         }
+    }
+
+    /// disegno con la GPU davvero in uso (le poche risorse lo spengono)
+    pub fn use_gpu(&self) -> bool {
+        self.gpu && !self.low_power
+    }
+
+    /// il tetto della cache in byte: con le poche risorse il più basso
+    pub fn cache_bytes(&self) -> u64 {
+        let mb = if self.low_power { self.cache_mb.min(CACHE_LIMITS[0]) } else { self.cache_mb };
+        mb as u64 * 1024 * 1024
     }
 
     pub fn load() -> Self {
@@ -292,6 +308,7 @@ impl Settings {
                 }
                 ("link_in_app", v) => s.links_in_app = v == "true",
                 ("gpu", v) => s.gpu = v == "true",
+                ("poche_risorse", v) => s.low_power = v == "true",
                 ("notifiche", v) => s.notify = v == "true",
                 ("notifiche_testo", v) => s.notify_text = v == "true",
                 ("foto_auto", v) => s.auto_photos = v == "true",
@@ -356,7 +373,8 @@ impl Settings {
                  foto_auto = {}\nminiature_video = {}\nfoto_profilo = {}\nmisura_foto = {}\ncache_mb = {}\nlingua = {}\n\
                  stile = {style}\ntema_whatsapp = {}\npreferite = {}\nbarra_ambienti = {}\n\
                  feed_unico = {}\ntema_feed = {}\nsegno_feed = {}\n\
-                 mostra_online = {}\nmostra_scrivo = {}\nfont = {}\npeso_font = {}\nscala_testo = {:.2}\n",
+                 mostra_online = {}\nmostra_scrivo = {}\nfont = {}\npeso_font = {}\nscala_testo = {:.2}\n\
+                 poche_risorse = {}\n",
                 self.scale,
                 self.links_in_app,
                 self.gpu,
@@ -379,6 +397,7 @@ impl Settings {
                 self.font.as_deref().unwrap_or_default(),
                 self.font_weight,
                 self.text_scale,
+                self.low_power,
             ),
         );
     }
@@ -468,6 +487,20 @@ mod tests {
         let mut s = Settings::default();
         s.theme = ThemeChoice::from_code("telegram_chiaro").unwrap_or(s.theme);
         assert_eq!(s.active_theme(), ThemeChoice::TelegramLight);
+    }
+
+    #[test]
+    fn poche_risorse_vince_senza_toccare_le_preferenze() {
+        let mut s = Settings { cache_mb: 512, ..Settings::default() };
+        assert!(s.use_gpu() && s.media_prefs().photos);
+        s.low_power = true;
+        let m = s.media_prefs();
+        assert!(!s.use_gpu() && !m.photos && !m.video_thumbs && !m.avatars);
+        assert_eq!(s.cache_bytes(), 32 * 1024 * 1024);
+        // spenta, torna tutto come prima
+        s.low_power = false;
+        assert!(s.use_gpu() && s.media_prefs().avatars);
+        assert_eq!(s.cache_bytes(), 512 * 1024 * 1024);
     }
 
     #[test]

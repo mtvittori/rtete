@@ -1,0 +1,17 @@
+# La trascrizione dei vocali: un programma a parte (non la libreria dentro
+# Rondine) perché tinyasr è GPL-3.0, e così la sua memoria si libera a
+# fine lavoro e un suo crash non chiude Rondine. Si installa con install.sh.
+[package]
+name = "rondine-asr"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[workspace]
+
+[dependencies]
+# la stessa revisione di Telegram Android 13.4.4
+tinyasr = { git = "https://github.com/dkaraush/tinyasr", rev = "5144cc9dc6251fc6f451d59f3431e1664ab07fc3" }
+
+[profile.release]
+strip = true

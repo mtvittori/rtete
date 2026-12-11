@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use crate::clipboard::ClipboardHit;
 use crate::links::TgLink;
 use crate::model::{
-    ChatId, ChatRef, HistoryRow, Live, LinkHit, MediaRef, MyProfile, SearchHit, SharedItem, SharedTab, StickerSetInfo,
+    ChatId, ChatRef, HistoryRow, Live, LinkHit, MediaRef, Members, MyProfile, SearchHit, SharedItem, SharedTab, StickerSetInfo,
     DialogInfo, PeerInfo, Session,
 };
 
@@ -34,6 +34,9 @@ pub enum SendKind {
     /// file scelto dall'utente (selettore, appunti, trascinato): le
     /// immagini partono come foto, il resto come documento; il file resta.
     File { path: String, caption: String },
+    /// messaggio vocale registrato (Ogg/Opus temporaneo) e la sua durata
+    /// (l'onda: livelli da 0 a `WAVE_MAX`)
+    Voice { path: String, seconds: u32, wave: Vec<u8> },
     /// modifica di un testo già inviato (id invariato).
     EditText {
         id: i32,
@@ -84,6 +87,12 @@ pub enum Request {
         media: MediaRef,
         name: String,
     },
+    /// trascrive un vocale (sul PC)
+    Transcribe {
+        peer: ChatId,
+        id: i32,
+        media: MediaRef,
+    },
     Play {
         media: MediaRef,
         fname: String,
@@ -113,6 +122,11 @@ pub enum Request {
     Avatar { peer_ref: ChatRef, photo_id: i64 },
     /// scheda della chat (bio, membri, bloccato)
     Info { peer_ref: ChatRef, peer: ChatId },
+    /// membri di un gruppo
+    Members { peer_ref: ChatRef, peer: ChatId },
+    /// con chi aprire una chat nuova: vuoto = tutta la rubrica, altrimenti
+    /// cerca sul servizio (nome, @username o numero)
+    People { query: String },
     /// commenti del post `id` di un canale
     Comments { peer_ref: ChatRef, peer: ChatId, id: i32 },
     /// contenuti condivisi di un tipo (media, file, link…)
@@ -199,7 +213,7 @@ pub enum Response {
     Converted((String, Result<PathBuf, String>)),
     Sent(Result<SendDone, String>),
     Deleted(Result<(), String>),
-    Searched(Result<Vec<SearchHit>, String>),
+    Searched { peer: ChatId, res: Result<Vec<SearchHit>, String> },
     Saved(Result<String, String>),
     Played(Result<String, String>),
     Reacted(Result<(), String>),
@@ -210,6 +224,14 @@ pub enum Response {
     Info {
         peer: ChatId,
         info: Result<PeerInfo, String>,
+    },
+    Members {
+        peer: ChatId,
+        res: Result<Members, String>,
+    },
+    People {
+        query: String,
+        res: Result<Vec<DialogInfo>, String>,
     },
     Comments {
         peer: ChatId,
@@ -234,6 +256,11 @@ pub enum Response {
     ProfileSaved(Result<(), String>),
     Sessions(Result<Vec<Session>, String>),
     SessionEnded(Result<Option<i64>, String>),
+    Transcribed {
+        peer: ChatId,
+        id: i32,
+        res: Result<String, String>,
+    },
     Translated {
         peer: ChatId,
         id: i32,

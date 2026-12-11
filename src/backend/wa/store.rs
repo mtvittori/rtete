@@ -617,6 +617,46 @@ impl Store {
             .collect()
     }
 
+    /// Una persona come voce di lista, anche se la chat non esiste ancora:
+    /// il suo id si può già aprire, la chat nasce col primo messaggio.
+    pub fn person(&mut self, jid: &str) -> DialogInfo {
+        let jid = self.canon(jid);
+        let id = chat_id_of(&jid);
+        self.ids.insert(id, jid.clone());
+        let chat = self.chats.get(&jid);
+        DialogInfo {
+            name: self.display_name(&jid),
+            peer_ref: ChatRef { id, auth: 0 },
+            peer_id: id,
+            is_group: false,
+            unread: 0,
+            pinned: false,
+            last: None,
+            read_out: 0,
+            broadcast: false,
+            muted: false,
+            archived: false,
+            unread_mark: false,
+            photo_id: chat.and_then(|c| avatar_id(&c.jid, &c.pic)),
+            seen: Seen::Unknown,
+        }
+    }
+
+    /// I contatti della rubrica col nome che contiene `query`.
+    pub fn people(&mut self, query: &str) -> Vec<DialogInfo> {
+        let q = query.trim().to_lowercase();
+        let jids: std::collections::BTreeSet<String> = self
+            .contacts
+            .iter()
+            .filter(|(_, n)| n.to_lowercase().contains(&q))
+            .map(|(j, _)| self.canon(j))
+            .filter(|j| j.ends_with("@s.whatsapp.net") || j.ends_with("@lid"))
+            .collect();
+        let mut out: Vec<DialogInfo> = jids.iter().map(|j| self.person(j)).collect();
+        out.sort_by_cached_key(|d| d.name.to_lowercase());
+        out
+    }
+
     /// Le chat per la lista: fissate in alto, poi la più recente.
     pub fn dialogs(&self) -> Vec<DialogInfo> {
         let now = std::time::SystemTime::now()
@@ -757,6 +797,24 @@ mod tests {
         assert_eq!(texts, ["ora"]);
         assert!(!s.prune_status(now).unwrap());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn rubrica_e_chat_nuova() {
+        let (dir, mut s) = tmp_store("people");
+        s.set_contact("391@s.whatsapp.net", "Zoe");
+        s.set_contact("392@s.whatsapp.net", "Anna");
+        // lo stesso contatto col JID anonimo: una voce sola
+        s.link("77@lid", "392@s.whatsapp.net");
+        s.set_contact("77@lid", "Anna");
+        let names: Vec<String> = s.people("").into_iter().map(|d| d.name).collect();
+        assert_eq!(names, ["Anna", "Zoe"]);
+        assert_eq!(s.people("zo").len(), 1);
+        // la chat non esiste ancora, ma l'id si apre e non sporca la lista
+        let d = s.person("393@s.whatsapp.net");
+        assert_eq!(s.jid_of(d.peer_id), Some("393@s.whatsapp.net"));
+        assert!(s.dialogs().is_empty());
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

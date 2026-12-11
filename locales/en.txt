@@ -554,12 +554,6 @@ network: {}
 inoltrato
 forwarded
 
-↪ inoltrato
-↪ forwarded
-
-↪ inoltrato da {}
-↪ forwarded from {}
-
 cancello il messaggio…
 deleting the message…
 
@@ -857,9 +851,6 @@ tg:// links from the browser and other apps
 MISURA DELLE FOTO IN CHAT
 PHOTO SIZE IN CHATS
 
-Messaggio vocale
-Voice message
-
 Miniature dei video
 Video thumbnails
 
@@ -964,12 +955,6 @@ CACHE LIMIT
 
 Telegram leggero per Linux
 Lightweight Telegram for Linux
-
-Tema Omarchy
-Omarchy theme
-
-Tema Omarchy · {}
-Omarchy theme · {}
 
 Totale: {}
 Total: {}
@@ -1127,65 +1112,59 @@ username
 {}/70 · la vedono tutti nel tuo profilo
 {}/70 · everyone sees it on your profile
 
-↪ Inoltra
-↪ Forward
+Inoltra
+Forward
 
-↱ Rispondi
-↱ Reply
+Rispondi
+Reply
 
-↱ Rispondi a {}
-↱ Reply to {}
+Rispondi a {}
+Reply to {}
 
-☰ Set
-☰ Sets
+Set
+Sets
 
-✅ Sblocca utente
-✅ Unblock user
+Sblocca utente
+Unblock user
 
-✎ Modifica
-✎ Edit
+Modifica
+Edit
 
-✎ Modifica del messaggio — Invio salva
-✎ Editing message — Enter saves
+Modifica del messaggio — Invio salva
+Editing message — Enter saves
 
-⧉ Copia
-⧉ Copy
+Copia
+Copy
 
-⬆ Invio di «{}» in corso…
-⬆ Sending “{}”…
+Invio di «{}» in corso…
+Sending “{}”…
 
-⬇ Mostra la GIF
-⬇ Show GIF
+Mostra la GIF
+Show GIF
 
-⬇ Mostra la foto
-⬇ Show photo
+Mostra la foto
+Show photo
 
-⭐ Preferiti
-⭐ Favorites
+Preferiti
+Favorites
 
-🕘 Recenti
-🕘 Recent
+Recenti
+Recent
 
-🖼 foto in caricamento…
-🖼 photo loading…
+foto in caricamento…
+photo loading…
 
-🗑 Elimina
-🗑 Delete
+Abbandona canale
+Leave channel
 
-🗑 Elimina chat
-🗑 Delete chat
+Esci dal gruppo
+Leave group
 
-🚪 Abbandona canale
-🚪 Leave channel
+Blocca utente
+Block user
 
-🚪 Esci dal gruppo
-🚪 Leave group
-
-🚫 Blocca utente
-🚫 Block user
-
-🚫 Hai bloccato questo utente
-🚫 You blocked this user
+Hai bloccato questo utente
+You blocked this user
 
 modificato 
 edited 
@@ -1229,6 +1208,9 @@ invalid response from the service
 🌐 traduco…
 🌐 translating…
 
+traduco…
+translating…
+
 nessun messaggio di testo da tradurre
 no text message to translate
 
@@ -1238,17 +1220,17 @@ set up translation in Settings → Translation (rondine-gui) or in ~/.config/ron
 provo la traduzione…
 testing translation…
 
-🌐 Originale
-🌐 Original
+Originale
+Original
 
-🌐 Traduci
-🌐 Translate
+Traduci
+Translate
 
-🌐 tradotto da {}
-🌐 translated from {}
+tradotto da {}
+translated from {}
 
-🌐 tradotto
-🌐 translated
+tradotto
+translated
 
 Traduzione
 Translation
@@ -1256,8 +1238,8 @@ Translation
 traduzione dei messaggi con DeepL, Groq e altri
 message translation with DeepL, Groq and others
 
-🌐 Traduci da solo i messaggi di questa chat
-🌐 Automatically translate this chat's messages
+Traduci da solo i messaggi di questa chat
+Automatically translate this chat's messages
 
 SERVIZIO
 SERVICE
@@ -1298,8 +1280,8 @@ TRANSLATE INTO
 PRIVACY
 PRIVACY
 
-I messaggi da tradurre vengono inviati al servizio scelto, solo quando premi «🌐 Traduci» o nelle chat a traduzione automatica (si attiva dalla scheda della chat). La chiave resta in ~/.config/rondine/translate.conf, leggibile solo da te.
-Messages to translate are sent to the chosen service, only when you press “🌐 Translate” or in chats with automatic translation (enabled from the chat profile). The key stays in ~/.config/rondine/translate.conf, readable only by you.
+I messaggi da tradurre vengono inviati al servizio scelto, solo quando premi «Traduci» o nelle chat a traduzione automatica (si attiva dalla scheda della chat). La chiave resta in ~/.config/rondine/translate.conf, leggibile solo da te.
+Messages to translate are sent to the chosen service, only when you press “Translate” or in chats with automatic translation (enabled from the chat profile). The key stays in ~/.config/rondine/translate.conf, readable only by you.
 
 chat archiviata
 chat archived
@@ -1385,17 +1367,17 @@ Add to favorites
 Esci ed elimina
 Leave and delete
 
-☆ Non importante
-☆ Unstar
+Non importante
+Unstar
 
-⭐ Importante
-⭐ Star
+Importante
+Star
 
 Verde WhatsApp
 WhatsApp green
 
-⏱ Messaggi effimeri
-⏱ Disappearing messages
+Messaggi effimeri
+Disappearing messages
 
 Spenti
 Off
@@ -1412,11 +1394,11 @@ Off
 I nuovi messaggi spariscono per tutti dopo il tempo scelto.
 New messages disappear for everyone after the chosen time.
 
-⭐ Messaggi importanti
-⭐ Starred messages
+Messaggi importanti
+Starred messages
 
-Nessun messaggio importante: aprine uno e premi «⭐ Importante» nelle sue azioni.
-No starred messages: open one and press “⭐ Star” in its actions.
+Nessun messaggio importante: aprine uno e premi «Importante» nelle sue azioni.
+No starred messages: open one and press “Star” in its actions.
 
 Elimina chat
 Delete chat
@@ -1645,11 +1627,11 @@ Password 2FA
 TELEGRAM E WHATSAPP
 TELEGRAM AND WHATSAPP
 
-Barra a sinistra per passare da uno all'altro
-Sidebar on the left to switch between them
+Selettore rapido tra Telegram e WhatsApp
+Quick switcher between Telegram and WhatsApp
 
-Senza barra: Ctrl+1 Telegram, Ctrl+2 WhatsApp. Per averli come due app separate: rondine-gui --telegram e rondine-gui --whatsapp.
-Without the sidebar: Ctrl+1 Telegram, Ctrl+2 WhatsApp. To run them as two separate apps: rondine-gui --telegram and rondine-gui --whatsapp.
+Senza selettore: Ctrl+1 Telegram, Ctrl+2 WhatsApp. Per averli come due app separate: rondine-gui --telegram e rondine-gui --whatsapp.
+Without the switcher: Ctrl+1 Telegram, Ctrl+2 WhatsApp. To run them as two separate apps: rondine-gui --telegram and rondine-gui --whatsapp.
 
 nessuna foto
 no photo
@@ -1735,17 +1717,14 @@ Text  {}%
 Predefinito
 Default
 
-🔔 Notifiche
-🔔 Notifications
+Commenta
+Comment
 
-💬 Commenta
-💬 Comment
+1 commento
+1 comment
 
-💬 1 commento
-💬 1 comment
-
-💬 {} commenti
-💬 {} comments
+{} commenti
+{} comments
 
 Commenti
 Comments
@@ -1770,3 +1749,183 @@ Unigram light
 
 Feed unico: il tema vale per tutte le chat.
 Unified feed: the theme applies to all chats.
+
+Emoji
+Emoji
+
+Faccine
+Smileys
+
+Gesti
+People & gestures
+
+Cuori
+Hearts & symbols
+
+Natura e cibo
+Nature & food
+
+Oggetti e simboli
+Objects & signs
+
+Altro
+More
+
+Cache di foto e sticker
+Photo and sticker cache
+
+Canali
+Channels
+
+Chat
+Chats
+
+Disegno in software, dal prossimo avvio
+Software rendering, from the next launch
+
+FISSATE
+PINNED
+
+Fissati
+Pinned
+
+Foto e miniature al clic
+Photos and thumbnails on click
+
+GIF ferme finché non le avvii
+GIFs paused until you play them
+
+GIF · riproduci
+GIF · play
+
+Iniziali al posto delle foto profilo
+Initials instead of profile photos
+
+Messaggio fissato
+Pinned message
+
+Modalità poche risorse
+Low-resource mode
+
+Riattiva
+Unmute
+
+Silenzia
+Mute
+
+Stesso aspetto, meno memoria e meno rete
+Same look, less memory and less network
+
+Tema riletto al ritorno sulla finestra
+Theme reloaded when you return to the window
+
+dal vivo
+live
+
+il disegno cambia dal prossimo avvio
+rendering changes from the next launch
+
+poche risorse · media al clic
+low resources · media on click
+
+poche risorse · tiny-skia · media al clic
+low resources · tiny-skia · media on click
+
+predefinito
+default
+
+scuro
+dark
+
+sfondo verde
+green background
+
+{} · dal vivo
+{} · live
+
+per i vocali serve ffmpeg
+voice messages need ffmpeg
+
+registrazione: {}
+recording: {}
+
+non ho registrato niente: controlla il microfono
+nothing was recorded: check your microphone
+
+messaggio vocale
+voice message
+
+messaggio troppo indietro: non è fra quelli caricati
+message too far back: it isn't among the loaded ones
+
+contatti: {}
+contacts: {}
+
+Esc annulla
+Esc cancels
+
+Cerca in questa chat, poi Invio…
+Search this chat, then Enter…
+
+Nessun messaggio trovato
+No messages found
+
+Nessuno trovato
+No one found
+
+RISULTATI
+RESULTS
+
+CONTATTI
+CONTACTS
+
+Nuova chat
+New chat
+
+Invio cerca su Telegram: nome, @username o numero col +
+Enter searches Telegram: name, @username or number with +
+
+Per chi non è in rubrica: numero col + e Invio
+For someone not in your contacts: number with + and Enter
+
+Cerca una persona…
+Search for a person…
+
+Membri
+Members
+
+{} online
+{} online
+
+proprietario
+owner
+
+admin
+admin
+
+Mostra meno
+Show less
+
+Mostra tutti ({})
+Show all ({})
+
+trascrizione: {}
+transcription: {}
+
+trascrivo…
+transcribing…
+
+Nascondi testo
+Hide text
+
+Trascrivi
+Transcribe
+
+Nessuna parola riconosciuta
+No words recognized
+
+non installata (asr/install.sh)
+not installed (asr/install.sh)
+
+audio illeggibile
+unreadable audio

@@ -10,7 +10,7 @@ use super::{row_from_message, sender_name, to_chat_id, to_peer_ref};
 use crate::app::{MAX_HISTORY, OLDER_PAGE, SHARED_PAGE};
 use crate::model::{ChatId, HistoryRow, RowKind};
 use crate::send::{Request, Response, SendDone, SendJob, SendKind};
-use crate::worker::{conv_job, save_job, translate_job, translate_test_job, Player};
+use crate::worker::{conv_job, save_job, transcribe_job, translate_job, translate_test_job, Player};
 
 pub fn row_from_msg(m: grammers_client::message::Message) -> Result<(ChatId, HistoryRow), String> {
     let peer_id = to_chat_id(m.peer_id());
@@ -56,6 +56,12 @@ pub async fn send_job(client: &Client, job: SendJob) -> Result<SendDone, String>
                 super::send_document(client, job.peer, path, &caption, job.reply_to).await
             };
             sent.and_then(|m| row_from_msg(m).map(|(pid, row)| SendDone::New(pid, row)))
+        }
+        SendKind::Voice { path, seconds, wave } => {
+            let file = std::path::Path::new(&path);
+            let m = super::send_voice(client, job.peer, file, seconds, &wave, job.reply_to).await?;
+            let _ = std::fs::remove_file(file);
+            row_from_msg(m).map(|(pid, row)| SendDone::New(pid, row))
         }
         SendKind::EditText { id, text } => {
             match super::edit_text(client, job.peer, id, &text).await {
@@ -225,7 +231,7 @@ pub fn run_worker(
                         let res = super::search_chat(&cl, peer_ref, &query, 40)
                             .await
                             .map_err(|e| e.to_string());
-                        let _ = out.send(Response::Searched(res));
+                        let _ = out.send(Response::Searched { peer: peer_ref.id, res });
                     });
                 }
                 Request::React { peer_ref, msg_id, emoticon } => {
@@ -259,6 +265,18 @@ pub fn run_worker(
                     tokio::spawn(async move {
                         let res = super::load_comments(&cl, peer_ref, id).await;
                         let _ = out.send(Response::Comments { peer, id, res });
+                    });
+                }
+                Request::Members { peer_ref, peer } => {
+                    tokio::spawn(async move {
+                        let res = super::members(&cl, peer_ref, 200).await;
+                        let _ = out.send(Response::Members { peer, res });
+                    });
+                }
+                Request::People { query } => {
+                    tokio::spawn(async move {
+                        let res = super::people(&cl, &query).await;
+                        let _ = out.send(Response::People { query, res });
                     });
                 }
                 Request::Info { peer_ref, peer } => {
@@ -352,6 +370,11 @@ pub fn run_worker(
                             .map(|_| to_name)
                             .map_err(|e| e.to_string());
                         let _ = out.send(Response::Forwarded(res));
+                    });
+                }
+                Request::Transcribe { peer, id, media } => {
+                    transcribe_job(peer, id, out, move |target| async move {
+                        super::download_media_to(&cl, &media, target).await
                     });
                 }
                 Request::Play { media, fname, label, video } => {

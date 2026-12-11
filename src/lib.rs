@@ -4,6 +4,7 @@
 //! di `send`; tutto quello che è di un servizio sta in `backend::<nome>`.
 
 pub mod app;
+pub mod asr;
 pub mod backend;
 pub mod clipboard;
 pub mod i18n;
