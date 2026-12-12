@@ -16,10 +16,10 @@ sources:
     resource: repo://src/i18n.rs
   - id: openwiki-source-571998b1877b0f8daf274c97
     resource: repo://src/view.rs
-generated: { by: "claude-code", at: "2026-11-02T21:14:13.476Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-02T21:14:13.476Z
+    at: 2026-12-12T01:08:11.487Z
 ---
 
 # Testing
@@ -28,7 +28,7 @@ All tests are inline `#[cfg(test)] mod tests` blocks next to the code they
 test; there is no `tests/`, `benches/` or `examples/` directory and no CI job
 that runs them (the only workflow regenerates this wiki, see
 [Build, features and platforms](../operations/build-and-platforms.md)).
-There are 53 tests across 13 files. Test names and messages are mostly in
+There are 67 tests across 17 files. Test names and messages are mostly in
 Italian, matching the code.
 
 ## Running
@@ -36,12 +36,13 @@ Italian, matching the code.
 ```
 cargo test                               # library + TUI modules
 cargo test --features whatsapp           # + backend::wa (mod, store)
-cargo test --features gui --bin rondine-gui   # + gui::settings
+cargo test --features gui --bin rondine-gui   # + gui modules
 cargo test --features gui,whatsapp       # everything
 ```
 
 Feature-gated modules are compiled — and therefore tested — only with their
-feature. The GUI tests belong to the `rondine-gui` binary target.
+feature. The GUI tests (`gui::fonts`, `gui::icons`, `gui::rec`,
+`gui::settings`, `gui::style`) belong to the `rondine-gui` binary target.
 
 ## What is covered
 
@@ -56,18 +57,24 @@ feature. The GUI tests belong to the `rondine-gui` binary target.
 | `src/translate.rs` | LLM JSON parsing (`parse_llm`), DeepL target codes |
 | `src/backend/tg/mod.rs` | `ChatId` ↔ `PeerId` round trip (incl. self user and channels matching `links::channel_chat`), `ChatRef` carries the access hash, `normalize_phone` cases |
 | `src/backend/wa/mod.rs` | protobuf → `StoredMsg` for text, replies and photos (media survives round trip); reactions/protocol messages are not rows; whatsapp-rust SQLite storage opens and reopens next to libsql (`#[tokio::test]`) |
-| `src/backend/wa/store.rs` | stable chat ids above Telegram ranges, `WA_STATUS` matches `chat_id_of(STATUS_JID)`, 24 h status pruning, `@lid` + phone JID merge, `with_mentions` (mentions written as contact names; unknown numbers, short numbers and e-mail addresses left alone), insert id assignment/dedup/reload from disk, update of message and preview, dialog ordering and names |
+| `src/backend/wa/store.rs` | stable chat ids above Telegram ranges, `WA_STATUS` matches `chat_id_of(STATUS_JID)`, 24 h status pruning, contacts merged across `@lid`/phone JIDs, new people get a chat id without dirtying the dialog list, `with_mentions` (mentions written as contact names; unknown numbers, short numbers and e-mail addresses left alone), insert id assignment/dedup/reload from disk, update of message and preview, dialog ordering and names |
 | `src/sixel.rs` | PNG → sixel encoding, missing file, rewritten-cell detection, wide characters, last-row rule, LRU eviction — see [Terminal graphics](../frontends/terminal-graphics.md) |
-| `src/view.rs` | compose growth, labels, URL detection and wrapping, long-word wrapping, timezone formatting, message meta and reply lines |
-| `src/gui/settings.rs` | each style keeps its own theme; save/load round trip and legacy `tema = rtete` value |
+| `src/view.rs` | compose growth, labels, URL detection and wrapping, long-word wrapping, timezone formatting, message meta lines, reply quotes with cache/deleted fallbacks |
+| `src/gui/settings.rs` | each style keeps its own theme; save/load round trip (style, themes, favorites, font, weight, text scale) incl. legacy `tema = rtete` values and non-numeric fallbacks; low-power mode overrides media prefs without touching user settings; theme code round trips (`telegram_chiaro`, `unigram`) |
+| `src/gui/fonts.rs` | normal/bold weight pick the closest available system weight, nothing when none exist |
+| `src/gui/icons.rs` | every built-in icon produces valid SVG and its enum index matches its position in `Icon::ALL` |
+| `src/gui/rec.rs` | voice-note recording end to end via ffmpeg (silently skipped when ffmpeg is absent): Opus output with wave data resample/pack/unpack like Telegram does it; cancelled or failed recordings leave no file |
+| `src/gui/style.rs` | `fs()` applies the global text scale |
 
 ## Test environment notes
 
 - Filesystem tests write under `std::env::temp_dir()` with the process id in
   the directory name and clean up afterwards (paths, WhatsApp store and
-  storage, settings).
+  storage, settings, recording).
 - `salva_e_rilegge_stile_temi_e_preferite` sets `XDG_CONFIG_HOME` for the whole
-  test process to redirect `gui.conf` to a temp directory.
+  test process to redirect `gui.conf` to a temp directory; because that
+  variable is process-wide, the test takes a mutex so tests that change it do
+  not run in parallel.
 - The i18n test reads source files from `CARGO_MANIFEST_DIR/src` at test time,
   so it must run from a checkout that includes the sources.
 
@@ -75,7 +82,8 @@ feature. The GUI tests belong to the `rondine-gui` binary target.
 
 No automated tests exercise network behaviour (grammers or whatsapp-rust
 against real servers), the dispatcher loops, `sync::handle_response` /
-`handle_live`, the TUI event loop and input handling in `events.rs`, kitty
-output, iced views, notifications or external tools (mpv/ffplay,
-wl-clipboard, xdg-open, hyprctl). Changes there need manual verification by
-running the binaries (see [Quickstart](../quickstart.md)).
+`handle_live`, `loader.rs` asset conversion, the TUI event loop and input
+handling in `events.rs`, kitty output, most iced views and animation/marks/
+net helpers, notifications or external tools (mpv/ffplay, wl-clipboard,
+xdg-open, hyprctl). Changes there need manual verification by running the
+binaries (see [Quickstart](../quickstart.md)).

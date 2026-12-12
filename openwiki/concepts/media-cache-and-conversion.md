@@ -8,6 +8,8 @@ sources:
     resource: repo://src/app.rs
   - id: openwiki-source-1317db6898e1cf0daa186e3d
     resource: repo://src/backend/tg/mod.rs
+  - id: openwiki-source-52b2e9fac92c4d8e41db7b04
+    resource: repo://src/backend/tg/worker.rs
   - id: openwiki-source-f57a68e955fb9bbaf4aac2fd
     resource: repo://src/gui/net.rs
   - id: openwiki-source-73d3b88eef9cdf3ebbf1dd27
@@ -16,10 +18,10 @@ sources:
     resource: repo://src/loader.rs
   - id: openwiki-source-514af1f9d4353b80cbbf634c
     resource: repo://src/paths.rs
-generated: { by: "claude-code", at: "2026-10-27T16:14:44.132Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-02T21:14:13.476Z
+    at: 2026-12-12T01:08:11.487Z
 ---
 
 # Media cache and conversion
@@ -55,6 +57,7 @@ All files live in `paths::media_dir()` = `<data>/rondine/assets/`:
 | --- | --- |
 | `<key>.<ext>` | `loader::cache_raw` — the original as downloaded (`jpg`, `png`, `webp`, `gif`, `bin`) |
 | `<key>.png` | `loader::cache_png` — the converted, renderable image |
+| `<key>.mp4` | Telegram GIF (animated mp4 ≤ 8 MiB) fetched whole into the cache; its preview is a static ffmpeg poster, animation renders from the mp4 |
 | `avatars/<photo_id>.jpg` | `paths::avatar_path` — small profile pictures |
 
 `key` comes from the backend's `MediaRef`: Telegram uses the hex MD5 of the
@@ -66,28 +69,38 @@ media types and across backends.
 Each backend provides `fetch_raw(client, media) -> PathBuf`, which downloads
 the original into `cache_raw` only if absent:
 
-- **Telegram**: for video documents only the largest thumbnail is downloaded
-  (as `jpg`), never the video.
+- **Telegram**: an animated document (a "GIF", mp4 ≤ 8 MiB) is downloaded as a
+  full `<key>.mp4`; ordinary videos only fetch the largest thumbnail (as `jpg`),
+  never the video file. When a Telegram GIF arrives at the worker already in
+  cache as a static thumbnail, `wants_gif_file` detects the missing `.mp4` and
+  downloads it before converting, so the row can upgrade to a live animation.
 - **WhatsApp**: for videos the JPEG thumbnail embedded in the message is
   written directly; other media are downloaded and decrypted from the CDN.
 
 ## Conversion rules (`loader::convert_sync`)
 
-The input format is sniffed from magic bytes, not trusted from the extension:
+If the cached file has an `.mp4` extension (a Telegram GIF), no decoding happens
+in Rust at all: `ffmpeg` writes a single-frame poster (`-frames:v 1`) scaled to
+at most 640 px wide as `<key>.png`; a failing or missing `ffmpeg` surfaces as a
+conversion error.
+
+For everything else the input format is sniffed from magic bytes, not trusted
+from the extension:
 
 | Input | Output |
 | --- | --- |
 | APNG (PNG with an `acTL` chunk in the first 1 KiB) | bytes copied unchanged — kitty animates it |
-| static PNG ≤ 1000 px on the long side | bytes copied |
+| static PNG ≤ 1000 px on the long side (read from IHDR, no decode) | bytes copied |
 | static PNG larger, JPEG, WebP, other | decoded with the long side capped at 1000 px (`decode_cap`), re-encoded as RGBA PNG |
-| GIF ≤ 700 px | re-encoded as APNG (max 80 frames) by `gif_to_apng` |
+| GIF ≤ 700 px (logical size read from the GIF header) | re-encoded as APNG (max 80 frames) by `gif_to_apng` |
 | GIF larger | first frame, capped and encoded as PNG |
 
 `gif_to_apng` keeps RAM flat with two passes: the first counts frames (the APNG
 header needs the exact count), the second decodes and writes one frame at a
-time. A source comment notes that accumulating frames previously cost up to
-~150 MB (80 RGBA frames at 700×700). Frame delays are clamped to 20–600 ms and
-also applied to the first frame.
+time, rejecting frames whose size differs from the first. A source comment
+notes that accumulating frames previously cost up to ~150 MB (80 RGBA frames at
+700×700). Frame delays are clamped to 20–600 ms and also applied to the first
+frame.
 
 `convert_to_png` runs the synchronous conversion in `spawn_blocking`. If the
 conversion fails or the blocking task panics, the partial `<key>.png` is
@@ -106,9 +119,13 @@ In `App` (see [App state and sync](../architecture/app-state-and-sync.md)):
 - `failed: HashMap<key, (Instant, u32)>` — exponential backoff 1 s → 60 s, so a
   broken asset is not re-downloaded on every layout change.
 
-`MediaPrefs` (GUI settings; the TUI uses defaults = all on) decides which rows
-auto-convert: static stickers always, photos/GIFs if `photos`, video thumbnails
-if `video_thumbs`. The GUI's "load preview" action requests a single preview
+`MediaPrefs` (chosen by the GUI in *Settings*; the TUI keeps the default of all
+on, and the GUI forces everything off in low-power mode) decides which rows
+auto-convert via `MediaPrefs::auto`: animated sticker rows never, static sticker
+rows always, photo rows and GIF videos (`Video { gif: true }`) follow `photos`,
+regular video thumbnails follow `video_thumbs`, and every other row type is
+skipped. Opened sticker sets are auto-converted too (first 24 docs), bypassing
+the prefs filter. The GUI's "load preview" action requests a single preview
 when auto-download is off.
 
 ## Concurrency

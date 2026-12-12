@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2a24e15dd5cf6e2c2070e979356bf6833c417474c66573b50a78a01ac1bf9d2f",
+  "pageVersion": "sha256:b588455de9d6e3ea56d0c95f565644036fba713842297fdef6fee5dbe411c8a8",
   "claims": [
     {
       "id": "claim_3d5b22a831ab4f2c94eb593ef370d1bb",
@@ -61,7 +61,7 @@
       "statement": "Runtime RONDINE_* variables include PLAYER, SCALE, CELL_W, CELL_H, FORCE_KITTY, FORCE_SIXEL, B64 and WA_PHONE, each also accepted with the RTETE_ prefix.",
       "evidence": [
         {
-          "resource": "repo://src/backend/wa/mod.rs#L390-L395",
+          "resource": "repo://src/backend/wa/mod.rs#L435-L440",
           "version": "repo-lines-v1:sha256:0a99b57df8315bcd54cee5946731defff5a1eed4643d54b2e5f4c811ca639d4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQyODAwY2I1NzQ3ODllZWUyOGU5OTk1MTE5ZDE0Y2JmNDE3MzdiZjhkNThmYWY1ZGE0MmUyOGVkNDA1OTE4MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTgwNzY5ZThhNjI3Zjg1YmQyYzNkNTUxOTcyMTNiNDFkYTE1ODM1OTQxZDlmNjVmMTk4YTY0M2VlZDVmMmQwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjc5NjAzMzcyNmIxY2IxZjNkODJkNTkwNzIzYWQ5YmQzODQ0NTliZGYxNTBjNmNlNDBmMzk0YTNmMWQwYzYyNyJ9"
         },
         {
@@ -77,7 +77,7 @@
           "version": "repo-lines-v1:sha256:4e4b3112d986f253e8539a99c7cd0ab39118833b2c3361bc7dd2c533d1b0ddd0:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM0ZjY1NWFiNjZlMmM2YWIwNjdiYzEzMzMwNDUxYTU5MDAxM2E2NjRmMDg5N2I1MWNiZjhiYjliNDBhMTFhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg0NWExMzg0M2UxOGJkZmNkNzczYzZkMDcyZTk0Nzg5MWY0NWE5ZjViODAzNmU1YjFkOGFmMzhlMzcyNjUwYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FjMzU4M2Y1ZjQ1MjQwNDgzY2E3YTdmNjQ3NmYzYWY3N2QyNjY0MDY1ZmExZTY2NGI0NWRiNTNhOWJkYmI2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGY5NTIyYWFiOWM4ODI1MGEzMDBlYzg0NDA5MGE5ZjQ3ZTRlNzM3NTM3YzgyNTkyZjUzNjAxMzBmMWEyNjc2ZSJ9"
         },
         {
-          "resource": "repo://src/lib.rs#L23-L29",
+          "resource": "repo://src/lib.rs#L24-L30",
           "version": "repo-lines-v1:sha256:1603a86a5ac616e1169a5cea6134caf738f45a740845c4e9869af3f717655b0b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY0ZWRlYTg0NDRkOGJiODVhZGU2OTYzMTBkMDE4YTg3YjRlZmE1NmJiNDdiYmViZWQ0Yzg1ODU1NWJhY2QyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTZmYjQyNzM2Y2MxNDg4Y2E1NTEzYTAzNTJlMTBlNTU0MDI3ZTUzNTViYzEwMzUxYWYyOTg4ODVkZjFlZTBlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDE5NzU1Mzc4MjAzODNjMjJjZDFlNDBkOWM2OTNjMTYwYjEzMzc5Zjk2NTRiOTA5YTA3YTNiNGFiZWZlZTUyYSJ9"
         },
         {
@@ -91,18 +91,88 @@
       ]
     },
     {
-      "id": "claim_01523d817cc74dc5b215f2ca5a7e83dc",
-      "statement": "The only GitHub workflow is a daily OpenWiki update that opens a pull request on branch openwiki/update even after partial failure; no workflow builds or tests the Rust code.",
+      "id": "claim_7f50f14bca3e40d5974406bf05dc8329",
+      "statement": "The only GitHub workflow is the OpenWiki update, which runs daily at 08:00 UTC and on manual dispatch with a full-history checkout; its OpenWiki step is continue-on-error so a failed run still leaves a PR on branch openwiki/update (containing only pages completed before the failure), and only afterwards does a final step exit 1 to propagate the failure. No workflow builds or tests the Rust code.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/openwiki-update.yml#L1-L88",
-          "version": "repo-lines-v1:sha256:c31005f16763845e6dcd826d671cf11890a4c8e12498fd2b59428be80e3b585a:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NzE4ZjA2N2I1ZTVjMWYwOTkxYTZlNzQ3MjZmZTJhMjNkMjY0MzQ1ZTA4ZTRlYWQwNGZhZjczYzI3ZWQ0NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:29b308b9bb729f69c533a8f04e8fd2b4e66b029aba948e9b66b76ba67fdb0195:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NzE4ZjA2N2I1ZTVjMWYwOTkxYTZlNzQ3MjZmZTJhMjNkMjY0MzQ1ZTA4ZTRlYWQwNGZhZjczYzI3ZWQ0NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a63652a4eac4b869f915802a908d9e8",
+      "statement": "The OpenWiki workflow invokes `openwiki code --update --print` with provider OpenRouter (OPENWIKI_PROVIDER=openrouter, model qwen/qwen4-35b-a3b) authenticated by the OPENROUTER_API_KEY secret, with optional LangSmith tracing keys from repository secrets, then removes transient state openwiki/.run.json.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L29-L52",
+          "version": "repo-lines-v1:sha256:c665ba2b44d53d309433aaa3bc01635c73ddc0290e22e5434b9d8dd6f237ca0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2Y2UwYjBkM2IzODEyMmJjMjc1MTVhOGQ5Njk2MTVkOWUxMGUyODA2NDRmNzYxMjIxZDA0NDc5YWQyNTM5M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NmU4M2U3Zjk2MWI1YTdjYWQ4ZWVmZmQ2YTNmNDFmODU3M2YwYmVkYTg0MWRkMjNmMjk2YzU3OTRlYTRiYzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzZjNiODgwMmIzMTBmZjJhZGQwMDI2YjgyZWUyZTllNTcxNTkxMmVhZjA4MWFmODZjZTExMGRkNjQyZmMxYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyYTAxMGRhNzFlNjBmYTY0MmE1ZmM4ZDE2YThmNjA2YjE1Zjc1OWIyMzNmODg1NTA4N2VlNjg0NjI0ZmU1ZGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a3f0b6246bb54689bddf082f992732a5",
+      "statement": "asr/ is a separate Cargo workspace (`rondine-asr`, GPL-3.0-or-later) kept outside the main package because tinyasr is GPL-3.0: linking it would put GPL code inside the Rondine binary, which CHIAMATE.md forbids without discussion (and names NTgCalls, LGPL-3.0, as the calls crate whose license matters if calls are ever added). A separate process also frees the model's memory at end of job and prevents an ASR crash from closing Rondine.",
+      "evidence": [
+        {
+          "resource": "repo://CHIAMATE.md#L26-L28",
+          "version": "repo-lines-v1:sha256:6df0615ed165acc175c5cd41e4c9cbbe90af9e3d119396304b92248ecdb1a233:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYwOWM2NDk5MmMyN2YxY2FjOTIxMWY0MDBmY2RkOTI3ZDIwYWM4N2Q4NzIzNzliZDc0N2NlM2Y4NTI5ZTJkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGI0ZjMyMWNlMWFkMmJkZjZiY2MxMzMxYzhhNjljMmI4OTU1NDZiYTU0OTA0ZGZjMTBlNzczNzFkNzBjYTg0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWFmOTBjNzM3MmZlZTc3ODg5NmQ5YzhlNmFmNzRiYTI2YmYyOTU3NTQ4YjUxZWI0OTJlMTBhYjM4NzBmMjg0ZiJ9"
+        },
+        {
+          "resource": "repo://asr/Cargo.toml#L1-L17",
+          "version": "repo-lines-v1:sha256:b17b64e40bfd2212d2b351f246c6e035f7f9e8c0f4cbe98902aceb567bb00754:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzOGU4MTIxNGEwMjNiNmMyZDM3NGRlNjk5YmUzM2UwNWU1OTY5YzJlZWUzZjdlMmVlOGE3NjMzOWFjZjc5NWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmOGZjYTZhODkzMGMyYWRmNDdjZDlkNGUzZjdhZjQ0ZjE2YTEwNWZkOThjNGM2ZTA4N2E4ZGYxYTdjOGU1ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_69bce86f0def46e9870e618798dd226d",
+      "statement": "`asr/install.sh` builds rondine-asr with `cargo build --release --locked`, downloads the en-es-it-pt transcription model and Silero VAD weights from the tinyasr git revision pinned in asr/Cargo.toml, verifies them with sha256sum, installs the binary into ~/.local/bin and the models into ${XDG_DATA_HOME:-~/.local/share}/rondine/asr.",
+      "evidence": [
+        {
+          "resource": "repo://asr/Cargo.toml#L12-L17",
+          "version": "repo-lines-v1:sha256:58556d25b642207549e5652c8dfa4be762d7279cb76bf575537ffda11390e835:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJkZjZjNzE0Yzk5NGQwOGRjODVhYWZmZTYxZWM2NGUwMjU1YmUyYjhiZjZjY2FjNzU2ZjE3OTBhYzk5NDBjNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGY4ZmNhNmE4OTMwYzJhZGY0N2NkOWQ0ZTNmN2FmNDRmMTZhMTA1ZmQ5OGM0YzZlMDg3YThkZjFhN2M4ZTVlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTE1ZGE1NDY5YzY5NDg3N2QyMzUzYjIyYjU5NjhkNmJiMDg2MmYzN2QxODkxNGQ1MGNmZTYyMTk4MjlhZTM1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://asr/install.sh#L1-L22",
+          "version": "repo-lines-v1:sha256:65bd039e4c2a6e22ac48521548015b31d01a4a1550af967801693033f07934be:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MDc2ZDNkMjhkMjFlMDIwMTJiMjBlYWY3ZGJmNzU0MDlhNjI3NzEzNDQzOTAyNWYyODJlMzY4ZTMzMDVhYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZjNmYmQ0OWRmNTk1NjQ5ZDg4ZWM4OTM1NTViYWJiNDYwYTZmYjRiNDM0Mzk5ZDRjZDA1ZWIzYzNlYjZiZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9bcd42aedaf64d8682c5871dd74c3d17",
+      "statement": "`src/asr.rs::find()` locates the rondine-asr executable beside Rondine's own binary or via PATH and requires both model.tzf and vad.onnx under paths::data_dir()/asr, reporting \"non installata (asr/install.sh)\" until installed; its run() decodes audio with ffmpeg (-ac 1 -ar 16000 -f f32le piped to stdout) into rondine-asr, passing the interface language (it/en) so the engine never guesses it.",
+      "evidence": [
+        {
+          "resource": "repo://src/asr.rs#L16-L62",
+          "version": "repo-lines-v1:sha256:480bab156d0aa24c16e47857c3add00265a382962c9a681b342fdaf6e3f6aff5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZDg3OGM1MTcxYjI5NzkwNmY4MzQ3NjIxM2YyYTNkYTQ5NDZhOTFhNDE1YmRmNzNmZTk5MjAzMzE2NGFhNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiNDMyMjlmMWZhMmQ0OWIyYTM2MDdkNTkyZTk1MzdhNDQ0M2RjZTVjNzQ1Yzk3YzNkYmVmYmZiZDQyZWZkYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0be9f3a56df142a7aabda7cceab115aa",
+      "statement": "ffmpeg is required at runtime for recording voice messages and media conversion: the GUI recorder spawns ffmpeg to capture the microphone into Ogg/Opus and reports a dedicated missing-ffmpeg error, animated GIF frame extraction in the GUI shell out to ffmpeg, mp4 poster frames are extracted with ffmpeg in src/loader.rs, and transcription pipes ffmpeg output into rondine-asr.",
+      "evidence": [
+        {
+          "resource": "repo://src/asr.rs#L39-L48",
+          "version": "repo-lines-v1:sha256:af4617a807864ca08a5b8228bdee781c0e865a62e46dc028ed1f02f903b28d14:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNGEzZTU4ZTJmMDZhNjVhYzNkYTM3ZTgyOWYzOTk4MjRhMGZkNzhkMjkzNjQ2ZDU4OTIyZGNjMjU1MzllOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ODA0YTI0MDYyODU3ZjI0YmE2YTQ2NTU5OWU5MzNlNmQwZGQ0ZTE5MTkxYjMyYTY4NDc5ZGNlOTQzOTVjOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwYTUwODE0NzkzZjkwODc1ODdhMTRjNmM4N2UzYjkwNGE3NDQwODNlYTNlM2Y5OWE3ODQwYzhiZjc0MDEzOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjNzY2ZmIxNjE4Njc4ODBmNDdkYTUzMmEwOTAyNzQ2Y2E1NmFlNGMxY2JiY2Q1NzhkZDIwYjAwYTUwNjk2NjgifQ"
+        },
+        {
+          "resource": "repo://src/gui/anim.rs#L60-L82",
+          "version": "repo-lines-v1:sha256:69b033ca8aeb08c55ae3442782c4dc74ed7017075aed330025070224931e351e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5Mzk5NmNiNzFhZGEwNjY3ZmFmMTNlYmNmNGE5N2M4ZDFiMzY3ZTBmZDRiZjE3MTEzNjFkZDY2Y2FkOGEyNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhYjJjOWVjMmNhYzNjYzQ0MDk1OWMzMmYwNmE5ZWRjNzJhYWUzNDI0Y2MxYjgyNzA3ZGQzN2M1YjMyOTNjNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhZGEzOTRlOWE0YmVlZGJiZmViY2FjNzlmOGY1MTIzMmNmYjdmYWY1MGU3YmQ4NzRlNGI2NzMyMDRiZmY3ZmUifQ"
+        },
+        {
+          "resource": "repo://src/gui/rec.rs#L60-L80",
+          "version": "repo-lines-v1:sha256:434391f4fbcd5f2b95f92bc2bc2263b3a2eb2a37cf8e2b8500426924ada52610:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZTFlNzUxYjJkNTFjMWE3OGIxYmRmZWIyZDI1NzQwMzIyYjI3M2EwNDcyYjNhYWYyMTI3NTNhZjk5NDViMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NTgwZGFkNmM3YWJkMTVmMzAyZDdkN2JiNDEzY2VkNTY3NGE5YzU2ZWJhMDVmNTE4YmI4MWJjOGM3ZDBmZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxNTZkMTQyNGNiMzRjN2ZlYjE1MjQ1YjliNWYzZGM0NzQyOWJmYTcxZWZiOGM3NDgzOWIyMjI5ZTI1YmU4YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMDM1MmVkMDQzYWUzYmI4ZTQ3OGJlNWIzNTIzZjBlNzEyMGNiYzNlNzM1MGJmNmM3NTkxMTlkMjc3OGVjM2IifQ"
+        },
+        {
+          "resource": "repo://src/loader.rs#L165-L179",
+          "version": "repo-lines-v1:sha256:335465d14d605eb04f314fc6c88a041ac777f0970733d741f02a081f3d5c69fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNzA1MjJhZDk4NzkyYjZiNzYxNzkwNzcyYWNkZGE3N2M3M2RlZjZlNGY3NWFmYzQwMDUyN2M0YzliYzYwMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZTlkYWU1NDA4YzZhYWZjM2IzMGFjNzUwMGFjY2QzOTIxYTVhZmM4MjMyZWI3OWI2ZDY0MWNjOTBlODRmOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiZmM1ODg4YjA2MTYwYzQ2NzI1ZDYyYWUxMzc2NWM3YzUwZTE1NmFkYjU2ZmZhMDM5MjQ1MTAzODk5M2FmNWIifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-02T21:14:13.476Z"
+    "at": "2026-12-12T01:08:11.487Z"
   }
 }

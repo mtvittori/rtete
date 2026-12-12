@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d9b9319f575887bcdf5caf1c8797aac5de42e38aa0d19088c988d55341fa6709",
+  "pageVersion": "sha256:098d585377eeeb999ad522fb4d649cb9dfd47ae374277021997e1156c0b18d5b",
   "claims": [
     {
       "id": "claim_95244029456c472fb7847d9eb4a0571e",
@@ -65,7 +65,7 @@
           "version": "repo-lines-v1:sha256:495538d480352e9e4754eaf36e71ca2be65c9c42f4347ec9630357bf224aa9c3:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdhOTU4MDg0ZTAxYTU2MDk0NzM0ZWYwYjQ4YWI3ZGQ0NjBiYzczZWQzYzJmMjEzNTg3NzM0ZDU4OGRlNTJhMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTZkY2YxYmU3ZmNmNjE1NmIwNGVjOWQ1Y2E1MDBiMmRjODFiMzdmYzNlYTcxNmMzNDc1ZmIwZDliODBjMTY1ZCJ9"
         },
         {
-          "resource": "repo://src/worker.rs#L164-L186",
+          "resource": "repo://src/worker.rs#L195-L217",
           "version": "repo-lines-v1:sha256:90ba1ceaee9d22c28f6fd91b67ddb9cfea9e061500024df902a3b9cc35df6f1c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3YTM3OWNkM2UxOTc1YWY4NmFiZjIxYjAyMTliNDFkMWY5NjhiMDUxMzIyNmFlNDEzYzQxMDBjMWMwNGQ4OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZjZlZTI4YzhkNzczMDNiY2ZhOTc4ZTBmOGY0NTZmNDAzZTAzMWRiNzAyMDg4ZWJiNDEzYTFiOTczNDdmNjIifQ"
         }
       ]
@@ -75,7 +75,7 @@
       "statement": "Queued translations are dropped with a status hint when no provider is configured; otherwise each text message is marked Busy and sent once.",
       "evidence": [
         {
-          "resource": "repo://src/app.rs#L671-L690",
+          "resource": "repo://src/app.rs#L706-L725",
           "version": "repo-lines-v1:sha256:eb5d49b505e740ea99babdeca8653e7d5cc7aeae35a77f22616ed44562cca707:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ZDdiNjkyMjY3OTdjMjE0YzYwM2FlNDY1YTY3NmE3MjI2MzFiZWFkYzA0Nzg1YTJkNTM1YTIwOWVlNzlhODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhZDM2MDNmMDZjMzNmNGU4YzUwYTlkOGY2ZDFlNWM2ZWMzYjU5YTk5NjNmZTA2N2FhZDIzNzE1NjEyNDAwMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYWI2Mjk1OTMzNDJiMWViN2ZhNzQzMTJlZGNiZmNkM2Q0ODNmMDViMWQ0OTgzYWMzMWZiYzU1NjJhOWM0MDQifQ"
         }
       ]
@@ -85,15 +85,15 @@
       "statement": "Enabling auto-translate for a chat or loading its history queues the last 20 incoming text messages not yet translated.",
       "evidence": [
         {
-          "resource": "repo://src/app.rs#L112-L113",
+          "resource": "repo://src/app.rs#L123-L124",
           "version": "repo-lines-v1:sha256:5cd32ef5a52daef01bd06695e4b0bd879830e15ed321db5a89a3e5bc71561f1c:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWE1NjY3ZTgyNDliMjRjZmIzM2JjNmFjMjk3N2MyMDIwNmMxNTkwOTI0Yjk0YmUyNmY0MWZiM2Q3N2ZiODBiNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWNlYmE2Zjk2NWI0ZmY2OGUyNDg2MzI2ZjRkYjIxNjU3M2U2NDgxYzZmOTcwZjJjYTAwYWVhNTNlOTUwZTk0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDc5ZDhlNGE0MTY4MGI5MTlhM2ExNGNjYjU5MzYyM2NhZWQ2OTE5ZmM4Yjk1ODE3YTkyNmRiMDFjNDQyMjBiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWM3ODk2OGY4ZTJjMDUyMTY0ZDk4NGU3OWQzZGFmMzQ1N2FiZWViZmZlMTcxOTIwYWYxNDRlYThmMzA1OWJmZSJ9"
         },
         {
-          "resource": "repo://src/app.rs#L642-L658",
+          "resource": "repo://src/app.rs#L677-L693",
           "version": "repo-lines-v1:sha256:2b308b4a67c59151ef4efb0a479592ba3fca41b179dbca58661bebac89b7c1fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNGZmOWYxMmQ5NWFlYTlmY2NkOTU4Y2RkOTZkOTQyNGJjM2UxODNmMjE2ZGU3Y2JmOWEwMWQ3NmFiMjA1NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1MWNhZTMyMzkwYWNkZGE0M2Q3NGIyOGIwMDBjYjUwZmM2MDU3MDRhNmViMzg3NDBhNjBlMjc0YTkwMGNjNzYifQ"
         },
         {
-          "resource": "repo://src/gui/main.rs#L1095-L1103",
+          "resource": "repo://src/gui/main.rs#L1335-L1343",
           "version": "repo-lines-v1:sha256:d7b0a3f4cdd36743257a44eb58e78759558f8ef3a879a8b1a5256bc5b40b9ce9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk0YzQ2NmYzMzI3NTJiY2MzMGViZGJmMmEwODNkODYxYzFlYWU0ZDU1MmYzMDYxOWM4N2QzNmY2NTI0MjExZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzNmY2ZhMzMwNWRjMDM3ZmU4YjUzZmViZmFkMzY3NzRmYmVmZGI4MGZmZjkwODg4ZmIwZDE4MzA4ZTlmMDk2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTlhMWNlZDQ1YTdkY2UyMDAzNzExZjU0NWYxMjM2OTAyYzFhNTI2MTA5OTk2OWY4ODIzYmI5YmJiZTJlOGZjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTkyODk3ZmQyYjFkMTcwYWVjMzA3MGJiMzA1ZjA2ZWQxMDY5NDlkYjFkYzkxZTUwZjJiZGMyYzIyZmQ0NTVkOSJ9"
         },
         {
@@ -107,7 +107,7 @@
       "statement": "TUI Ctrl-G toggles the translation of the selected or last received text message.",
       "evidence": [
         {
-          "resource": "repo://src/app.rs#L628-L640",
+          "resource": "repo://src/app.rs#L649-L661",
           "version": "repo-lines-v1:sha256:841b6bded9f66f483b80c774ef1a84c7dd00fb6d1139cc59e8de9ae07c9ea6a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyMjU0NzM1YjNlOWE1ZmY2ZDNiN2M5ZTdmMTlmNjZlYzYyNWExZmFiZjcxZTY0ZDEzYTE2MWU0YWI2ZTM5NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4Zjg5NDBiZDZmM2MzMjMwOTJmYmEwYzgzOGJhMDA0Y2VjNmZmZTdkNjYwNzY4ZWIxOTU0OGQ1NWE0ZDA4ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MzI2Mzg0ZTU0Zjk4YjJiYzE1ZTE2MDc5NzAwMWIzNjdlNDU5NDA1ODk4ZmUyZWY5ZGE3ODEyNTkwNGFjYWUifQ"
         },
         {
@@ -115,10 +115,80 @@
           "version": "repo-lines-v1:sha256:be47f9fb96d0dc35e70f865d3b68a763ab1a14e38a61db96c2968286af9b7dba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwZDFjYWQyOGU0NTdhYjM2NzQ5MTE1N2EzNjliNGMwNGU0OGY2ZDJhYmYzMjkyYTNlNjg0ZGRhMmU2NzVlODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxNDNhMTA3YmIwMTMzODExMGZjMDlmZTYyZDg3MWU3YjI4ZTYxOGM4YWI4Y2MxOTRiYzY5NWI3N2JmZWMwYWYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_06c22b2cbb0644d89aa1465de8859efb",
+      "statement": "In sync::handle_response, a successful translation whose detected source equals the requested target stores TrState::Same and only shows a status note when the request was manual; an error removes the translation state, shows \"traduzione: <err>\", and disables automatic translation for that chat (set_auto false) so a broken configuration cannot produce repeated failure bursts.",
+      "evidence": [
+        {
+          "resource": "repo://src/app.rs#L146-L152",
+          "version": "repo-lines-v1:sha256:467fbd1b65c60056fa7cf92a9fb89fa3c5ed2671d4cf1ee753057a96037d78cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGM4Y2M2NTAxNDY3YjRjMTczMTIyMGQzYmI4YjZjZmFiNjJhNWMxN2MzNDRmNDE5ZmQxYmU0ODU4MTVkZDQ3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDUzYWRiMzBhNDlhZTVlOWQxNTBlZTZlYzI1YTAyYWQ4MGRlODllNDYwNDQxZWJiODdkMGYzZWRmNjJjNzYxYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmRlZTc5YzA3YmNhOTA0ODgzNjkxMzlkYjE3MzAyNTU5YWFlYjE0MTliMzc2YWQ1OWM0OGNjZjQwYTM1NjkwYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmZiZjkxNDI5MjE3OWYyMmQ1M2Q2YjE4YmZhNTlhNzgzNTlkZTI4ZWE3YTAwZmVjMDkyZGUyZDY5ZjJhZDE5NiJ9"
+        },
+        {
+          "resource": "repo://src/sync.rs#L493-L512",
+          "version": "repo-lines-v1:sha256:8d9a0d99bdb4aba378ba72837f6532d909a8dc8a759f3a7597121633b6973c83:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNDJiNmE5YWI0ZWI0NzQzOTc4YWI5YWVjNDZjZjM3NDNiMzg5OGE4MWQyODE2NDA1MjUwMzc2OTRmNzgxMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyYjJkMTliNjI3YmRmYWM4Y2QxNmRiODU5ZjYyNTczMmI1NmJmNmZkMjViYTAzMGJjNTVjMGU4NjNjMmE1ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NWY2NzcyMzBjMGNlZDA5ZWQ2Mjk5NDZjOWZlNmZmNjE2M2NlZjBlOTdiYmUzYjBlODBlZmQ0OGI4Mjg2NTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_87bf59e044534bc5b4507244f60f568d",
+      "statement": "Beyond history-load queueing, live delivery feeds auto-translation: sync::handle_live pushes each incoming (non-outgoing) message directly onto App.tr_queue when its chat is auto-enabled and its history is already loaded.",
+      "evidence": [
+        {
+          "resource": "repo://src/sync.rs#L65-L84",
+          "version": "repo-lines-v1:sha256:912a65fe090adb47f827fbafbb1b6e8b14d8d01ae189dcdf2a8179dc6172f9b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkYjhhNzBjNDA0NTUxNWM2ZjViNTUyYjY5YjNlZjRmMDA0NTM0ZjU0ZDExOGVhMzAwMmVjZTZiYWQ0YWU2NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0MTc0OTY1MzJiOGY5MTBlNmQ0MDZlZDM2NTAyYjAyMGM0YzkzYTRhY2VkMWU3NjRhNGVkMDgxN2JmMzU1NTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExYWI2ZGJlMTg0YjliNjdiZjBkYTQ2YmQwNDhkOTc0YjA2MTU2OTBjMGEyM2U0ZGYyMWQ0N2MxY2QzODRkNWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_493eff9852704dbc9b7de36e314562a1",
+      "statement": "Request::TranslateTest runs worker::translate_test_job, which translates the fixed sample \"Hello! This is a test message from Rondine \\ud83d\\ude42\" toward cfg.target_lang() in spawn_blocking; triggered from the GUI settings, and sync::handle_response stores the outcome in App.tr_test rendered as \"<text> (SRC \\u2192 TGT)\" when a source language was detected.",
+      "evidence": [
+        {
+          "resource": "repo://src/gui/main.rs#L1383-L1390",
+          "version": "repo-lines-v1:sha256:892c34d5fcdfd8b7ee3361a96e6685462130b2c503c2d4a2847dbcf98398edd8:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQyZjM3ODU5MjlmOGY5OWQ4Yjk4NjBiZGU5NmFmYmRjNjM1MWY0ZTg5ZjNmM2QyZDBiY2E0Nzk1MjNjNGQ1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzBlNGNlNjZiYjliN2RmNjk4ODExNmY4ODM1OGEwM2MxNTYyODVjOWY2N2Y3ODgyZjY1YzViYTBjN2U4NjY1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2U4MTYxMzQ2MDJhNzk2MGJlMzBjNTkzODEyNmMwZThjNzA5YmUyZTlkZGRjYTA4NzZlMmY3ZWI1MTkzNDE3ZSJ9"
+        },
+        {
+          "resource": "repo://src/sync.rs#L531-L536",
+          "version": "repo-lines-v1:sha256:e3adb7cc1295951a5d0388f1992be52edf2f1d9ad4aaeb44db2aafcc47286669:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDkxMWUxNDRjZjk5ZjVlNWQ1NTVkZmQ1M2RiNWQ0ZGMxNTk0ODhlNWExZTNjNzZlYTU2Y2U2NjRlMjBhMDIwMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTYxM2JiNGI5ZGZhMjIwN2E5MGFhZjU2MjYzZWJiOTkwOGRlYThhMDk5N2UyMjIxYmYyMzI5M2JkZDJhMTA2NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzU4NDk1MTlhOTkwM2UzOGNjMDk0ZjA3YTU2ZWU3OWRiNjQ4Nzc0ZjFlMDJiYzQ0OTcxOGI3YTE2ZDI3N2MwNyJ9"
+        },
+        {
+          "resource": "repo://src/worker.rs#L219-L230",
+          "version": "repo-lines-v1:sha256:6b06da1b257ce4838ff0e1f7218ffe6aa56460b9a5e8fd1286854ef434a2e1bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MjZjNTdhMjhkOTNhMjFhN2QwYjkzMWE3OWUyNTQxNTk2ZTgzYTIxZWZjOWI0ZmNhYmVhYWUxNTdlNGI5MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmYWI3MTBkZGY3ODU5ZTU3NTc2NGE5MTNhMDAyYzc0NTg1ZmZhNzAwMTUxMGNiODgxMWRhODNkMmNmNzRiMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3ZTRhOTVjNjExOGY3Y2Q5NWQyNmY0ODY0OGQyZGU3NzAzZmQ4Yjk4Mzc1NzVkMTU0MWM3NDk2YzllOWJlNDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_885595d95daa4ff2a14069fba9e304b2",
+      "statement": "When Config.target is None (the 'auto' setting), target_lang() resolves the translation target to the current UI language code from i18n::lang(), tying translation output to the interface language choice.",
+      "evidence": [
+        {
+          "resource": "repo://src/translate.rs#L137-L140",
+          "version": "repo-lines-v1:sha256:686d56bd8ab6ab6bcc20c5f145b8152ea22987ca004ae8513ea80e1f2ff42181:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWVhNTI4ZjllZGI3ZmY4MjM3MzQwYWZlY2Y2NjY1OWI2YmM2MDAyMDYwNzVjMTVkZGViNjcyODY1ODNjNTQ5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk5YmRlZmVlYWNhNjM0MGUwMjkwZGM4NmU4ODljODlkNWUxODlhYTViYTQ0YjU4NWIzYjcwNzM0ZjRhNjJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDczMDA0NTNiMGVmZmVhYzZiY2MwN2FjMDUzODllMzg0MWExNWFkMDdlOTA0ZGNhMjYwNjI5NjViZDc2NjhmNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c23ed845970b45a4a7b56e5dc56d00d7",
+      "statement": "Translation concurrency policy contrasts with ASR: each backend owns a Semaphore(3) ('tr_permits', created identically in the Telegram and WhatsApp workers) limiting concurrent translate jobs, while the transcription job is globally gated to one concurrent run because it is CPU-heavy; blocking HTTP/ASR work always runs inside spawn_blocking.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/worker.rs#L114-L114",
+          "version": "repo-lines-v1:sha256:6221bf87b2ab157f5b161ee006fabf117d8c730845f266e42442b55e3b7578b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIyMWJmODdiMmFiMTU3ZjViMTYxZWUwMDZmYWJmMTE3ZDhjNzMwODQ1ZjI2NmU0MjQ0MmI1NWUzYjc1NzhiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIyMWJmODdiMmFiMTU3ZjViMTYxZWUwMDZmYWJmMTE3ZDhjNzMwODQ1ZjI2NmU0MjQ0MmI1NWUzYjc1NzhiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzExYmRlMTNjNzZkNDNjMzc5MTRhODlhZDAzYzlkZmJlNzZlZDhkZjU3YjZmM2IyYTg3NmI5MTExNGU4NjNiMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzI2YmNiNjYwOGVlMTNjYWI0ZTY3NDZmYTA0MDdlMGNiZWY4NTBlMWZiZDc4ZDc5MmY2OGZhNmM2OGE0ZDU5YSJ9"
+        },
+        {
+          "resource": "repo://src/backend/wa/worker.rs#L490-L490",
+          "version": "repo-lines-v1:sha256:6221bf87b2ab157f5b161ee006fabf117d8c730845f266e42442b55e3b7578b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIyMWJmODdiMmFiMTU3ZjViMTYxZWUwMDZmYWJmMTE3ZDhjNzMwODQ1ZjI2NmU0MjQ0MmI1NWUzYjc1NzhiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIyMWJmODdiMmFiMTU3ZjViMTYxZWUwMDZmYWJmMTE3ZDhjNzMwODQ1ZjI2NmU0MjQ0MmI1NWUzYjc1NzhiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDRmMWNkMWJiZDhlZWQzZmRjMmRjYjBkOWJjZDg2MWQ3ZWFkYjA5YjQxZWVlNmI3MGI5MmRmNmQ0Y2Y5MzMwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODE1MzViZTc5MWYxN2ZjYzRjMDI1OTA4ZDg1NGY4N2I1YTg2MjYzZDI5MTA4NGU3NDM5MzJlNGJlNzU4ODAzYSJ9"
+        },
+        {
+          "resource": "repo://src/worker.rs#L164-L217",
+          "version": "repo-lines-v1:sha256:3e2017145db71de809a6d0d9b28b9ecbc440bd338da5719f893db4da616b3b70:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNzhjMjk1ODIxM2QwYmNjNDBjMjZhZmFlNGVjN2M1MGE5MWE4NjgzMmJlMTVmMjQ2N2UyYWM5MmNlYThhMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZjZlZTI4YzhkNzczMDNiY2ZhOTc4ZTBmOGY0NTZmNDAzZTAzMWRiNzAyMDg4ZWJiNDEzYTFiOTczNDdmNjIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-02T21:14:13.476Z"
+    "at": "2026-12-12T01:08:11.487Z"
   }
 }

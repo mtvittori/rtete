@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:85dc034f3ea5d07998da74de3e264ccddfe47f6f5e967a5d77148ea4cfe6bf90",
+  "pageVersion": "sha256:955ad32eb138154f6416390401d028b642c1bb517edbbd67a55594ade6242085",
   "claims": [
     {
       "id": "claim_792e85258e8b4a0ca7d01bd9afeb848d",
@@ -119,10 +119,158 @@
           "version": "repo-lines-v1:sha256:54db97d00a45a09ecddfe0d25145772d10b919643408f675785f8254ab0611f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjhhNzE0ZmE3YjBiYjg0MjEzZmM1NDgyOGJmMTkxMzFlOGM1OWM4MjhlYTBmMmIzNWRiMWMwOWE5ODIzZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNmI2NGE2N2U0ODQxOTY2Zjk4NjlmZWE2YzgzZWNhZDlmMjY1ZjI0OWNjZWYxMjRjOThjNTQwYzkzZWJkMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlMzI0MTcwYWI4YWZlY2I2YzkzYzRjMjVhZTQyOGI2ODhjZTI0MzQxNzUyNjliOWQxMzA5ZWZjNDlmNzRkNmMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_fd027b8071794d359612ca809fbd9cce",
+      "statement": "The TUI main loop in src/main.rs runs a single tokio::select! over the crossterm EventStream and one response channel, dispatching events to events::handle_event and responses to sync::handle_response; a closed channel or event stream ends the loop. A 500 ms sleep branch, guarded by app.read_mark_pending, exists only so that a read mark deferred by the throttle is sent even when no other event arrives.",
+      "evidence": [
+        {
+          "resource": "repo://src/app.rs#L559-L570",
+          "version": "repo-lines-v1:sha256:868282c759fd9df95028337763d96338b1474f71640ae25564d359dcc712c7c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MjgzYWI5NGE5OGMzNjYzZTk3ZDI1ZTk4NmY4MzZiZmQ0Mzk3OWFmNTMyZDI2NDkwOGM3M2E4Mzk1M2YxMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3M2NmZTQ5ZDU5NzNlOTNiN2VlZjgzYTUzOGIzNjg1MDJlN2RhNWZjYjg1MDM2YTIxOThkZDFkY2RmN2M2NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjMmQ5ZTU3MzM1OWRmNTI2ZWQzZjM4N2VlMzU1ZjA2ODczNjk0MWFiMzVmZTFhOTk5ZmE0MDY2MTFlYmZiNjgifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L176-L191",
+          "version": "repo-lines-v1:sha256:b57b93751d528f9cbbbf79bf515dcc35d9425055bf998654f2fe05bca84adad7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZDNmZWFiYWFlZjllNDQyNDYyYzhiYWIyMmIxMTAzMjZhZDUxYjc3Y2E1ZDZlYmNmMDUxMzI2YWJmMDI5MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzMGFlMmFkMjg1YWZkYTA1MDk1ODg0NGE2NDViNzQ0MDNlZDUxZTBmNzUzZDRhMDdjODI1NDlkNTkzNzRmODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZDgxZmJkZTIwMTBlMDE5ZjhiODU3ZTYzMTcwMzA4YjIyMDYyODczNmE3M2I2ZjI1OTU0NWNiMTUxMDU1NWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eda73a7ecc17479a88d154421932b1a8",
+      "statement": "Every TUI frame is bracketed by graphics calls around the ratatui draw: gfx::sync_begin() before terminal.draw (opening a sixel DECSET 2026 synchronized update) and gfx::observe_frame(done.buffer) immediately after it (recording which cells ratatui rewrote); both are no-ops under the kitty protocol. Image placement then runs gfx::frame_begin, gfx::draw_png per Cmd::Place with gfx::square_fit sizing, gfx::frame_end and gfx::frame_flush.",
+      "evidence": [
+        {
+          "resource": "repo://src/gfx.rs#L161-L216",
+          "version": "repo-lines-v1:sha256:139f0b907b71618af454112ae8018c98ec4a11271aaa5c2a3516bda77b0d400b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNGQxMjUxMjliNWNlNWE2MTljOGY5OTBjOGZhMzQ2ZTE5NmNlNTVjYTdkYjRhNGIwMzQxYzI4MWJmMzI4MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0MTExNzRjZDY3NWQ2OWQ5NGQ1ZjRmMGFhYmYyNTFhM2FlODdjMThmYjQ0OWI3Mjc3N2IxY2Y1NDMxYzEyNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4NjJjYzQ4YWIwMDFhNzE0ODA1ZmNlNjY0YTY5Y2VmMzI3Y2VlNTU3YmQ5N2Q3ZjFiNGViYjMyMjRmNmJmNzgifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L132-L174",
+          "version": "repo-lines-v1:sha256:52147da606a83e2ae17cbe9cbe9d678daddca577a4d896973cc36eda7db911b2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3ZTM0MDkyNDE0MDc1NDY2NmZjZGJhMmZlMTg2ZDk3MmM2NDQ4ZGZjYjVhNjRmNzlkZDU2M2IxNzgwMmNjMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNDc0ZGNlNDA0Y2QzNzZmNjFiNGIzZjA1YmJjMTQ3Njg0MTJhNWJjNGI0MDFmNDdhYWI3YWI0MjY1NDAyMjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2ODU0NzkzYzI2MzI1Mjg3ODY4NDRlNWU1ZTBmYmFmODNkYmI4ZWU4ZGNiZWU5NjM1MmM5YmNkYzg4YWNiNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5YjgxMjIyZWEyMWRmYjVkZDgzNWI0NDI2NTZhNmMwZGMyNDFjY2QyMTE3MGI0ZGFiYWI3ZWUxMTE1YTM3ZmYifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L31-L40",
+          "version": "repo-lines-v1:sha256:af1fce526fd95308352beb962e41637cb0852f017a1f33ae82d61f0c9cbb5edb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZTZiMDczYzJjY2I0Mzk3MjFhZmRiNWJkNzE1MjVmY2Y4OTg5YzQwZTdlYjE3MzI3NDVjNmFjMzI5YTNjZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiZWRkOWUxMDcyOWM5NTAwOTQ5YjBhMTAxZDhmNGZmMjgyZDQ1ZDNiZGM3ZjA3ZmRmMzM0ZmQ5OGIwZWI1OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwMDU2ZGZiYjc0ZmNhYjQ4ODExY2Y2NDUxYTQwMDhhNjI4MzYxOTBjZWVhNmRlZmUxNjAxNWJkMzA2NDBiNzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d78163ff85314c12acded5541ff10f26",
+      "statement": "The TUI does not expose local voice transcription: src/events.rs contains no key binding for Request::Transcribe, and the only caller of App::toggle_transcript is the GUI (src/gui/main.rs Msg::Transcribe, fired by the 'Trascrivi' button in src/gui/ui.rs). The TUI's Ctrl-key set is limited to copy/quit (C), paste (V), edit (E), delete (D), save (O), play (P), copy (Y), reply (R), reactions (T), translate (G) and in-chat search (F).",
+      "evidence": [
+        {
+          "resource": "repo://src/app.rs#L663-L675",
+          "version": "repo-lines-v1:sha256:89624060766ea1714ab366b439767190b932115b935ee14ef8122e487fcb5881:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlOWUwYmQyMWIyNmY0MDdjZWViODFjZTI1MWQ0ZjE1MGExNjY0NzU4NDRlNGFjODMwYmI3NDI2ZDE0MjE5M2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MzI2Mzg0ZTU0Zjk4YjJiYzE1ZTE2MDc5NzAwMWIzNjdlNDU5NDA1ODk4ZmUyZWY5ZGE3ODEyNTkwNGFjYWUifQ"
+        },
+        {
+          "resource": "repo://src/events.rs#L50-L102",
+          "version": "repo-lines-v1:sha256:18e335bda1b4f3ff95757fa569cdba1ab105a350400a19c76fe8b4b73423d02e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NDUwYTVmM2MzZDBkNGVmODk4ZWE5NzI4YzAzZTcyOWRhNDFjOTk0YjExYjVjZDM3Y2ZhOTZkZjFiZTViNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4MTA0N2U0N2FlMWI4ZmE4N2I5YjYyMzUzZGY1ZGU4ZDY3ODY1ZTRjNzFmYzMzMTc3OGI1NWEyYmE4NWY1OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0ZGU3MTViNWM2ODUzY2RhNGZiMTczMzE3ODEzMTMzYmJhYmJjNGIwYzk5ZjFkNmUzNzY0ZTMwZTlhYmZmMWQifQ"
+        },
+        {
+          "resource": "repo://src/gui/main.rs#L1037-L1046",
+          "version": "repo-lines-v1:sha256:8cbf653b946b7f1a21b79ea9013458ce14dbfe09639c0ae8ea79f386096055cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZjQyYjkxOWQ1YjlmNDUwYTBlNzdhNTQ2ZjJlNjYyOGZhM2YxNjVkOTRkYWJmMDFjMTUwOTFiODBhZDFiZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5YTFjZWQ0NWE3ZGNlMjAwMzcxMWY1NDVmMTIzNjkwMmMxYTUyNjEwOTk5NjlmODgyM2JiOWJiYmUyZThmY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0NjBkY2ZlYTE1ODVkN2ZjZWE0YTlmMWNjNzE4YzBmNTdjMmJiMDc2YWEwZGZiZjY3MzQ0M2U1OTY2OWVhMDYifQ"
+        },
+        {
+          "resource": "repo://src/gui/ui.rs#L2109-L2124",
+          "version": "repo-lines-v1:sha256:30ed9e4a4e5f33003cfe8446461cff0a4eb32d5df35a4cbd062facd6b61e5f3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NTU0ZDhkYjY4ZjJjOGY2MTdkNjg2NTllYjUxN2Y2ODE0NmRhZTg3MjkwYzFiOGU3NTA5YzdkNDg1ZDAzNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhZTdiZDU0OGI1YWZiMDk3Yzk5OWY5ZTU3YmJjNTU2MzU5Y2FkMmVjZTMzMDBkODdiYmFmN2I2M2FkYzFjYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmZTEyY2UwNTIwZGFmYThiY2VlMmQwNWE1MmQ3YWVkZTI4NDhkMDY2ZTk0MjM4YzkzOWRjMDcxZDA4YzI0YjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_52fa828502b7405c8ed41e65fe485e4f",
+      "statement": "view::draw_history clears and rebuilds App::mouse_map (screen row to message id, one entry per terminal row of a multi-row image band) and App::link_map (row, column span, URL) each frame, and events::click_select uses those maps on a left click to select the message under the row or open the URL via links::open_external (covering URLs wrapped across several lines); the contact column (view::side_w) is excluded from message selection.",
+      "evidence": [
+        {
+          "resource": "repo://src/events.rs#L464-L492",
+          "version": "repo-lines-v1:sha256:b7698ef63f8ffdd73c9eeb88b46428f7923f914c33bfa2af1b545d36c300bc85:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YzBmYjk3ODZhYzY0ODQ3YjhkNDI4YTgwNWE4ODNiOGVhOThmYWEzMGYxYTdkZTY4MWNjNjY2N2JhNmM0ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0Yjk1MGExMGE1MWM1NTQwMGZlZTc1NmFjNjIwMjQyYzM0ZTJhMjcxNDJhYTgyZThkZTU2OTIxZTNiOTA5OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1NTNlMGVmNTJkMzlhOTNmYTBlMjJjYmE1MTA1MTcxMDVmZDM1YzBmOGNmNTQwNDE3YjczMWI4NTcyMDVmYmMifQ"
+        },
+        {
+          "resource": "repo://src/view.rs#L791-L892",
+          "version": "repo-lines-v1:sha256:f2dd25e10eef63e208cb49863bb208d75faeb3ba2fde9e8072ae896cf757a10b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlODVjMjc4NzZmMWZhMzZmMWM4N2MxOGVlM2NkOGFiYzk1MDhjYjY1ZWJmNGFhMzQ2MTBhOTRlZjlhNzZlOTExIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiOGYyMzhjOWQ1YWZhMTQwZjFkYWE0YzRhMmRiZDIxZTE2ZmRmMDVlZTgyZTE4YWY5ZDg4ZDRmYjA1YWQ3YTZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNDg0NmUwZGQ1YWJmZmY2Y2QyM2ZjM2VlZGVlMjE5NDkwMzczZjI0NGI0OTcxMDg5ZGRlMzE4YjExYTQyNGRhIn0"
+        },
+        {
+          "resource": "repo://src/view.rs#L93-L103",
+          "version": "repo-lines-v1:sha256:5cfdad905fc9871a8fcbe5c161154807da37233103fbc48a2c5f5a2cd8cdef77:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyYWNjMmRlMmQ2MDA2M2JhNTUxZDg1YTA0ZDdmMzY4MzNmNjc5Y2M3NDU4NGRiNDgxZDlkZDJlZTMxZWVkMjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiYWU1MDY1ZWY3MDU1NjgwYWZkYTViNDcxOGZjYzczMGQyMzU3ODRlNzQyODQ4YTY2NzhmZDkzNDE5ODlkOTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e27e3ff6d1f14ec79e166db51e80bb68",
+      "statement": "The TUI main loop compares the current frame's Cmd::Place list (rect coordinates plus file path) with the previous frame's signature and calls app.refresh_preview_queue only when the visible set of placements changed, avoiding re-requests of preview conversions on every redraw.",
+      "evidence": [
+        {
+          "resource": "repo://src/app.rs#L812-L830",
+          "version": "repo-lines-v1:sha256:99b708605e7448469ea782954bcbf0803045ac7cf1360c22f87a218c8ca49ec5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZGQwYzBlNDU5M2FkN2QzMzdiYzc2MzM1NzE3YTE0YzZkNTExMGM5MmNiNDM0MWY1NWRiZGUxNDQ3Zjg1ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L130-L152",
+          "version": "repo-lines-v1:sha256:2cd2288f3a0ddd87fcef005e1adef75f0a771fea9248675112aabedebc3e59f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwN2MyYjAzY2JmMzhiMmQzYmM5NGQ2OWNhNGE5MzViZjdjNDQ2NjU2NzQ0Njg1NmRkMjMzZmUwYjE1MWY0ZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0OGZjNzQ1ZTNlOWZjM2RhMTM3ZDJlNmQ3MmY0OWYzZTZlYTFmYWFiNDQ1YTc0ZjA0ZTYxZDEwNWU4NjY4Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwYTE0N2NhMWJmOWY2NDllNDZiYWU4NGU0ODBmMWI5NGY0MDc3MzhjYWYwZGYzNDdmZDA4MzFhZWExOWY5ZDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_83bb9cf2286e49e495feb979a4399193",
+      "statement": "At startup the TUI runs paths::migrate_old_dirs, i18n::set(i18n::detect()), gfx::startup_detect() (graphics protocol and cell size, before the TUI owns stdin so a terminal query cannot eat the first typed line), and loader::prune_cache() (32 MiB / ~200 files), then creates one unbounded Request channel and one unbounded Response channel before starting the backend.",
+      "evidence": [
+        {
+          "resource": "repo://src/gfx.rs#L5-L8",
+          "version": "repo-lines-v1:sha256:67644862c42cf98e96193ffbf05698a4bb05dcf75f66f452b22369bc360ff1ba:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYThjMDY2MjFjMjk4MjAzNDZmOTY4YmE3YTM2NDJmNDFjMzEyNjJlYTcyNWJmNWEwZWE1ZDc2MTI3MGQ1NWQzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODcwNmNjOTMxZmEzYWMzOWQ1YTljNDE0MjFlYzI3M2NmNmE0NWY1ZTc3ZjlmOTVlYzkxMDc3ZDViOTk5ZTBhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTAxY2JkMzRiMmFkNGZhNzA5OTYyNThhMzJkMjkzMWFmYjcxZGJlNDcyZWY5YWZjZmRmMzRjMmM5ZjNhMjBlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjhjNzJiZjk5NTM5ODA2NmZhNTQxZWY1YzU1NDhkNWUwYmU3ZThkMDU4YmEwNjQyODY4YzM1MjdhY2I5ZjU4MiJ9"
+        },
+        {
+          "resource": "repo://src/loader.rs#L44-L52",
+          "version": "repo-lines-v1:sha256:f60ca673e8f4e29b12af7ce6d1a2e7e2f4aca67e3ce6da48c80410ad9370b53b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzkzMzBiN2NkYTNjMjNmYzM2ZTJmZjkxYWExZGViNzJmNTBkMjkyMGIzN2VhYjI4ZTQ0YmY5NzgyNDI5NDdhYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODhlODk0Zjg2ZGRmMjgxODZlN2I5MDI3ZDNhNjBhNGUxNGQ1YTYzM2I5YmRlYjQ2ZTMxODQ1ZjdmZjU2NDc0YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODkxNTYwMDQ1OTI0YmUxMzRiZDI1MmZhNGNiYWEzMDA3N2UzYTgyY2JjN2FjZWI3MDVkNmIzMjFiYWFlZWExNCJ9"
+        },
+        {
+          "resource": "repo://src/main.rs#L70-L96",
+          "version": "repo-lines-v1:sha256:7ce1b07a0680d0d2d960adeed58e00b9d1d77a17c6c5ca83dfe6db2eaad19940:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExZDA2ZTA0OGNkMjcyNzM4ZDgzN2IwYzBlYzZhYWIwYjAzMTQ1N2U0NzVmZDQ5YWJiY2JhZmM1ZjczYzAyMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3MGQzNzZmMGI4YmRiMjdmZDIwYjUwNTgyNDBlNGRhMzhhMTQ1MjJhYTA5OWI2NGIyZmNkYjljNDlhNzY3MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MTY0MTdiNDBiYTNlYjUyOGQzOTFlODRlMWMwMGVlYzg2YWQwMzU4NjE0ZjY4OTM5MWZlMTRjMThjOTEzODAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eec4ba2466fc42d3aef27b9a75e1fbcd",
+      "statement": "Terminal restore is guaranteed on every exit path: the release profile uses panic = abort (Drop is skipped), so TermGuard's Drop covers normal returns and errors while a panic hook covers panics; both consume the TUI_UP atomic flag via swap so restore_terminal runs exactly once. restore_terminal clears images, shows the cursor, pops keyboard enhancement flags, disables mouse capture and bracketed paste, and leaves raw mode and the alternate screen, each step independent of the others.",
+      "evidence": [
+        {
+          "resource": "repo://Cargo.toml#L54-L59",
+          "version": "repo-lines-v1:sha256:f0b80355cab19f5acd244190e373d51cb32a85c6ff903819cf10992738dcfd8e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYxYjk5MGFkOGY0Mjg0YzM1NGNkOGY5YjZiMWIwZDAxNTY1MDJhYmIwOGFiMjlhYjUwODI0OTRkN2EwNzYwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzUwMTVhOTA3ZDgzNzZiYzNjYzEwM2ZiMmIwZDM4NDVhMTc1MDA4M2E3YmMzMDZkZjQ2ZmQwYjY5YjNmNzhiYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWIwZDgwMWM3MDdjNDBjNDMzN2FkNDRkNDc5ZTBmY2UxODViZjRlMjgxMjdiZDM1ZTQ5MDY5NGU0YmY4OGMwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmEyMWVhYjljNGFhMmYzMTE3YTQ4MjQ1YjdlN2M0ZmFkM2NiOGEyOWEwMmFjNzk2Y2E0Mzg3ZmY5NDgzYmQ1NiJ9"
+        },
+        {
+          "resource": "repo://src/main.rs#L105-L127",
+          "version": "repo-lines-v1:sha256:496482ebf1f34150c7ad8dddf404f00c46641dfdb73ce4eee86fa448fe40ee75:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZDIwYjhjZmY5NjA1YTkyODNkNjBjZjM1ODNhNjAwZGVkZDExZGQ0NmU3MzVhMzQ4ZTE5NjNjNjc2MDM4YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MzQwYjM1MjYxNTg1ZmI1ZGQ4YmRjODExYjYzZTZmYmIyNTQwYjIyYWJkNWQ2MjI1MDA4Mjg1YmE1NTQwN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzYWVlZjc1YzIxMGMyMjk5OTc2ODM0N2QzMjQzNjNhZWFjYzYxNzlhNDc2ZTkyYWRmZDAwY2U2M2NiYzg1NWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OWNlOTYzOWJlYWIxNDk1NzQzYmYzMGNiYjExODRkMDRhMDJiNzBlZGQyZjE5Y2RmNGFmMDk5ZDg0NDBkOGUifQ"
+        },
+        {
+          "resource": "repo://src/term.rs#L11-L50",
+          "version": "repo-lines-v1:sha256:03d4483e1857b10eec0fd5d786ba29cfb5b82232bede50388d3cf30534fcc587:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3ZTlhNDRjM2NmZjU0ZTI0NDhlYjAwOGE3ZTM5MzRlNGRlNTg2YmY3ODFkMDc2ODViZmVmMTExNmYyMGY4MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMmY4YzlhOTRlMjQ5MGYzMzRlMTQwNDU1NDhjODUzOTFiYzFhZWY2NjdhMmViYTdiY2Y5OGZmNjk3ZWFlNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1742770a85f742b2a2dbeee8e995a988",
+      "statement": "Compose input is capped at 4096 characters, reduced to 1024 while a photo or file is pending (Telegram's caption limit), enforced in App::compose_cap and checked in events.rs for both typed characters and pasted text. Moving the message cursor up past the oldest in-memory row sets want_older, and App::request_older turns that into one Request::HistOlder per chat (page of OLDER_PAGE = 60 rows), stopping at RING_CAP = 500 or when a request is already in flight.",
+      "evidence": [
+        {
+          "resource": "repo://src/app.rs#L16-L17",
+          "version": "repo-lines-v1:sha256:4427792e6b3c1509bf62c0db5dd145d05a528444b907003fddf31cd371369d52:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzE4YjY4Mzc5OGYwYmYwNzVhYTNjNTQ2NmRjMWVlYmE2ODE4YjRhMTgwZDhjNzlkNzU2YWIxNzM3NDU0ZTFmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM5NmY2NjIwYWM3MmVmMGYwMzBkNTBiZTBlMmRhNmU1N2FiM2NkMDdhNDIzNGEyYWQxY2FlOTA3YjkxOTE2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmYyNTIxNWVlMzY0ZDM2NzViZTQyMjQ1MjBiMjE5ZmI3MmFlOWU4MGUzMDM4NjBlY2M1ZDM2NjljYzM0NDMxNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2YxOWRjYWM0MjFiMjljNWY5YzA3NTc2MDFkOTYzNzhlNjc3ZTAwZjZlODEzODUzMDE5NjNmZTBhYTkyZjUwNyJ9"
+        },
+        {
+          "resource": "repo://src/app.rs#L262-L270",
+          "version": "repo-lines-v1:sha256:f46dc86fcd156ad0da3ab5467abb4c164352c0bde2e4daa32ff89b2b3beca7eb:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg4MzVhMzhiMmRlNTQwMDE5Zjg2MDI0NTIzNDM4YzJkNGI1NTE5MTVhMDZjNzYyNzhjMTI0N2FmOTIyOTVlOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2E2ZDc5YTNmOGRmZjU5MGQyYmQwMzQ2Mjc3ZWE4MTY5MjUwZTIwYWZmOWNmNGM1MGJjNzYwMjUxOTU3NDQ2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjNiZWNjMDNmY2FiYzQwOTg3NzQ0YTBmMGNlMTg5N2M1ZjRmNjI4YmM5YjA4MjZmMTFiYzI0YWM3NjM0OTYyZiJ9"
+        },
+        {
+          "resource": "repo://src/app.rs#L572-L599",
+          "version": "repo-lines-v1:sha256:007e1a98e8fac893471cc79d3dfd0fc492b40d9349ed2c8f961f5238dd9b3dd9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMDQ3MTM4MTdjMDc1MjgwYzJhMGRjMzk2ZmY4MjE0NDkzYjc2OWM5YTBhNmMyM2FhZWYxZDg5ZGU3M2RhNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0ZGMyZWMwN2MzNmZlNjA2ZjZjNzlmMjBhY2UyMGYwMzhiM2YxYzk3NGQ2YTI0ZWZiOTE3MDk3ZGUxODhjNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5YmQzN2RjY2NlZTgwOWM1MmViZGE0ODc4MmU1YWYxMTAzMTBkYzJjNmFkOGY4Njc1NmIwNjZlNjhmZGNkNjIifQ"
+        },
+        {
+          "resource": "repo://src/events.rs#L220-L228",
+          "version": "repo-lines-v1:sha256:ae200433b1771f402c43f658aa9e3488f8423d9691e10bacf4923824ee57ee52:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTc3NTdkNGQ1MGZjOTkyMWVjY2ViNjMxY2RjYjM5MTg1M2ZlNThiNjhjMjBiMWRkNWVkODdiYjk4NzVmNzQwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGRiMzM5YzE3ZDRjYzU0ZTcwYzRmY2ZlY2I2MTFiYjllN2QzNjNmMjViMThlMDkyM2ExZDMwNmNjOTU5MjRlNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTUwMGQxMDk2MDVkNzI3MjQzYmUwYjNjZTE4YmE3YTk4MjAyMzAzNTc3ODJhMTlkNzg0NWU3Y2RmOTc2N2IwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTQ4ZDQwMDk3M2RmY2RiNGFiN2NiYWFlN2Y5MGY2ZWY1N2M4YTg3Mzc1M2VlYjU2ODZkOTFiZWI3ZmQ1OTBkNSJ9"
+        },
+        {
+          "resource": "repo://src/events.rs#L576-L580",
+          "version": "repo-lines-v1:sha256:fb04eecff6359fa9a1ab411c8c3638fff8ee92fe451d69e8066eec354d4c39ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWY3NDJmYjRlZjhiNGFmYzc2NDRiM2FiNDkxOWUwYTBiMzU1NWYxOWVkY2VhMjAxNGI5MDBmNzU5ZmRkZmFjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzBiNmE1ODMxZjM3MGIzZjRhOGU5ZWMyZWZlN2ViMzIwYjA4OWVlODk4MDI0YzY0MjdiM2YwMDcxY2YyMDI5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTlhNGMyYjZiMzIwYjRmODk3YTkzNDAxZTY0MTY1NzQzYjIyNTgwNTEwNmE2NzY5ZDEyYzVjZjQ3YjY5NzFjNyJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-02T21:14:13.476Z"
+    "at": "2026-12-12T01:08:11.487Z"
   }
 }

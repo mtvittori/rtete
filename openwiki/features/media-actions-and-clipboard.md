@@ -2,14 +2,20 @@
 type: feature
 title: Downloads, playback, clipboard and links
 description: Backend-neutral user actions in Rondine — saving media to Downloads, audio/video playback through an external player, clipboard copy and paste of text, images and files, Telegram link recognition and resolution, and locally stored starred messages.
-tags: [downloads, player, mpv, clipboard, wl-clipboard, arboard, links, starred]
+tags: [downloads, player, mpv, clipboard, wl-clipboard, arboard, links, starred, transcription]
 sources:
   - id: openwiki-source-651d1fb6c9e49916a916ab51
     resource: repo://Cargo.toml
   - id: openwiki-source-9fec9d1af408501c9c455161
     resource: repo://src/app.rs
+  - id: openwiki-source-f92cc81c6861b9d1940a67cc
+    resource: repo://src/asr.rs
   - id: openwiki-source-1317db6898e1cf0daa186e3d
     resource: repo://src/backend/tg/mod.rs
+  - id: openwiki-source-52b2e9fac92c4d8e41db7b04
+    resource: repo://src/backend/tg/worker.rs
+  - id: openwiki-source-0a069b3906143584680c8e59
+    resource: repo://src/backend/wa/worker.rs
   - id: openwiki-source-0cf72d8af742ec949f01473b
     resource: repo://src/clipboard.rs
   - id: openwiki-source-2d54f64140ade8c180921259
@@ -18,10 +24,10 @@ sources:
     resource: repo://src/starred.rs
   - id: openwiki-source-89402e3f86a3a076c01e7039
     resource: repo://src/worker.rs
-generated: { by: "claude-code", at: "2026-11-02T21:14:13.476Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-02T21:14:13.476Z
+    at: 2026-12-12T01:08:11.487Z
 ---
 
 # Downloads, playback, clipboard and links
@@ -64,6 +70,20 @@ its own process (README: "0 extra RAM").
   the old job kills its child (`kill_on_drop` as a safety net), deletes its
   temp file and does *not* send a late "finished" status. A code comment notes
   this replaced killing by PID, which could hit an unrelated reused PID.
+
+## Voice transcription (`worker::transcribe_job`)
+
+Voice messages take the same backend-closure shape: `Request::Transcribe`
+dispatches to `worker::transcribe_job`, whose spawned task first acquires a
+**one-permit `tokio::sync::Semaphore`** ("una alla volta" — transcription is
+CPU-heavy, so jobs queue instead of fighting for cores), then checks that the
+`rondine-asr` program and models exist (`asr::find`, before any network work),
+downloads the voice to `<data>/rondine/tmp/asr-<chat>-<id>.ogg`, runs the
+engine off the async runtime with `tokio::task::spawn_blocking(move || asr.run(&audio))`,
+deletes the temp file and reports the result as
+`Response::Transcribed { peer, id, res }`. Engine internals, recording and
+per-message state live on the dedicated page:
+[Speech recording and transcription](speech-recording-and-transcription.md).
 
 ## Clipboard (`clipboard.rs`)
 

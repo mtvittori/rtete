@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b6f78d0486d8334783e67679ce11ace79096c785c51fd6e623e67e94c61cb227",
+  "pageVersion": "sha256:3047f157aa3ad4ce048f6817921022fe494bcd47e90a61cddd6d8943671fe532",
   "claims": [
     {
       "id": "claim_cde845f4e215457caf0772513cc48847",
@@ -57,7 +57,7 @@
           "version": "repo-lines-v1:sha256:1967785869afca0ce7880a63ca1f446c4a0ea1b8d57a327a7a16afde5842a7c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQzM2FjYjM1NDkwMTFiYTQ4ZjRkNjM3YmI2MDY0NDliYWRjYmNlYmUzODgyZTUyM2I5YzQxZDJmNDE1YmMzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjdiYzViYTExOWZiNzhhZTYxNDkzMTA0MTA1ZjMzYjVhZmFkYTI5ZGI3MDNiYWQwY2U4YTBhNTEzNzU0MDdmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjlmZmNmNzQ3OWU3NWM0MmQxMTcxYmM0ZjkxODJlZWYxYTk5NjMyZGI4NWE4ZTY5MGUxYmI3MTFmOWRmNTFlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTg5ZjJkNzc3NjdkNTYyNjdjY2ZjZTNiOWIzYTYxODZmMDM0MTk2OTM0NGEyZjk2YzAxNTFjMjM3Y2IwZDNlYiJ9"
         },
         {
-          "resource": "repo://src/send.rs#L44-L48",
+          "resource": "repo://src/send.rs#L47-L51",
           "version": "repo-lines-v1:sha256:f4b6ea36bc5053aac5ba8995e10e561bad405e632f7b29cc194ef129f1238bb5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQ2MTNmNmI5MzdhYjQwNzRkYmQ0ZjY5MTIyNDQ4YWI0MDU5NTVkMWZhODg2OGMyZjExMzA3MTQwNjMxZTQ4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBhNThjN2I0ODJmYjcwYmQwOTA5YWM2YTExMTM4ZjdlODE1ZTRhMDhjZTg1ZDRhNzExNzQ5Y2U3MmFkY2JhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjc2YTU0NGNjMDIzZWQ0MDVlM2I5OGI4YTM1NDA5MGZhZDE2ZTllMThkNWVlOWY3YmE2YzNlNzAwNTMwMDlkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzQ5YzE3ODgyZWZjZWNjMmY5YzdiYzNkNTQ4NGI4N2Y1NWIyMmMyNDA3YWQ5ZDY2MDA3NzM3MTIzZDU5ZTA5MiJ9"
         }
       ]
@@ -67,7 +67,7 @@
       "statement": "Environment variables are read as RONDINE_<KEY> with a fallback to the legacy RTETE_<KEY> name.",
       "evidence": [
         {
-          "resource": "repo://src/lib.rs#L23-L29",
+          "resource": "repo://src/lib.rs#L24-L30",
           "version": "repo-lines-v1:sha256:1603a86a5ac616e1169a5cea6134caf738f45a740845c4e9869af3f717655b0b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY0ZWRlYTg0NDRkOGJiODVhZGU2OTYzMTBkMDE4YTg3YjRlZmE1NmJiNDdiYmViZWQ0Yzg1ODU1NWJhY2QyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTZmYjQyNzM2Y2MxNDg4Y2E1NTEzYTAzNTJlMTBlNTU0MDI3ZTUzNTViYzEwMzUxYWYyOTg4ODVkZjFlZTBlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDE5NzU1Mzc4MjAzODNjMjJjZDFlNDBkOWM2OTNjMTYwYjEzMzc5Zjk2NTRiOTA5YTA3YTNiNGFiZWZlZTUyYSJ9"
         }
       ]
@@ -77,8 +77,8 @@
       "statement": "TUI-only modules (events, view, term, gfx, kitty, sixel, styles) are declared inside the TUI binary, not in the shared library.",
       "evidence": [
         {
-          "resource": "repo://src/lib.rs#L6-L18",
-          "version": "repo-lines-v1:sha256:21c91d9c6d5e02509815d07f83d3f7b9de91e10a3b3b7233dc1c57a5945fe16a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5N2JjZTBhNjY5ZDBkNzgwYzE5M2RlNzIwMjFhNmEwMzc0YzhhYmQ1MjQ5ZjQwZWJlNjBkNzM1ZTgyOGIxNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNzg4NDQzZDdmZGM0NzJjYjNlMTkyNGVhMjQzNGYyMTZmYmM1MTlhOGNhOTI3MmVlZjZiZmFhZjYxMmYyODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhNWFkMzYzZmMyMjllOWY2OTllOGRlNWViZTYyZGVkMzk2ZDI2MWZmNTdkMmIzNjc4ODZkOTMxZjg2YjdhMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5YjRkNzViMjMxYjJkZmMxN2NkZGRhODIxODY0YzJiZWQwNDVmODFlYmYwOWU2NDU4ZmIzNzlhNTZmY2ZhYzYifQ"
+          "resource": "repo://src/lib.rs#L6-L19",
+          "version": "repo-lines-v1:sha256:06c5093b247575823751a4307c6cb20cb77092de6a18de8d37b0711c00b2665c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5N2JjZTBhNjY5ZDBkNzgwYzE5M2RlNzIwMjFhNmEwMzc0YzhhYmQ1MjQ5ZjQwZWJlNjBkNzM1ZTgyOGIxNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNzg4NDQzZDdmZGM0NzJjYjNlMTkyNGVhMjQzNGYyMTZmYmM1MTlhOGNhOTI3MmVlZjZiZmFhZjYxMmYyODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhNWFkMzYzZmMyMjllOWY2OTllOGRlNWViZTYyZGVkMzk2ZDI2MWZmNTdkMmIzNjc4ODZkOTMxZjg2YjdhMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5YjRkNzViMjMxYjJkZmMxN2NkZGRhODIxODY0YzJiZWQwNDVmODFlYmYwOWU2NDU4ZmIzNzlhNTZmY2ZhYzYifQ"
         },
         {
           "resource": "repo://src/main.rs#L5-L13",
@@ -99,10 +99,64 @@
           "version": "repo-lines-v1:sha256:c7dfde5020f0ca1b6a1628a2d293b32b18443730a207d02618a49cc7e8062f0f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZDljY2Q1NWVkZjUyZDRmOTI3ZjZiZDgxNzk5MmU2ZTRlYjIxZTczM2Q5MWU5Mjg1NjhjNWIzZjNhMGYxMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ZWM1MDEwNTJmYmE3ODc0YWJlMWJmY2UwZDQ3ZjdkNGMzYjA4ZTA2NWM4YTBmNjVjMjE0YmMzN2I1NjkwNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExZGQ2NGE3MGE2ZjkwY2JiZDAwMWJiYmRmMjlkMTUxMGIyMjhlOWEzNTQ1OWYwNTBlMTFjY2YwN2U3M2ZiMTMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_66f6dd12d62a49d0b1753aa0b16cffee",
+      "statement": "src/asr.rs is a shared library module that drives local speech-to-text via the external rondine-asr program (built from the separate asr/ package): asr::find() locates the executable beside the running binary or on the PATH and requires model.tzf and vad.onnx under paths::data_dir()/asr, while Asr::run() pipes ffmpeg-decoded 16 kHz mono f32 PCM into its stdin and pins the recognition language to the interface language.",
+      "evidence": [
+        {
+          "resource": "repo://src/asr.rs#L1-L29",
+          "version": "repo-lines-v1:sha256:5e499a6c4a8229b6b5362b3f04a4093b26bfb9a0d1d2d7aa7a9dcd55b554f859:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNjA2MmE4OWRmZDk4OTk1NTI0MDNiNWI0YTllZTUxMmU3ZGY1ZGY2ZTEyYjBlNTFmM2ZjMDFlZTAzYzE2ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNTYwOGZhNjQ3YmQ0ODdlYzYxMzM0MWRmOGQ3ZDJiZTIzNTgxN2E5ZWNhODVjNTMxMGY5ZmY5NGNmMjUxNmUifQ"
+        },
+        {
+          "resource": "repo://src/asr.rs#L31-L62",
+          "version": "repo-lines-v1:sha256:1d2f72f058eabeeb470a87b756c532c732fa852e0530a12590b23b077037b4c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMGUxNDhiOTk2MmJhMzc0MGI2OTA3ZDIxYmFiMTQ1NWE1YmUxZTRjOTZjZDJhNzQ5NTBkZTM3ZTA0ODQ0Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/lib.rs#L7-L7",
+          "version": "repo-lines-v1:sha256:70f97a2fc434e5ac551bce05e9f0eb7c1b96f3357fb31d7d04d34e30c25bb35e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBmOTdhMmZjNDM0ZTVhYzU1MWJjZTA1ZTlmMGViN2MxYjk2ZjMzNTdmYjMxZDdkMDRkMzRlMzBjMjViYjM1ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBmOTdhMmZjNDM0ZTVhYzU1MWJjZTA1ZTlmMGViN2MxYjk2ZjMzNTdmYjMxZDdkMDRkMzRlMzBjMjViYjM1ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDA0NmQyMTkwOGMxOTEyNWRmNTQxMjFjNmQ1OWE3ZGNkNmY1ZGZmNDRjMmNlNDI5ZDAxNDAyZDRiNzU4Y2E1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzNkZGZhZTczZWFiN2U0ZjA3NzYyYjllOGU1N2Q3OTM3YzMyODRmN2QzMmRiN2Q2NzZlNmY0MmZhYjQ2ZmMwZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_577221230e05474c936e1fa00de6da8b",
+      "statement": "Both backend workers handle Request::Transcribe through the shared worker::transcribe_job, which serializes transcription behind a static one-slot semaphore, runs the blocking subprocess on tokio spawn_blocking after checking asr::find() before downloading, deletes the temp audio file, and reports the outcome as Response::Transcribed.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/worker.rs#L375-L379",
+          "version": "repo-lines-v1:sha256:0012c21f70c2b5d23fee8258abd59dd2b399b790846eee220f29ae9b18de42c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMxMzg1YzZiZTA0NzlmMzBjNTQwMDJiMDhhMWQ1N2UwYWY5YmYwMjNiNjMzNDBhYzQ2MzJiYzIyZmRmZGQ5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTNmNjNmMzdkYjVkZjQzMjZhNGY4M2JhNWJjNGQ5ODE0ZmU5NTQ4MjEwODgzODllM2I1ODU0MTFjYmJhZGRiMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDRkNzIxOTdlNjNjMTUzOTg2OWQ1ZWYzZmE1MjUyZGQxOGIxNTQxYmFlMDAzMmNlNzNjZGRmZTkzY2Q5NGFhMSJ9"
+        },
+        {
+          "resource": "repo://src/backend/wa/worker.rs#L621-L621",
+          "version": "repo-lines-v1:sha256:f31385c6be0479f30c54002b08a1d57e0af9bf023b63340ac4632bc22fdfdd9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMxMzg1YzZiZTA0NzlmMzBjNTQwMDJiMDhhMWQ1N2UwYWY5YmYwMjNiNjMzNDBhYzQ2MzJiYzIyZmRmZGQ5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMxMzg1YzZiZTA0NzlmMzBjNTQwMDJiMDhhMWQ1N2UwYWY5YmYwMjNiNjMzNDBhYzQ2MzJiYzIyZmRmZGQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDY2MDlhNjk5Yzc4NDVmYWM0YzUzYjA1YTBhYTBjMmQzMjMyOWU4MjI5YjI4MjAwYTQxNWY3MDU4OWQ3ODA1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU0YWI0M2UwNjFjOTJiMTZmMGJiODM0YmUxM2E5ZTc4OTMxMjFhZmQwOWZlOTY1ZDIzYjEyMjA4MjViOTY3YyJ9"
+        },
+        {
+          "resource": "repo://src/worker.rs#L164-L193",
+          "version": "repo-lines-v1:sha256:2dbef70560456d85904fb5fced9000d34d31044b12ae5aa63d6735b001b81318:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNzhjMjk1ODIxM2QwYmNjNDBjMjZhZmFlNGVjN2M1MGE5MWE4NjgzMmJlMTVmMjQ2N2UyYWM5MmNlYThhMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ZWY1N2FhNDhhMThlODc3YTAxOTYwYzE1YWM1ZmIwNmNmOTRmYzc3ZmU0OTYxYWQyNmQ3YWFkN2UzZmJhMjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e81d0d10b1c44a548a136baf5e278ab6",
+      "statement": "The asr/ crate (GPL-3.0 tinyasr) is deliberately kept outside the Rondine binaries: CHIAMATE.md forbids GPL code inside the Rondine binary without discussion, and keeping it a separate process frees its memory when the job ends and prevents a crash in the speech engine from taking down Rondine.",
+      "evidence": [
+        {
+          "resource": "repo://CHIAMATE.md#L26-L27",
+          "version": "repo-lines-v1:sha256:17b1439a8ced942dfdea8fc86bb0afb9cd90f9463d07cb73509e73e586611e93:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYwOWM2NDk5MmMyN2YxY2FjOTIxMWY0MDBmY2RkOTI3ZDIwYWM4N2Q4NzIzNzliZDc0N2NlM2Y4NTI5ZTJkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg3ZjNhYjk3NGQ0ZmRkZjBmNDJlYjQ0OGNjMzhmYzlhYjE0Mzk4YTFiMjNiMGYyN2FiY2U3OWFmMGU4NjgwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGI0ZjMyMWNlMWFkMmJkZjZiY2MxMzMxYzhhNjljMmI4OTU1NDZiYTU0OTA0ZGZjMTBlNzczNzFkNzBjYTg0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTFiNGIxNjc1ZjhlNmQ3YzZhN2E1NmM3N2RhYjg4YjZkYTczMjc1YzI5NTVjZjgzMzgwNTQ2ZGJkNDRhMWE5ZSJ9"
+        },
+        {
+          "resource": "repo://asr/Cargo.toml#L1-L8",
+          "version": "repo-lines-v1:sha256:f894ddd126817850c60e4b68559bd0aef892cc72c30182218f869d5d0d0e710f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTM4ZTgxMjE0YTAyM2I2YzJkMzc0ZGU2OTliZTMzZTA1ZTU5NjljMmVlZTNmN2UyZWU4YTc2MzM5YWNmNzk1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWIwZDBkMWQxMDkwMzY3ZGQ5MGUxMjFmY2YyOTQyZTZmNTY5MjA5NmVjMDJkYTM5ZmViYTMwMWE2OGZlZmY5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTE1ZGE1NDY5YzY5NDg3N2QyMzUzYjIyYjU5NjhkNmJiMDg2MmYzN2QxODkxNGQ1MGNmZTYyMTk4MjlhZTM1ZiJ9"
+        },
+        {
+          "resource": "repo://src/asr.rs#L1-L2",
+          "version": "repo-lines-v1:sha256:3da05c94112181c385cf603f895ec1744dccb3dfbd0390b2b378cfd29001856e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI2MDYyYTg5ZGZkOTg5OTU1MjQwM2I1YjRhOWVlNTEyZTdkZjVkZjZlMTJiMGU1MWYzZmMwMWVlMDNjMTZmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjUyZDQ4MzBiZTBlZTEwMmEwNjZmN2I4MWZjNzcwOTNhM2EzNzU5ODEzYTRlOTM5NDBlZTViNTBiYzA1NGE3ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTI1MWVjNjBhMTM4ZTcyNjJiMDM1OTY4NmE5MWRkNmYxN2RlMGQ3NmNkNGIwOTUyNzFmOTIxYzMyYTM2NjYzZCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-02T21:14:13.476Z"
+    "at": "2026-12-12T01:08:11.487Z"
   }
 }

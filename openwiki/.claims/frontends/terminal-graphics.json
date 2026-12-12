@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b2a0dd697c00bc533a94795470d28abccc6d7f009b214742b3231de027e31a0d",
+  "pageVersion": "sha256:da80a2c061bfa923248069cf5356b115df75f69e8fd26fa03ec8a66a23e27ed2",
   "claims": [
     {
       "id": "claim_9a60443d946f408aa5e55cad6976932b",
@@ -113,10 +113,52 @@
           "version": "repo-lines-v1:sha256:af1fce526fd95308352beb962e41637cb0852f017a1f33ae82d61f0c9cbb5edb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZTZiMDczYzJjY2I0Mzk3MjFhZmRiNWJkNzE1MjVmY2Y4OTg5YzQwZTdlYjE3MzI3NDVjNmFjMzI5YTNjZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiZWRkOWUxMDcyOWM5NTAwOTQ5YjBhMTAxZDhmNGZmMjgyZDQ1ZDNiZGM3ZjA3ZmRmMzM0ZmQ5OGIwZWI1OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwMDU2ZGZiYjc0ZmNhYjQ4ODExY2Y2NDUxYTQwMDhhNjI4MzYxOTBjZWVhNmRlZmUxNjAxNWJkMzA2NDBiNzYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_3d27df656ab74291964661073b067730",
+      "statement": "RONDINE_SCALE (accepted range 0.5–4, default 1.0) is a view-side multiplier applied to the sticker/photo box sizes in view.rs before gfx::square_fit converts them into cell dimensions.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L167-L171",
+          "version": "repo-lines-v1:sha256:da377f02ea0ffe9d8362dcf157afb6437a5ee42d9151dae4f2a5042ac19ed81e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNmNGRlNDYwOWE4MjQ2ZmE1MTUzNmZlZmM1ZDM4NmQ0ODc1ZmE0NTBhYjUxZWVlZWRhOTg4MTZkMzU2OWY3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2M4NzRhZWJjMGM1NmNlNGZiZGUyZTI1MmZlZjE4MWU1MjUwMzQ5NmZmN2I2ZTA4ZjBiOWYyMTBhMzExNGM5ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDRjZGJhMzJkYzJkNmIyZjMxYTJjNmNkODE1MWE1MjllMGFiODUwZGU3MTFhYTgwMzRhMmI4YjkwM2Q3NGQ1YyJ9"
+        },
+        {
+          "resource": "repo://src/view.rs#L36-L52",
+          "version": "repo-lines-v1:sha256:2495685562235baf06331f9e65906aed0c71787104283f029a96db67f866860a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjhhNzE0ZmE3YjBiYjg0MjEzZmM1NDgyOGJmMTkxMzFlOGM1OWM4MjhlYTBmMmIzNWRiMWMwOWE5ODIzZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNmI2NGE2N2U0ODQxOTY2Zjk4NjlmZWE2YzgzZWNhZDlmMjY1ZjI0OWNjZWYxMjRjOThjNTQwYzkzZWJkMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MmY3MGY3MjQ5ODRjNTg3YTIzYWQzYzk2NmMxZDMzM2EzMTg1OGZiYTA1ZjVjNDI0YzZlNDBhOTRmM2Y1MTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e47413034c84aa8935d57090845f29a",
+      "statement": "All terminal-graphics environment knobs are read through rondine::env_var, which accepts either the current RONDINE_<key> name or the legacy RTETE_<key> prefix, so every graphics setting works under both names.",
+      "evidence": [
+        {
+          "resource": "repo://src/gfx.rs#L133-L143",
+          "version": "repo-lines-v1:sha256:98e76e9005e5bdc46f7a3d6235a6a968044ed323b8338a6552fa601abb8049d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5N2Q1NWQwNWJiOGQ5OGYxZjgxZDE1YzE5NjMxNGMxODU1NWViYjNlNGUxYThjMTA1YWMxODZmODNkZDcxZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExYmU5MjBiZjE4NDljYzlkNWQ4NDc5NzhkMDY1NTMyYjNiMzY3OTEwMGQ1ZTE5YzY3MDkxOWQ0ZTE0ZWU1YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyMDkxMGQxYTdmOWNjYTBiMGQ2MWRkY2E1NzRjZDM5YTE4NzA3NGFiMTcwOTg3Mzk0MWM2MzA1NTM4NjM2YTUifQ"
+        },
+        {
+          "resource": "repo://src/lib.rs#L24-L30",
+          "version": "repo-lines-v1:sha256:1603a86a5ac616e1169a5cea6134caf738f45a740845c4e9869af3f717655b0b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY0ZWRlYTg0NDRkOGJiODVhZGU2OTYzMTBkMDE4YTg3YjRlZmE1NmJiNDdiYmViZWQ0Yzg1ODU1NWJhY2QyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTZmYjQyNzM2Y2MxNDg4Y2E1NTEzYTAzNTJlMTBlNTU0MDI3ZTUzNTViYzEwMzUxYWYyOTg4ODVkZjFlZTBlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDE5NzU1Mzc4MjAzODNjMjJjZDFlNDBkOWM2OTNjMTYwYjEzMzc5Zjk2NTRiOTA5YTA3YTNiNGFiZWZlZTUyYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c9e52b96ee0745fd9c0fc8ce76d42fe5",
+      "statement": "Sixel encoding opens the PNG (APNG contributes only its first frame), resizes it with Lanczos3 proportionally to fit cols*cell_w × rows*cell_h pixels, centers it on a transparent canvas so uncovered cells keep the terminal background, and quantises with icy_sixel; failed encodings are cached as None so they are not retried every frame.",
+      "evidence": [
+        {
+          "resource": "repo://src/sixel.rs#L106-L113",
+          "version": "repo-lines-v1:sha256:2e8b458c51b6c19f61aa754c80ab35640dd2c7816acd9637114776a924a8e876:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU0ODU4MjI1NjNhMTQ0OGFlZmFjNTNmNDQ5YzA0MzdmMjA5MWYyYTFkYjU1NjU1OGM1YzgwNTU4MjQ3MGZkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWU5NTVhN2MwMTM3ZTU5ZDJkNDAyMGVmM2I5MTZjMDliNzUwYjE4YjM0NzFlNWMwNWFiOWFlYTcxYzQ1ODlkMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWJhYzdhZDRhZDZhZjg3N2U4NmE1Y2JlMTZlZGY5YTcyOGU4MDE4YzA5ZTc0ZTk2OGZjYjhjYzNlZDgwMzJhMSJ9"
+        },
+        {
+          "resource": "repo://src/sixel.rs#L323-L365",
+          "version": "repo-lines-v1:sha256:fac0d708a72e30f9ec2c144732bb14510c0fbe0575402796557a3b84457d3f84:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MWYwOTg5NjZhMGY5ZmYzOTdiZGE4MWY3Nzk4NjAwMTE0MmZlYjk0ZmUzOGZiM2E2NzljOTJhOTFmODFhMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2OGJkMTg4NTI5NWUwMTQ0Y2ZmYjdiMTU2YTMyN2JhNGVlYzU2YzA4NGU2Mjk0MzI5MDNmOTBkODk2ZTM4MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMWY1ZWEwYzAzNjNkODBlMGRjY2Q0MTJkNjFhY2I3MGQ1NThiNWI1NDhmZDRlOGE0NjJmZWM1MjBjNjg2NTMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-02T21:14:13.476Z"
+    "at": "2026-12-12T01:08:11.487Z"
   }
 }

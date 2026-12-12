@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-02T21:21:44.218Z",
+  "updatedAt": "2026-12-12T01:32:29.885Z",
   "command": "update",
-  "gitHead": "c47a0cdcd1d2ff1a05295dbca36fd820d4fcf8c5",
-  "model": "host-agent/claude",
+  "gitHead": "23cab723bc46d2df2346ab3e687f1ce1c015b910",
+  "model": "qwen/qwen4-35b-a3b",
   "status": "complete",
   "language": "en"
 }
