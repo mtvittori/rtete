@@ -4,20 +4,30 @@ title: Quickstart
 description: Entry point to the Rondine wiki — what the project is, how to build and run the TUI and GUI with Telegram and WhatsApp, first-run login, and a task-routing map to every other page.
 tags: [quickstart, overview, build, run, navigation]
 sources:
+  - id: openwiki-source-77655b7d96e344f0b3bb218a
+    resource: repo://asr/Cargo.toml
+  - id: openwiki-source-5ddd9c8540d60eb647ee85c9
+    resource: repo://asr/install.sh
   - id: openwiki-source-651d1fb6c9e49916a916ab51
     resource: repo://Cargo.toml
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-f92cc81c6861b9d1940a67cc
+    resource: repo://src/asr.rs
   - id: openwiki-source-f8b6ed185c6e26f9b0242389
     resource: repo://src/backend/wa/mod.rs
   - id: openwiki-source-f985e52353b94464277d2b2d
     resource: repo://src/gui/main.rs
+  - id: openwiki-source-1625d90af853e67e97811584
+    resource: repo://src/gui/rec.rs
   - id: openwiki-source-ed8bf05e307c6278442542c2
     resource: repo://src/lib.rs
-generated: { by: "claude-code", at: "2026-11-02T21:14:13.476Z" }
+  - id: openwiki-source-89402e3f86a3a076c01e7039
+    resource: repo://src/worker.rs
+generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-02T21:14:13.476Z
+    at: 2026-12-12T01:08:11.487Z
 ---
 
 # Quickstart
@@ -31,7 +41,8 @@ macOS and Windows:
   protocol;
 - two frontends over one shared core: a **ratatui TUI** (`rondine`) with real
   images via the kitty graphics protocol or sixel, and an **iced GUI**
-  (`rondine-gui`).
+  (`rondine-gui`) with voice-message recording and fully local speech
+  transcription (via the separate GPL `asr/` side-car program);
 
 The UI is in Italian and English; source code comments and the README are in
 Italian.
@@ -55,9 +66,19 @@ target/release/rondine-gui --whatsapp     # or -w: WhatsApp-only instance
 ```
 
 Only a stable Rust toolchain is required. Optional runtime tools: `mpv` or
-`ffplay` (playback), `wl-clipboard` (Linux clipboard), `notify-send` (GUI
-notifications), a kitty-protocol or sixel terminal for TUI images. Details:
+`ffplay` (playback), `ffmpeg` (voice recording and ASR audio decode),
+`wl-clipboard` (Linux clipboard), `notify-send` (GUI notifications), a
+kitty-protocol or sixel terminal for TUI images. Details:
 [Build, features and platforms](operations/build-and-platforms.md).
+
+To enable **local transcription** of voice messages, one-time set up the
+separate `asr/` crate with its installer — it builds `rondine-asr` into
+`~/.local/bin` and downloads the tinyasr language model and VAD model into
+`~/.local/share/rondine/asr`:
+
+```sh
+asr/install.sh
+```
 
 ## First run
 
@@ -83,6 +104,8 @@ notifications), a kitty-protocol or sixel terminal for TUI images. Details:
 | change the desktop app, environments, settings, themes, notifications | [Desktop GUI](frontends/gui.md) |
 | change how media is downloaded, converted or cached | [Media cache and conversion](concepts/media-cache-and-conversion.md) |
 | find a file on disk or change permissions/migration | [On-disk storage and paths](concepts/storage-and-paths.md) |
+| record a voice message or fix the microphone/recording flow | [Voice recording and local transcription](features/speech-recording-and-transcription.md) |
+| set up or debug local transcription (`asr/`, `rondine-asr`, models) | [Voice recording and local transcription](features/speech-recording-and-transcription.md) |
 | work on message translation (DeepL / OpenAI-compatible) | [Message translation](features/translation.md) |
 | add or fix UI strings or a new UI language | [Interface languages (i18n)](features/i18n.md) |
 | work on saving, playback, clipboard, Telegram links, stars | [Downloads, playback, clipboard and links](features/media-actions-and-clipboard.md) |
@@ -98,3 +121,7 @@ notifications), a kitty-protocol or sixel terminal for TUI images. Details:
   `cargo test` fails.
 - Secrets (credentials, sessions, translation keys) live in 0700 directories
   and 0600 files.
+- Speech stays local and separate: recording pipes microphone audio through
+  ffmpeg (a broken pipe silences the mic if Rondine dies), and transcription
+  runs the GPL `rondine-asr` program as a subprocess, one transcription at a
+  time — so its memory is freed and a crash cannot take Rondine down.

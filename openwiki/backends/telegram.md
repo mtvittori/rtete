@@ -14,10 +14,10 @@ sources:
     resource: repo://src/gui/net.rs
   - id: openwiki-source-514af1f9d4353b80cbbf634c
     resource: repo://src/paths.rs
-generated: { by: "claude-code", at: "2026-10-27T16:14:44.132Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-02T21:14:13.476Z
+    at: 2026-12-12T01:08:11.487Z
 ---
 
 # Telegram backend (grammers)
@@ -108,9 +108,13 @@ request channel and spawns one task per request so network calls overlap:
 
 - `Conv` and `Avatar` share a `Semaphore(2)` — conversions keep RAM flat and
   the burst of avatar downloads at startup does not saturate the network.
+  Before converting, a `Conv` whose media is a GIF-without-mp4 in cache
+  (`wants_gif_file`) downloads the mp4 first.
 - `Translate` uses a `Semaphore(3)` via the shared `worker::translate_job`.
 - `Play` goes through a single `Player` owned by the dispatcher loop (a new
-  playback stops the previous one); `Save` uses `worker::save_job`.
+  playback stops the previous one); `Save` uses `worker::save_job`;
+  `Transcribe` uses `worker::transcribe_job` with `download_media_to` as the
+  download hook.
 - `Hist` loads `MAX_HISTORY` (60) messages, `HistOlder` loads `OLDER_PAGE` (60)
   before an id, `Quoted` loads by id; errors are returned, not swallowed.
 - `MarkRead`, `Presence` (`account.updateStatus`) and `Typing`
@@ -119,8 +123,17 @@ request channel and spawns one task per request so network calls overlap:
 
 `send_job` handles each `SendKind`: text, sticker, clipboard photo (temp file
 deleted after a successful upload), file (photo if PNG/JPEG, otherwise
-document) and `EditText`, which returns a synthetic local row with `date = 0`
-that `App::replace_row` merges with the original.
+document), `Voice` (sent via `send_voice` as `audio/ogg` with the
+`DocumentAttributeAudio` voice flag, duration and resampled 100-step waveform —
+deliberately without a file name so it does not look like a music track — temp
+file deleted after upload), and `EditText`, which returns a synthetic local row
+with `date = 0` that `App::replace_row` merges with the original.
+
+Sticker sets are fetched on demand: `Request::Sets` lists installed sets and
+`Request::SetDocs` loads one set by `short_name` (`GetStickerSet`) or the
+account's faved/recent stickers (`GetFavedStickers` / `GetRecentStickers` via
+`fetch_special_docs`); failures are returned instead of caching an empty list,
+so the grid retries after the backoff.
 
 Chat-level operations map to raw TL calls in `tg/mod.rs`:
 `ChatAction::Archive` → `folders.editPeerFolders` (folder 1),
@@ -131,13 +144,30 @@ with `mute_until = i32::MAX` for "forever", `MarkUnread` →
 history, and clears private chats (optionally `revoke` for both sides) by
 looping `messages.deleteHistory` until `offset <= 0`.
 
+## Voice transcription
+
+Voice messages are transcribed locally, not by Telegram's Premium server-side
+transcription: `Request::Transcribe` goes through `worker::transcribe_job`
+(which runs one transcription at a time through a `Semaphore(1)` gate), which
+first locates the local engine (`asr::find`), downloads the voice into a tmp
+file via `download_media_to`, pipes it through `ffmpeg` (mono 16 kHz f32le) into
+the `rondine-asr` program, and posts the result as
+`Response::Transcribed` — the same `Request`/`Response` channel as every other
+backend job. `asr::find` looks for `rondine-asr` next to the binary or in the
+PATH and requires `model.tzf` and `vad.onnx` under `<data>/rondine/asr`,
+otherwise transcription reports it is not installed. See the local-ASR docs for
+the engine itself.
+
 ## Media download
 
 `fetch_raw` downloads the original into the asset cache once
-(`loader::cache_raw(key, ext)`); for videos it downloads only the largest
-thumbnail as JPEG. The [media cache](../concepts/media-cache-and-conversion.md)
-then converts it to PNG. `download_media_to` writes to a caller-supplied path
-(used by save and playback).
+(`loader::cache_raw(key, ext)`). Exceptions: a GIF-with-mp4 (document with
+`video/` mime, small enough for `GIF_MAX_BYTES`) downloads the full mp4 so it
+can animate, and any other video downloads only its largest thumbnail as JPEG
+(the static preview comes from the first frame). The
+[media cache](../concepts/media-cache-and-conversion.md) then converts it to
+PNG. `download_media_to` writes to a caller-supplied path (used by save,
+playback and transcription).
 
 ## Live updates (`tg/live.rs`)
 

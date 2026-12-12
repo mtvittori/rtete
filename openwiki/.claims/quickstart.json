@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f42dc296341900eef22a8592e1ddf5d13d83d73ce985860d29578f3ae8007a50",
+  "pageVersion": "sha256:886fd615120e1ec320da1c4b39629ca6ddf68a61b2acff8d382d6117b8e340bd",
   "claims": [
     {
       "id": "claim_b08659c314804efb95a3018077df22f6",
@@ -43,7 +43,7 @@
       "statement": "rondine-gui accepts --telegram/-t and --whatsapp/-w to run single-service instances.",
       "evidence": [
         {
-          "resource": "repo://src/gui/main.rs#L338-L345",
+          "resource": "repo://src/gui/main.rs#L435-L442",
           "version": "repo-lines-v1:sha256:6cb447eaa9e0ec5871fb0af6f38f048a4491645fd7f88f0377b17b8ad0e544db:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWY4NDcwMTg4ZDNhNzRhNzZhYmI2OWYyYzI4N2RiYTg0ZjY1N2YxM2M5ZWJkYWZlZTA1ZDA2OGQ5MzZlOWFkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzAwODZiNDAwNDU2ZTYxZTNjODU5NjQzY2E1MGY2YTdmMjUyMjlmMDE1N2E2NjI4YjBlNGNiYjNhMGFiOTY1NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzIxNmNlZWMyMGEzMGNhNjJhN2E0ZjA5Mjg5NDUxM2Q3MThjYzc3ZTMwOGRkZWNhYWNhYjg2ZWMxZDM5OGJhNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGNmZGNkNDhlMTNhZDdmNmNlYTRiMzRjZDY3MmYxOTZlOTg5ZjAyNDdlOGM2ODc5NzIyODVkMzg2MGNhYjQ2YyJ9"
         }
       ]
@@ -57,14 +57,68 @@
           "version": "repo-lines-v1:sha256:95024c78ccd35a7275ee73d6bbd274b8cf0de8fce2089f592186fb054c4fa8c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MGVkZGRhODg2ODE0NWZkMjBlYTc5OGVkNTExYzlmYjJkMGM2MjQyY2RkOTNhYzNkNGJkNTBkMDc5Yjc0YmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjZWI4MWQyMDdiZWUyNDI5OTdkYTU4NmNjNjU4OTRhZTRhM2Q5ZTIwOWZjOWM1ZTFjMTMzYmU2M2UzOTA4ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2NjczOTYzNTY3NTI2MTM5YmFhOTY5MzYzYjc4NjBiMDc3YTdlN2U5NmNjYWM3ZWYyY2FmZDI5ZjFkNjgyYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlNmY3ZDk5MTljZWYzOGU5NDBjNWVjMWJhYWQzMWIyZjMzZGQ2ODVkYjRkMTAwZDU4ZTRlOTMzM2VmZDEyZDYifQ"
         },
         {
-          "resource": "repo://src/backend/wa/mod.rs#L387-L395",
+          "resource": "repo://src/backend/wa/mod.rs#L432-L440",
           "version": "repo-lines-v1:sha256:7fb0d2e2f2f92bf7b7c4b6c2f7d1b51d7eceb1cbf3cb0b578bf92b34dabdd5d8:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGY1NmRjODZjYTk0ODU1NTExY2I1MzMwMzEzZDM2NTk5MzBhYTQ5NDMyMzA5ZjdmZGMyODllNjI1YTkyMTQ1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2Y4MmRkZjMxM2RmYzI0ZDc4MjBhODE3NTA3OTJkMGYyODcwMjk0NGQxZWYzY2NlMWMyZDA1NzdhY2UxMzRlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjc5NjAzMzcyNmIxY2IxZjNkODJkNTkwNzIzYWQ5YmQzODQ0NTliZGYxNTBjNmNlNDBmMzk0YTNmMWQwYzYyNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c765882081f24f368d1f3be441da1f36",
+      "statement": "Voice-message recording in the GUI runs ffmpeg against the default PipeWire/PulseAudio microphone and writes a temporary Ogg/Opus file; the audio travels through a pipe so that if Rondine exits (even abnormally) the pipe breaks and the microphone stops on its own.",
+      "evidence": [
+        {
+          "resource": "repo://src/gui/rec.rs#L1-L55",
+          "version": "repo-lines-v1:sha256:45544d0fb0a50481846cd336c8d60c88c479e1c632c3d72de1d21212a54b9c25:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNzY0NGY2YzEyMWZjNDgwOTAxZDExNGY5NWZhNmNkYmI0YTNjMGMzNWEwNDZlZTYwMDhkYjZjNjljNWVmMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ZGE3NjE4YzI4YTI5YTY0NDljMTM3NDg0NGFkYzI1MDZiNTdlZTViYWE4MjM4NmJlMGVjZDZhMGMyNmE4M2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_68159eda3e374fb7b868c4c592a44fd3",
+      "statement": "The `asr/` side-car crate builds `rondine-asr` as a separate GPL-3.0-or-later program (not a library linked into Rondine) that runs the tinyasr engine, so its memory is freed when the job ends and a crash cannot take Rondine down; `asr/install.sh` builds it into `~/.local/bin` and downloads the sha256-verified tinyasr language model (`model.tzf`) and VAD model (`vad.onnx`) into `~/.local/share/rondine/asr`.",
+      "evidence": [
+        {
+          "resource": "repo://asr/Cargo.toml#L1-L14",
+          "version": "repo-lines-v1:sha256:df6adaf9ca2fb964a8b2033797162fae9aab2cbf4d4785bd1ab79720312376de:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzOGU4MTIxNGEwMjNiNmMyZDM3NGRlNjk5YmUzM2UwNWU1OTY5YzJlZWUzZjdlMmVlOGE3NjMzOWFjZjc5NWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjMDcxOWIyOTNkOTUyNTFkNThkM2U2MzgzZTg0YThjZDI1NWNkMzY1Yzk0YzBiZmJlYjUxNDA4NjViOGIxOWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3OTllYzhmMjZjYjcyZWMwYjc0ZTg3NTMwMTYzMTQ2OWMzY2I0ZjZiYjc4YmE0ZWMzOGNmNzM0MGI5YmRkYWUifQ"
+        },
+        {
+          "resource": "repo://asr/install.sh#L1-L22",
+          "version": "repo-lines-v1:sha256:65bd039e4c2a6e22ac48521548015b31d01a4a1550af967801693033f07934be:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MDc2ZDNkMjhkMjFlMDIwMTJiMjBlYWY3ZGJmNzU0MDlhNjI3NzEzNDQzOTAyNWYyODJlMzY4ZTMzMDVhYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZjNmYmQ0OWRmNTk1NjQ5ZDg4ZWM4OTM1NTViYWJiNDYwYTZmYjRiNDM0Mzk5ZDRjZDA1ZWIzYzNlYjZiZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c31ce98bdcb4cfe881e60dda191d004",
+      "statement": "`src/asr.rs::find` locates the `rondine-asr` binary beside the Rondine executable or in PATH, and requires both `model.tzf` and `vad.onnx` in the data directory; if the program or models are missing it fails with a message pointing at `asr/install.sh`.",
+      "evidence": [
+        {
+          "resource": "repo://src/asr.rs#L16-L29",
+          "version": "repo-lines-v1:sha256:6e6c3f6604d2c27e676fad6104a64c831b9168406b4cf97576c65a8f7504cbd6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZDg3OGM1MTcxYjI5NzkwNmY4MzQ3NjIxM2YyYTNkYTQ5NDZhOTFhNDE1YmRmNzNmZTk5MjAzMzE2NGFhNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiNDMyMjlmMWZhMmQ0OWIyYTM2MDdkNTkyZTk1MzdhNDQ0M2RjZTVjNzQ1Yzk3YzNkYmVmYmZiZDQyZWZkYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNTYwOGZhNjQ3YmQ0ODdlYzYxMzM0MWRmOGQ3ZDJiZTIzNTgxN2E5ZWNhODVjNTMxMGY5ZmY5NGNmMjUxNmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e1b75c49a8146599cdf31df54c53356",
+      "statement": "Local transcription decodes audio with ffmpeg to 16 kHz mono f32 PCM (`-vn -ac 1 -ar 16000 -f f32le pipe:1`) and pipes it into `rondine-asr`, passing the interface language (`it` or `en`) as the recognition language.",
+      "evidence": [
+        {
+          "resource": "repo://src/asr.rs#L34-L57",
+          "version": "repo-lines-v1:sha256:77b0318a5d48ae7d5a3f1c76e70761ebf87f238af72297399c27c4d3e62a12c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZjM4YzY3ZWNhOTc4NzhhMjQyMjhhZDM5MzJmZDQxNTgxMTc5ZGRjZmI1OGY2ZDg3NDc0ODc2MjlhYzJjODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZTM3MWQzMTgzN2YyYmVmZjg1MzdiY2Y4MWU1ZDMxNzFkZGQ5MDIyMDM3YzlhZTRkODdiOGJmNzNhNGVlYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0MDg4OTg3ZjQ5Nzg0MjBiOWUzOTEyM2ZjZDc0OWYyNjYyYjM1NjY0NDI3ZTcxNTcwMTg3NjJkYmRkOGYyNWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e23b3b05f1e4fbc96246c0550fe145d",
+      "statement": "`worker::transcribe_job` gates transcription behind a one-permit static Semaphore (one at a time because the engine already uses multiple cores), checks `asr::find` before downloading, downloads the voice message into a temporary `asr-<peer>-<id>.ogg`, runs the ASR in spawn_blocking, removes the temp file, and reports the result as `Response::Transcribed`.",
+      "evidence": [
+        {
+          "resource": "repo://src/worker.rs#L164-L193",
+          "version": "repo-lines-v1:sha256:2dbef70560456d85904fb5fced9000d34d31044b12ae5aa63d6735b001b81318:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNzhjMjk1ODIxM2QwYmNjNDBjMjZhZmFlNGVjN2M1MGE5MWE4NjgzMmJlMTVmMjQ2N2UyYWM5MmNlYThhMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ZWY1N2FhNDhhMThlODc3YTAxOTYwYzE1YWM1ZmIwNmNmOTRmYzc3ZmU0OTYxYWQyNmQ3YWFkN2UzZmJhMjcifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-02T21:14:13.476Z"
+    "at": "2026-12-12T01:08:11.487Z"
   }
 }

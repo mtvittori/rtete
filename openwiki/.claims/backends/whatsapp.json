@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b4d20548b7be440e3115fda75350959d61c6c3fbe0fa63a53f1be02f1f160f56",
+  "pageVersion": "sha256:1b7d8a211f534bed0d68c0bea7a5e82478c5542f4cda8421e6004de1264f79d9",
   "claims": [
     {
       "id": "claim_5cb8692ae44448d799d916645812f11c",
       "statement": "start_with opens the local Store and the whatsapp.db session under <data>/rondine/whatsapp, supports QR or 8-character pair-code linking, waits for the first Connected event, then starts the dispatcher and returns stored dialogs and the push name.",
       "evidence": [
         {
-          "resource": "repo://src/backend/wa/mod.rs#L387-L459",
+          "resource": "repo://src/backend/wa/mod.rs#L432-L504",
           "version": "repo-lines-v1:sha256:19a208a3b940daba1cd1cfeaf3bfd9dabeed0407ef3419a7aff92379318d87dc:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmNTZkYzg2Y2E5NDg1NTUxMWNiNTMzMDMxM2QzNjU5OTMwYWE0OTQzMjMwOWY3ZmRjMjg5ZTYyNWE5MjE0NTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmODJkZGYzMTNkZmMyNGQ3ODIwYTgxNzUwNzkyZDBmMjg3MDI5NDRkMWVmM2NjZTFjMmQwNTc3YWNlMTM0ZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
         }
       ]
@@ -17,7 +17,7 @@
       "statement": "has_session() reports an existing WhatsApp link solely by the presence of whatsapp/whatsapp.db.",
       "evidence": [
         {
-          "resource": "repo://src/backend/wa/mod.rs#L368-L371",
+          "resource": "repo://src/backend/wa/mod.rs#L413-L416",
           "version": "repo-lines-v1:sha256:b184aa112cd06e62f93aa4081747dcf50a5104e6d19ff6145b99e5af2d07fa02:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODlhZjkwNjJiOWU1MzU2ODE3NDhhMzQzYjk2ZTA5ODNmOTIzZmJkYmViYmRmZWZmNjhkYmJlZmRhN2IzOTNmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjA2M2M0ZDFhZjhjZDg5YmIwYmRkNzY1N2ZmY2JmNjgwNmE2MTBkNzlkNmM4ZDRjMzA3YzI0MWRmMzkwMDUyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWJjOTdjZDYyOGFmMDE4NzFlNjI2NmM1MTBmNDJiOWNkOWY3NGQwZDExYTI4NGY1NjIyNjUzZWI3NDQ3ZWRiNSJ9"
         }
       ]
@@ -147,7 +147,7 @@
       "statement": "Deleting a WhatsApp message keeps the row and re-emits it as an edited 'deleted' message.",
       "evidence": [
         {
-          "resource": "repo://src/backend/wa/worker.rs#L509-L526",
+          "resource": "repo://src/backend/wa/worker.rs#L558-L575",
           "version": "repo-lines-v1:sha256:ad8b7e48b85b2b44c28d03e31ebb9eaa653cfd498214faf8cb43348805102efc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiN2ViMjEzZGZmYTc4Y2JkODM0N2UzM2I4YTA4OTZiYzE3YmE3YTUxOGFlZGMzODc1NmIzYWUzYmU5MDkxZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiNzVlZDZjM2ZiMzFhM2NmYWVhYjk2NDkzY2I1MGQwOTI3ODI1MzE5NzY3YmY3MjBmMzFlMmRmYzhlNmQyMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiMTc3MDhmNjI0YThlMDMyMWYzODZlYzZkYjI1Yjk5YmQ0ZjI5YWJlNDAzZGFlYjE0YmUxYjhlNDYxZmI1YTEifQ"
         }
       ]
@@ -157,28 +157,112 @@
       "statement": "WhatsApp video previews use the JPEG thumbnail embedded in the message rather than downloading the video.",
       "evidence": [
         {
-          "resource": "repo://src/backend/wa/mod.rs#L270-L285",
+          "resource": "repo://src/backend/wa/mod.rs#L285-L300",
           "version": "repo-lines-v1:sha256:fa0491f1203b46c636dd67b2483360f9215797a7738e2a21c9b9631f127a9990:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNzc3OTUxNzA3NWY5ZWNkZWJiODRlODQ1ZDYwZWViNGM2YWI5ZmUxNzA3MzE4MDQ4NjNiZDNhNjhjYTI0YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMDVjMDFiNjc3ZDlkMWQzY2U0MDhjNGVmODc4ZTAwZTY2NjNmNjAzYzJmMmY2YzIxMjJlNGNkMDZmMWM3MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0NjVlYTI1OWNlYjMzODA3NDc2YjIyMTFjMzQ1ODA5MjFiY2I3MGQxZGE5NWNiNmRkYjA1NzA1NmFjNmU2ZGUifQ"
         }
       ]
     },
     {
       "id": "claim_e2e34bb2a1e2436bb87adb3834b1cd39",
-      "statement": "The README lists forwarding, blocking, chat deletion and GUI as missing for WhatsApp, but the dispatcher implements Forward, Block and DeleteChat.",
+      "statement": "The README lists forwarding, blocking, chat deletion, profile photo and the GUI as missing for WhatsApp, but wa/worker.rs implements Forward, Block, DeleteChat and ProfilePhoto (and the GUI has a full WhatsApp environment), so the source is authoritative.",
       "evidence": [
         {
           "resource": "repo://README.md#L155-L161",
           "version": "repo-lines-v1:sha256:b5a9e6238b540a65fa61107da0570b70d6da72856c57b519f2e36f00e04cf842:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDI0YzA1NDAxMDFjMTExZTJjMTM3YWFiMTUwNWM2ZDhiMzRjYTI4ZmM4OGZkYjIyNjU5MmMwMzBjYmZjMzU1NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDE5M2M2ODA4MTEwZDBmYTFkYzllZWJiZTlhNDhmNDdiNWFmYWMzZWU5ZGE5ZTIyYWZiMzhlYzljN2E4Y2RmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjU0ZWYzMDk5ODEzYzU3MjAwNjVkNDY3MzZhMDZiNDk5M2YxZjQwYjI0NGYwZGU1ODY0MTY0YzdiOWFiYWI3ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWJmNmQ4OGE3MmVkYWRmNTFhNGY4MWE3ZTcyODczYjEzYzYxYzNmYTFhZWY1OGIzZWQyNDdiMmI2ZGRlZWNhOCJ9"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L590-L607",
-          "version": "repo-lines-v1:sha256:f93b61dea00b92a2bc99642d6ae2605dc997ac3c5408faa9a44d8990b1ac3bff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmN2MxYmVkYzEyZGM4YTY4NzBlZWYzZWE3YWVkYTNhYTE2ZTQ2YTAzZTUzMDJiODZlNjVmYzBjZTlkMmIxNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxYzhlOGVlOTY2MDBjMTA3MTk3M2UxMjFhZDljODVlNzBmZWVlYjBiZjRlMGZjM2Q2YjA0MWRjZTZiZmU0MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5M2YxMWI3ZDJjN2EzYjI2YWUzMmI4MDI2NWM0NjYxM2ZiZWVhZWZmZTg0ZjYyOGM1YTk2ZjhlNDBmYTM3YmEifQ"
+          "resource": "repo://src/backend/wa/worker.rs#L658-L685",
+          "version": "repo-lines-v1:sha256:7ca903718d619ecc9c637026b6c087b1ec339171503110f79136b2eea649125d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmN2MxYmVkYzEyZGM4YTY4NzBlZWYzZWE3YWVkYTNhYTE2ZTQ2YTAzZTUzMDJiODZlNjVmYzBjZTlkMmIxNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxYzhlOGVlOTY2MDBjMTA3MTk3M2UxMjFhZDljODVlNzBmZWVlYjBiZjRlMGZjM2Q2YjA0MWRjZTZiZmU0MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMDliMWRkYjQ3OTQxYzE3ZDY0YzhiNjFiMWQ5YzA5OTdjNzRhMmY2NDUzYTliYTNkMGFhN2MwMWMzZGFmYzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_32fc906b882e48ceb0fbd920fefa41ee",
+      "statement": "Every outgoing WhatsApp message is archived locally right after send via Wa::keep_sent: the sent protobuf is stored under the server-assigned WhatsApp id, falling back to the live server echo when the message already arrived as an incoming duplicate, and SendDone::New returns the resulting row. Re-sending a sticker clones the original sticker_message so the file already on WhatsApp's CDN is reused instead of re-uploaded.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/wa/worker.rs#L216-L229",
+          "version": "repo-lines-v1:sha256:40365f59edab006560b1686b5fc59e3e726056596fe0d4d861a71107d0ab3e60:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZTQzNDFjYTkwYjVlMTJhYWExOTc5YTc3OGJhNmJlZTNmYjZiMzFhMzRkYzRmMTc1YWM5ODBkOWUzMDE3MmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhNzdlNzE2OTExN2Y1MjQwYzExMDVlOTQwNDU1NDdhYTc3MzlhNzc0YzUxOTAyNDUyZWM5NzJkNDJiM2Y4NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzNDViNDVhNzQyMzE2NGU0NWRhYTA0YzkwNjBkNWNhNTQ2ZjJmYWZiMGQ2MzljYzA0YzI4NGQ5YjVlOTdiNWYifQ"
+        },
+        {
+          "resource": "repo://src/backend/wa/worker.rs#L273-L285",
+          "version": "repo-lines-v1:sha256:6c089df90abd69ae61014657c0e61574395a50b3350e8d6bd144f8a9a2819dcb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhODUzNzRlOWRkNjg3NTY4M2EzNzkwMGEwZTllMDNhNzA0MDljYWExYThkYmRmNTdmYWU0MjQ0MjI0Y2UxOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5YTBhMGZkMzkyMzkyOWFhZjdiYzQ5MWNhYzAyYzJlMTBkM2VjNmM5ZTQ2YjY5NjY4ZDMxODUwNzVmMDgxZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkNjlmYjZjMmIzNzFkNWZlMzczMjk3MGY0OWZlNTY4ZGFiZDFlODM2MmRlZTY3MWE0MWI4ZTVmZWI1NTc0MzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d73f57dd979c4857925f9d9400fc0866",
+      "statement": "Sessions requests are answered with a single synthetic entry describing this PC only (other linked devices are visible only on the phone), and EndSession calls Wa::unlink, which logs the device out via client.logout() and then deletes the entire <data>/rondine/whatsapp directory, removing both the session and the local archive.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/wa/worker.rs#L186-L191",
+          "version": "repo-lines-v1:sha256:d69195b2a7febcba679f2b77bc4ab2bc1adb9127d63edc0e7c23a31904bc1b5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgyOWQyMmNkYWZiZTEwNGYxYjg4M2VhNDBlNTViY2Y0MDJjNWZiNGNkYWNjYTQ1NTg5MjYwMzlmMmFkN2I5MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjQ0ODA1MDUyM2Y0NmYyOTNlYzljZWRlZDQxMWNlYzhmNGU0MGNiNzBlNjMwNjcxMGMwMGI4ODcyNTgwOWViZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjU2MjQxMjEwOTljNjVmZDM2OTMyYzViYjIzOTU2Nzk3MDA4ZTdkNTBmOGIwNmI1OTZkZWM1MDc5NjA0ZDlmNiJ9"
+        },
+        {
+          "resource": "repo://src/backend/wa/worker.rs#L686-L703",
+          "version": "repo-lines-v1:sha256:b248604e75fa0c0ceeb80c0b58cd626c5a480fefbd47000676ad1cef13b83be6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYTYxNjEwNjFkMzVlZTJkYTA1ODViMzQzMmU0ZWI1Yjg3MGE3ZDQ4MDc3MTRlZjQ4MWQ1MWExNGUwNjBmYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhYmYzNjc4MDVhM2Q5YjhhZjRmYjkxZDM5ZGU0MWNkMTJiMmRlOTE5ZTllYmJhNmQ1YzAzM2Q0ZDQxNWIxMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjNWMwZDc1NTEzNTkwYjVkNjhmY2NiODJhMDYzYzE4YzU0MmFlOGZlZDM5YmUwYTUxMTA2OTEyM2M4YWFjNDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f608b2ebcd10419a832e57a667aac47c",
+      "statement": "run_worker answers Hist, HistOlder, Quoted, Search, Shared, Info and Dialogs synchronously from the local store (opening a private chat additionally subscribes to the contact's presence), spawns one task per network request, gates Conv conversions with Semaphore(2), translations with Semaphore(3) and avatar downloads with Semaphore(4). Link/Join return \"non disponibile su WhatsApp\" and Comments returns \"commenti solo su Telegram\".",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/wa/worker.rs#L486-L606",
+          "version": "repo-lines-v1:sha256:ca2e358d0aeb59b97da1f178cfe2f3f38b5c57b4e9ee5c2a0d24b540bb2ba401:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZGYzYTc5YjhmZGUxOGQ4YTA5NWI3ZDZjYjEzYTU4MmE3OWYwYmUxYjYzNDgwZDJjMDY4OWJlYTYyMDU1ODRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYzY0NzljYzIzMDQ0MGZkNDFlODIyNDIxODY3OTY5ODU1OWQyODkzYmQ2N2I0MzgwYWZhYjgxMWIzOGE1NWFhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOWU3NjM1NWNmMTE5OTQ4MGMzZjk5ODM2YjE0ODZjODQxZDg5MWZhYWQ5MDRjNjA4ZTA5MzAyMmQzNzU3YWVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmMDZmNjgyZTEyZjA5YWFkMDA4ZTg5ZjgwNTI4ZjU0YTRkN2M2NGNjZjQyYjkyNTY2Mzg5NTU4MDUwYmFlMzk1In0"
+        },
+        {
+          "resource": "repo://src/backend/wa/worker.rs#L631-L657",
+          "version": "repo-lines-v1:sha256:fb67035c3d06c9ae594e7cdd0fdec4fae7673ba4ff07e9e2011cce620501ac24:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYzUyMTM2ZDcyYWQ2MTA5OGI5YWIxZTVlYmVlZTEyNjJkYTFlYTVhM2M3NjcyYzliMGYzNjE3NTUxNmIyOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkNzE3YTc4NDRiN2YyNmIzNzRlODRhNDE4ZmYzYWM1YjJkOGE3ZjZjODIyZDkxMjhhYzNlMmViMzc3ZWZhNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3OTJmYTVmMzA5MjhjMTQwZmViZDg2YjE1NWQyNjQzNTM1ZDA1ZWVhMjhlMzRlOGVhOWRmZDJkM2I4NWVjYmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a54587f06b1c499099b20a98980cd624",
+      "statement": "Because whatsapp-rust 0.7 never sets is_from_me on receipts, live.rs decides «mine» by matching the receipt sender against the account's own PN and LID JIDs: a read/played receipt from my own device means I read incoming messages, resolving the chat as source.chat for groups or via Store::chat_of_wa for private chats and recomputing unread with Store::unread_after before emitting Live::ReadInbox; a read/played receipt from others raises read_out and emits Live::ReadOutbox.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/wa/live.rs#L408-L454",
+          "version": "repo-lines-v1:sha256:e3a546e82ca4749296a7e3ca1ff4fb3cdda92983177400e0382b77fbeb110c15:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3MDUyZWIyMjllYjI2YTQ0ZWFlZTM1ZjYyOGI4ZWY5Yzc0YjBkNjU0YjYwMzNlYjI3OGQzODA3Y2ZmYmFiMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwOGRmODcyYWI2MWYzMDMwYTM1N2I3ZTI3MDdjY2ViODEyZjU3NDMyMmMyMWE0NzVkNWEwODQ2NmEzNDExNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZGM1MTNjNGY3N2U3OThjYzA5MjFhYzdjZjAxNjE5NGNhMmVjYmExYTg4ZTQ2ZjA3YWY1MGM1Y2Q0OTIyMmQifQ"
+        },
+        {
+          "resource": "repo://src/backend/wa/store.rs#L535-L570",
+          "version": "repo-lines-v1:sha256:46e23f0c3b60e27ab1c70a570321e80189a1d9c9ecf2780338b1289ea974edb3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwZjY4Y2IxMjQ5MGRkMWMxNWU2NGQyNzkwMDhkMTU5OGU4OTQxNjY0MzI2MzA4ZGU1ZTQ3MWFmYmI5MmE4MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjYmQxNzhkNDkyNzA2NDc0YzgwNDRlODEyNGMwNjU4NmQ2MTUwNzZkZmRiYmVlYmI2ZDQ0YWNmMTQwOGE5OTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3MjM1ODU2NzMyYzA3NzI5ODk2Njc4YTY0NmUxYmI2OGQ0YTYzNTU4MGFkOTUzYjliZDA5NjE0N2MwNGM0ZjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0a1b514d0b05478cbf35f8f22d6b501c",
+      "statement": "Voice/video calls are not implemented in Rondine: CHIAMATE.md verified that whatsapp-rust 0.7 contains VoIP code behind the currently-disabled cargo features voip-mlow and voip-libopus, and enabling them pulls webrtc crates not present in the cargo cache; calling is therefore documented as future work, with WhatsApp voice planned first.",
+      "evidence": [
+        {
+          "resource": "repo://CHIAMATE.md#L47-L79",
+          "version": "repo-lines-v1:sha256:da98fcb22565d138d533bb0bcb92e677d3df55296b892ea0cc6b23d522682a58:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZWZmM2ZmZmVmM2Y3NDFiYjY1ODNjOTY2MmRlZDJiMjlhM2I5ZDEyYzBmZTgzMDEzMGI3ZjgyZmQ4NGI3OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViYjVhODNjZTcyNGJlYmRkMDFkMmQyZjVmM2ZmYzhlNjA0NTNmN2Y3OWExMGQzYzcxMzRhYTE5YTIzYzc3ZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNWI5M2NkMjVjNDc1YmRlOGRmZDI2NDM5YWNlYzFhNTFmZWM2NTJjNjU0ZTY4MzRiZjFjZGQyZTQyODA2YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxMjJhZThlMjU1MDk2MTNmYWZmZDgyMmE5ZGY4MzZhNTFjZjdhNzk0NjNmNjNhODM1YmUxYzM5ZDIwNTkwYzEifQ"
+        },
+        {
+          "resource": "repo://Cargo.toml#L37-L39",
+          "version": "repo-lines-v1:sha256:129cc2c9161ded0d2bc917d9c60bc910c18d7e439d2894b86f7d799e3b0247a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZmNmMxYzczZTQ2ODViNmY1NTc5MmFlNTM5MjU1M2ZmNzlkM2NjMDY3YjBiNzRlMDY4Njk4ZjZiMmM3NmI4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2IxMjk2MTE2ZGFkMDAzNmZmMTFjMmY3OTBlYTBhZjg3NzkyN2ExMmExNWFjNmJjODMwYWZlMWJhMjJkN2ZjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzAwZTc5ZjRiODMwZjBkMTNhOGQ0MTE3OGEwZmNiYjkzYTM3NzNhZGYzZTBlN2U1YmM4MzAxNjRhYWMxNTk2YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGU3ZDRkNGI3ZWI4NDRhMzM3NGVhY2FmMzgyN2Q4ODgyZjMxOGU2MDA5ZDhkYjgwN2Y3ZGZkYzM1NWNkOWM4OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_094fb42105d942ed888a12cb04c55871",
+      "statement": "The backend carries focused unit tests for its core invariants: store.rs tests cover chat-id stability outside Telegram's range (chat_id_stabile_e_fuori_da_telegram), WA_STATUS export, 24-hour status pruning, lid↔phone merge across reopen, insert dedup/ids/disk order, mention rewriting and dialog ordering; wa/mod.rs tests cover protobuf→StoredMsg conversion round-trips, reaction/protocol messages producing no row, and that SqliteStore opens, migrates and reopens on the SQLite already linked by libsql (lo_storage_sqlite_si_apre_accanto_a_libsql).",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/wa/mod.rs#L506-L578",
+          "version": "repo-lines-v1:sha256:8473e42b6ea54676cdb906d3e2c2b5ab6348e759675cbe927b2e2a7999283ea6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmOWUxMmJlNDNhM2E2NDA1NmE0NGE5MjM0ZjQ2YTBhYzgzZmVkMzQxZmE2MWYzYThlOTJjYTUwNGI4NTBlYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/backend/wa/store.rs#L746-L899",
+          "version": "repo-lines-v1:sha256:351e208ecd82a8edd4d018531290884ddb48b498caa7dbcaed24d9fa496fe56c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyNWNmNWZjMjNmMmE2ZDIzYzNlYTUxZTcyZjVlODk2Yzc1NTVmYmFhMDVjZDViMWVhMTgyYmY5NjE4YThlODFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlZmUyMzkwN2YwNjg1NTE4NmMzZTY4OGRjZDNjYmJkYmE0ZmJlMzUyODg5NWMyMGExOTIxYjFkM2FiNzRlN2E1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-02T21:14:13.476Z"
+    "at": "2026-12-12T01:08:11.487Z"
   }
 }

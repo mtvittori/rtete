@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e236478b15b1fb0389ab74b063d377e9d3060dccfd4a1e6232b98d4bd1994abf",
+  "pageVersion": "sha256:6d09ae825a3660de88c047ca10f5fad20375a744f707315be99d86ad65d42e41",
   "claims": [
     {
       "id": "claim_89b6ef0798d74fd4977dfe50588ddb7c",
@@ -65,11 +65,11 @@
       "statement": "The GUI language comes from the 'lingua' setting, with 'auto' resolving to system detection.",
       "evidence": [
         {
-          "resource": "repo://src/gui/main.rs#L332-L332",
+          "resource": "repo://src/gui/main.rs#L429-L429",
           "version": "repo-lines-v1:sha256:eb3fd0ea21c29a4123d6d52c83db96fe200f689f3af2fd1b67bcfa385cc8d522:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIzZmQwZWEyMWMyOWE0MTIzZDZkNTJjODNkYjk2ZmUyMDBmNjg5ZjNhZjJmZDFiNjdiY2ZhMzg1Y2M4ZDUyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIzZmQwZWEyMWMyOWE0MTIzZDZkNTJjODNkYjk2ZmUyMDBmNjg5ZjNhZjJmZDFiNjdiY2ZhMzg1Y2M4ZDUyMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg4ZmYxNzBhYzRkYjhmZTY0NTM3YzA2ZDEzNTFmOGQ4ODIxNTMxOWI2OTJkOWI1NTg2MjRkOTdkZDczODc2ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWQyNGMxNzUxY2JlZDZlMTEwMzJhYmMyYWU5NjlhNzJmZDIyNTc3ZmJlOGRmMGMzMDEwY2FhMjk0N2NkZGQ2OCJ9"
         },
         {
-          "resource": "repo://src/gui/settings.rs#L362-L362",
+          "resource": "repo://src/gui/settings.rs#L388-L388",
           "version": "repo-lines-v1:sha256:686f490a0b335c3f2076f63dd52876c8e5ec8ba0b19e201f0c6874db77c2929c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg2ZjQ5MGEwYjMzNWMzZjIwNzZmNjNkZDUyODc2YzhlNWVjOGJhMGIxOWUyMDFmMGM2ODc0ZGI3N2MyOTI5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg2ZjQ5MGEwYjMzNWMzZjIwNzZmNjNkZDUyODc2YzhlNWVjOGJhMGIxOWUyMDFmMGM2ODc0ZGI3N2MyOTI5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTAyNjM0ZTFjYTdkNGQ3MTVjNjY1YjZjNTc2Y2IyMTk0OTc4ODc3YzVmYmJlOGFmMzUxMDhiOTBkODg4YjI0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTBjOWUyZGY5YjQxZTg4NzI3NTg0MzMzZTIzYTQzYjhjZjAzYTUwMDIxNDlkNzZjOGRlYzA2MTdkMWJmZGRhMSJ9"
         },
         {
@@ -77,10 +77,62 @@
           "version": "repo-lines-v1:sha256:9b059f43efeb6b9f78356653093c02b05baf8d46fc1eef3fb58cd3246cb6db98:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGJmZGQzOTQ1MDJjN2Y4OTk5OGRhZGIxMjk2ZjhlNWI0MTkxNmFkMzY2YjVjYTE2ODM0Y2U3OGMyMmRjY2NmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA1NTJjZmNlMzhmYTY3ZmViMDU4OGJjZmI4Y2Q4YjNjZTY1YTJjMTA5NTU2NGZiNTVmNjU4NDFhYmVhYWI5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGMwN2JkMzFmMzBlOTM5ZDQ1Mzk3Y2MwZjZkMmEzMTY0NTM5MDJlMmMyZmJhYzkzNGI3MDI1Y2FhNDI5ODRjZSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_dc17683cee584a3a9b31297a9f6a998f",
+      "statement": "The GUI language setting takes effect live: choosing a language in Settings → Appearance (Msg::Lang) saves gui.conf and calls i18n::set immediately, so the interface switches without a restart.",
+      "evidence": [
+        {
+          "resource": "repo://src/gui/main.rs#L1322-L1327",
+          "version": "repo-lines-v1:sha256:14c671dfe8e60f59e572292e738052534e941c079c69addeae1d05e794097d30:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRlYjAwMzk4YWU4NmUyNTkwYWI0MWU0YWFiODc3MTRmNTAwMjUwYjdhMWM4NWI3ZTI4YjRlNjcyNTg5YTg4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTlhMWNlZDQ1YTdkY2UyMDAzNzExZjU0NWYxMjM2OTAyYzFhNTI2MTA5OTk2OWY4ODIzYmI5YmJiZTJlOGZjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNkMWRlOThmZWU2YWZlNDhiNTgzODU4OWE5NmYyMWViM2I5YzYzNzliOWUwNGM2ZjkwZDNlOWQwOTEzN2NmYyJ9"
+        },
+        {
+          "resource": "repo://src/gui/ui.rs#L3072-L3087",
+          "version": "repo-lines-v1:sha256:463d2dbbf5f80e57c5eca0a4fb8afb27159becba00c52b6111811e86d1401cf3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxNDdjYzI0N2JhYjA2YWIwZTk2YmFiOTE4NDI1NzViZDdlMzFkZTNmMzAwN2U1ZDY1YzRiOGM4ZGJlYTU5YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTU3N2RmODZlMDc2NGVjZDc1MjkwYjg4N2MwNWE4YjAxMmYzMTgwZmFiZDdkMzNmZjJhNDM3NTIwMTAwMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhNWY0Yzc3NWVkNTFmMjNiNGJmMmI4MWFkZWJjNDc2NzQ1ZmZjZGE0NmQ2YzVlNWExZDQ1NzdmYjMxNTJlMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwYmMxZDhjNTI0ZmY1NTZjZGVjYWQ3YWJiMzBkNTUwM2M4MzE4MjAzNzM2Njg2MWNjNjExOTYyYzdlYzIwMmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4472593fb1be448191452d915d28bd74",
+      "statement": "The UI language also drives local speech-to-text: asr::Asr::run passes \"it\" or \"en\" to the rondine-asr engine matched to i18n::lang(), rather than letting the engine guess.",
+      "evidence": [
+        {
+          "resource": "repo://src/asr.rs#L31-L49",
+          "version": "repo-lines-v1:sha256:2150995f81a011040736add08fec50013c0b13672213ee7679d0e970a20e849a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMGUxNDhiOTk2MmJhMzc0MGI2OTA3ZDIxYmFiMTQ1NWE1YmUxZTRjOTZjZDJhNzQ5NTBkZTM3ZTA0ODQ0Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhNGVkNGE4ZWNlZDQ0OWU5YjI4ODMwZWU0MjJmZTI4Y2YyMTY0MjZjOTk5MDI5YzMxMTRmOWFkMDhkYTExYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmMGRlYjBhOWYxZjQyM2ZkMDM3ZGNlMTk4ODllNjJmNGQ4OGYwY2VjMjNiOTBkMzE3NzM0Yjk0ZDAwNjRmYWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ef5e6a85461463da2ce84f9b144a40d",
+      "statement": "locales/en.txt contains entries for the local ASR feature, including 'non installata (asr/install.sh)' (not installed) returned by asr::find when rondine-asr or its models are missing, 'audio illeggibile' (unreadable audio) returned by Asr::run when ffmpeg fails to decode, and 'trascrizione: {}', 'trascrivo…', 'Trascrivi', 'Nessuna parola riconosciuta'.",
+      "evidence": [
+        {
+          "resource": "repo://locales/en.txt#L1912-L1931",
+          "version": "repo-lines-v1:sha256:71090e0068789564cefd30adb45a4952eebb3c41ac71aba1831d44dd310208c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0OGVhOWIxZDJmNGNkNDY0NDVkODM0Y2IzNGRiMTdiZDkzMjI2ZDk2YjM3OGZiNjUwZjA4MDhlNDAwMzZkMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYzJhOWFjNDhhOGY0NTNiOGU5MjlmNzdkY2I5MTZlZTI4YmZlNTU0NDFhMGMxZmIxYjUxMGI4MTEwYzQxZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4YTc3NDA3NTk4YjRlYjFiNzBiMGViNmIxMjkzMTg2NjI4NTlhY2QyODMwMDBmYWEwNGY2ZDAwZDJjZTYwMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/asr.rs#L16-L28",
+          "version": "repo-lines-v1:sha256:389d90cb515d6903d2b0f8d452ed1216e717186a54a46d0e2e009cba384f1c17:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZDg3OGM1MTcxYjI5NzkwNmY4MzQ3NjIxM2YyYTNkYTQ5NDZhOTFhNDE1YmRmNzNmZTk5MjAzMzE2NGFhNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiNDMyMjlmMWZhMmQ0OWIyYTM2MDdkNTkyZTk1MzdhNDQ0M2RjZTVjNzQ1Yzk3YzNkYmVmYmZiZDQyZWZkYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1MDQyNzYwOTQ1MDQzZWNjOTIxMDg3OGYzMzY5OTczMDg0MTVmNTAxNDE2M2I2MGJlMWNiMGViNjUyZTBiYTYifQ"
+        },
+        {
+          "resource": "repo://src/asr.rs#L55-L61",
+          "version": "repo-lines-v1:sha256:3401fc53bffea9c920023b1974ab79e2511d5d46b82baf5f4ec075270dc44e07:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGIxNjg4ZTk1MGI1ZjUxMDJkZDgxYzYzMmE1ZjdlNjhkOTJlNTg3NGQxY2Q2NTdmN2I0NTIwMjgyZjE3MDYxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWE1Mzc1Mzc3YmJhYzY0ZjMxNDBhYmVjZjQxYjVlZDljNTQwYzNlZTc1MmU1ODQzNDY3M2FmOTMwODc2NDRmNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTlmNGYzNzM5YmIzNDc5ZTc4MzJmMjI5OTRmZTI4MzVhZTJhZWY3MzRiMzBiZDZiMGZlY2IxNDZkZTgzYzU0ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5NGQwMmE4MTIxOTQ0ZDE3NmQyNjVlOWJiOWNjNTlmNmFiODkwYmNhZGY4YWVmZGViZGJiYjRmMmVhODQ0NCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e928d3e308b44ae896e683f76debb6de",
+      "statement": "The completeness test also fails on dead entries: any en.txt translation whose key no longer appears in a tr()/trf! call is an error, alongside missing translations and placeholder-count mismatches.",
+      "evidence": [
+        {
+          "resource": "repo://src/i18n.rs#L224-L226",
+          "version": "repo-lines-v1:sha256:f60c348791f913d42b8c35f1afde712ec2d99b0685c13fb9efb688705ca689c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIyMWU4NWZlMTg1MjgyZWIyMDM4OWM3ZDkwOGJmMWYwMTAxMzMwOTRkZTQwNGRhYmNmN2JiZDUyMjUwM2QxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmE5NmE3YWNkYWY1OTJhYzBmNGI1YmNkY2E5NTRhMjZhNDcyNmE3MWZjMDI3NmQxOGI2MWU3OGIxYWRkY2VhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmZhZGJiN2JiZjI4NDljODdmMDA0YmE5NWM2MWQwM2VhZDc0Mzk0Yzk0NGRiZjIzZWQ4M2ZlZmFhMzVjNzFiZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTAwZGIwNDBmMjkwOWJmOTc4ZmYwYTk1NmE1NWU4M2M2NTM0MThkZTZiYjY4ZjgwNDFkYTk3NmY4ZDNkMjI3MCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-02T21:14:13.476Z"
+    "at": "2026-12-12T01:08:11.487Z"
   }
 }

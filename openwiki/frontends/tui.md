@@ -6,8 +6,18 @@ tags: [tui, ratatui, crossterm, input, event-loop, terminal]
 sources:
   - id: openwiki-source-651d1fb6c9e49916a916ab51
     resource: repo://Cargo.toml
+  - id: openwiki-source-9fec9d1af408501c9c455161
+    resource: repo://src/app.rs
   - id: openwiki-source-5cbf00031a9c6425a5db3350
     resource: repo://src/events.rs
+  - id: openwiki-source-6aa7b8ef076b4ef4f9683a99
+    resource: repo://src/gfx.rs
+  - id: openwiki-source-f985e52353b94464277d2b2d
+    resource: repo://src/gui/main.rs
+  - id: openwiki-source-f49ad8bfdc46902545ddf2aa
+    resource: repo://src/gui/ui.rs
+  - id: openwiki-source-4466ece223872f4ff62d48b9
+    resource: repo://src/loader.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
     resource: repo://src/main.rs
   - id: openwiki-source-21d982b4ac6f23138bba84b3
@@ -16,10 +26,10 @@ sources:
     resource: repo://src/term.rs
   - id: openwiki-source-571998b1877b0f8daf274c97
     resource: repo://src/view.rs
-generated: { by: "claude-code", at: "2026-11-02T21:14:13.476Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-02T21:14:13.476Z
+    at: 2026-12-12T01:08:11.487Z
 ---
 
 # Terminal UI (ratatui)
@@ -64,7 +74,9 @@ State and backend responses use the shared library
 
 ```
 while !app.quit {
+    gfx::sync_begin()             sixel: DECSET 2026, synchronized update
     render: terminal.draw(view::draw) → Vec<Cmd::Place>
+    gfx::observe_frame(buffer)    sixel: note which cells ratatui rewrote
     if placements changed since last frame → app.refresh_preview_queue
     app.request_older / request_quoted / flush_translations / flush_read_mark
     images: gfx frame_begin → draw_png per Cmd → frame_end → frame_flush
@@ -80,7 +92,12 @@ There is a single `tokio::select!` over the terminal event stream and the one
 response channel; a closed channel or stream ends the loop. The 500 ms branch
 exists so that a `MarkRead` deferred by the 2 s throttle is sent even when no
 other event arrives (see [App state and sync](../architecture/app-state-and-sync.md)). Every iteration
-redraws, so state changes from either side appear immediately. Avatars are not
+redraws, so state changes from either side appear immediately. Each frame is
+bracketed by `gfx::sync_begin()` before the draw and `gfx::observe_frame(done.buffer)`
+right after it, so sixel can tell which cells ratatui rewrote (no-ops under the
+kitty protocol) — details in [Terminal graphics](terminal-graphics.md). The
+preview queue is refreshed only when the list of `Cmd::Place` placements
+(rect + path) differs from the previous frame. Avatars are not
 requested in the TUI loop (only the GUI calls `request_avatars`).
 
 ## Input (`events.rs`)
@@ -92,7 +109,11 @@ requested in the TUI loop (only the GUI calls `request_avatars`).
   message or quits when nothing is selected, `V` paste, `E` edit own text
   message, `D` arm deletion (Enter confirms), `O` save document, `P` play
   audio, `Y` copy, `R` reply, `T` quick reactions bar (←/→ or 1–8, Enter
-  toggles), `G` translate, `F` server-side search in the chat.
+  toggles), `G` translate, `F` server-side search in the chat. There is no
+  key binding for local voice transcription (`Request::Transcribe` /
+  `App::toggle_transcript`); that feature is [GUI-only](gui.md) — see
+  [Voice recording and local
+  transcription](../features/speech-recording-and-transcription.md).
 - **Navigation**: ↑/↓ always; `j`/`k` only where nothing is being typed
   (sticker panel or chat list); `h`/`l` and ←/→ in the sticker grid; `q` quits
   only from the chat list with an empty compose. Moving ↑ past the oldest row
@@ -118,12 +139,17 @@ Clipboard and link details: [Downloads, playback, clipboard and links](../featur
 
 Rounded panels with the title embedded in the top border, a count on the right
 edge, an amber border on the focused pane, key hints in the bottom border, a
-scroll rail with arrows, the compose line `❯ text` in the bottom frame, and
-transient notices in the top-right corner (README "Tema"). `view::draw` fills
-`Vec<Cmd>`; each `Cmd::Place { rect, path }` is an image to draw after the
-ratatui frame. Image band heights scale with `RONDINE_SCALE` (0.5–4).
-`history_lines` projects rows into wrapped lines with clickable link spans and
-records `mouse_map`/`link_map` for click handling.
+scroll rail with arrows, a breadcrumb row (`rondine › chat › sticker/ricerca`)
+with the transient `app.status` notice right-aligned on it, and a multi-line
+compose box (`draw_input_box`) whose title and border colour change with the
+mode: amber for edit/reply/pending photo/file, warning red for armed deletion,
+and the reaction bar replaces the text while the reactions bar is open.
+`view::draw` fills `Vec<Cmd>`; each `Cmd::Place { rect, path }` is an image to
+draw after the ratatui frame. Image band heights scale with `RONDINE_SCALE`
+(0.5–4). `history_lines` projects rows into wrapped lines with clickable link
+spans; `draw_history` then records `mouse_map` (screen row → message id, one
+entry per row of a multi-row image band) and `link_map` (row, column span, URL)
+in `App` so `events.rs` can resolve clicks.
 
 `styles.rs` uses only `Color::Reset` and the 16 ANSI colours, so the TUI
 follows the terminal theme (e.g. Omarchy's foot/kitty colours); the selection

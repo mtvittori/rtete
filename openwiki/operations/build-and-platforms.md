@@ -1,42 +1,58 @@
 ---
 type: operations
 title: Build, features and platforms
-description: How to build Rondine's binaries and feature combinations, what the release profile implies, the Windows SQLite link workaround, platform differences between Linux, macOS and Windows, the runtime environment variables, external tools, and the scheduled OpenWiki workflow.
-tags: [build, cargo, features, windows, linux, environment-variables, ci]
+description: How to build Rondine's binaries and feature combinations, what the release profile implies, the Windows SQLite link workaround, platform differences between Linux, macOS and Windows, runtime environment variables, external tools (mpv/ffplay, ffmpeg, wl-clipboard, notify-send), the separate GPL asr/ crate for speech transcription, and the scheduled OpenWiki workflow.
+tags: [build, cargo, features, windows, linux, environment-variables, ci, licensing]
 sources:
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
     resource: repo://.github/workflows/openwiki-update.yml
+  - id: openwiki-source-77655b7d96e344f0b3bb218a
+    resource: repo://asr/Cargo.toml
+  - id: openwiki-source-5ddd9c8540d60eb647ee85c9
+    resource: repo://asr/install.sh
   - id: openwiki-source-36f054f1f38f2197a6af5bca
     resource: repo://build.rs
   - id: openwiki-source-651d1fb6c9e49916a916ab51
     resource: repo://Cargo.toml
+  - id: openwiki-source-a0fd0d32b0edacde0abe4c70
+    resource: repo://CHIAMATE.md
+  - id: openwiki-source-f92cc81c6861b9d1940a67cc
+    resource: repo://src/asr.rs
   - id: openwiki-source-f8b6ed185c6e26f9b0242389
     resource: repo://src/backend/wa/mod.rs
   - id: openwiki-source-0cf72d8af742ec949f01473b
     resource: repo://src/clipboard.rs
   - id: openwiki-source-6aa7b8ef076b4ef4f9683a99
     resource: repo://src/gfx.rs
+  - id: openwiki-source-06a022ed9cbdaa6253701d5b
+    resource: repo://src/gui/anim.rs
   - id: openwiki-source-f57a68e955fb9bbaf4aac2fd
     resource: repo://src/gui/net.rs
+  - id: openwiki-source-1625d90af853e67e97811584
+    resource: repo://src/gui/rec.rs
   - id: openwiki-source-891fdbcad23ece13326c0724
     resource: repo://src/kitty.rs
   - id: openwiki-source-ed8bf05e307c6278442542c2
     resource: repo://src/lib.rs
+  - id: openwiki-source-4466ece223872f4ff62d48b9
+    resource: repo://src/loader.rs
   - id: openwiki-source-571998b1877b0f8daf274c97
     resource: repo://src/view.rs
   - id: openwiki-source-89402e3f86a3a076c01e7039
     resource: repo://src/worker.rs
-generated: { by: "claude-code", at: "2026-11-02T21:14:13.476Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-02T21:14:13.476Z
+    at: 2026-12-12T01:08:11.487Z
 ---
 
 # Build, features and platforms
 
 Rondine is a single Cargo package (`rondine`, edition 2021). The README states
 that only a stable Rust toolchain is needed — no system libraries (SQLite is
-bundled through grammers' libsql, TLS through rustls in `ureq`).
+bundled through grammers' libsql, TLS through rustls in `ureq`). External tools
+matter only at *runtime*: nothing needs a C library or an audio SDK to compile
+(see [External runtime tools](#external-runtime-tools) below).
 
 ## Binaries and features
 
@@ -103,10 +119,54 @@ other configuration `build.rs` does nothing.
 
 Desktop integrations in the GUI shell out to Linux tools: `notify-send` and
 `gdbus` (notifications), `hyprctl` (focus an existing window), `xdg-mime`
-(register the `tg://` handler). Playback needs `mpv` or `ffplay` on `PATH` on
-any OS. Details in [Storage and paths](../concepts/storage-and-paths.md),
-[Desktop GUI](../frontends/gui.md) and
-[Downloads, playback, clipboard and links](../features/media-actions-and-clipboard.md).
+(register the `tg://` handler). Details in [Storage and paths](../concepts/storage-and-paths.md),
+[Desktop GUI](../frontends/gui.md).
+
+## External runtime tools
+
+No external tool is needed to build; several are needed at runtime:
+
+- **mpv or ffplay** for audio playback (`Ctrl-P`): the worker uses the
+  `RONDINE_PLAYER` override or the first of `mpv`/`ffplay` found on `PATH`,
+  failing with "no player: install mpv or ffplay" otherwise. See
+  [Downloads, playback, clipboard and links](../features/media-actions-and-clipboard.md).
+- **ffmpeg**, required for recording voice messages and for media conversion:
+  the GUI recorder spawns `ffmpeg` to capture the microphone into Ogg/Opus and
+  reports a dedicated "for voice messages you need ffmpeg" error when it is
+  missing; animated GIF frame extraction (GUI) and mp4 poster frames also shell
+  out to `ffmpeg`. Voice-message transcription pipes `ffmpeg` output into
+  `rondine-asr` (below). See
+  [Speech recording and transcription](../features/speech-recording-and-transcription.md).
+- **wl-clipboard** (`wl-copy`/`wl-paste`) on Linux; `arboard` elsewhere.
+- **notify-send** (plus `gdbus`) for desktop notifications in the GUI.
+
+## Speech transcription: the separate `asr/` crate
+
+`asr/` holds `rondine-asr`, a standalone program that transcribes voice notes
+on-device ("the same engine as Telegram, without network or Premium"). It is
+deliberately **not** part of the main workspace: `tinyasr` is GPL-3.0, so
+linking it into the Rondine binary would put GPL code inside Rondine — CHIAMATE.md
+states the rule plainly ("no GPL inside the Rondine binary without discussing
+it; `asr/` is a separate program also for this reason"), and names NTgCalls
+(LGPL-3.0) as the calls crate whose license must be assessed if calls are ever
+added. A separate process also frees the model's memory at end of job and keeps
+a crash from closing Rondine.
+
+- `asr/Cargo.toml` declares its own `[workspace]`; it depends on `tinyasr`
+  pinned to git rev `5144cc9…` (the revision used by Telegram Android 13.4.4)
+  and ships `license = "GPL-3.0-or-later"`.
+- The program takes `LINGUA MODELLO VAD` arguments, reads mono 16 kHz f32le PCM
+  from stdin and prints text — everything local.
+- `asr/install.sh` builds it with `cargo build --release --locked`, downloads
+  the `en-es-it-pt` model and Silero VAD weights from the tinyasr repository,
+  verifies their SHA-256 checksums, and installs the binary into
+  `~/.local/bin` with the models into `${XDG_DATA_HOME:-~/.local/share}/rondine/asr`.
+- `src/asr.rs::find()` locates the executable beside Rondine's own binary or on
+  `PATH`, and requires both model files under `paths::data_dir()/asr`; until
+  installed, transcription offers the hint "non installata (asr/install.sh)".
+  Its `run()` converts audio with `ffmpeg` (-ac 1 -ar 16000 -f f32le pipe:1)
+  and feeds it to `rondine-asr`, choosing the interface language (Italian or
+  English) so the engine never guesses it.
 
 ## Runtime environment variables
 
@@ -134,15 +194,19 @@ concurrent conversions (see [Media cache and conversion](../concepts/media-cache
 
 ## OpenWiki workflow
 
-`.github/workflows/openwiki-update.yml` runs daily at 08:00 UTC and on manual
-dispatch: full-history checkout, Node 22, `npm install -g openwiki@0.7.2`
-(plus mermaid/jsdom for diagram validation), `openwiki code --update --print`
-with an OpenAI provider and optional LangSmith tracing from repository secrets,
-removal of `openwiki/.run.json`, then `peter-evans/create-pull-request` on
-branch `openwiki/update` with the `openwiki/` directory, `AGENTS.md`, the
-workflow file and `CLAUDE.md` if present. A failed run still opens a PR with the
-pages completed so far, and the job then fails. There is no CI workflow that
-builds or tests the Rust code.
+The only GitHub workflow, `.github/workflows/openwiki-update.yml`, runs daily at
+08:00 UTC and on manual dispatch: full-history checkout (`fetch-depth: 0`, so
+the incremental diff can find its baseline commit), Node 22,
+`npm install -g openwiki@0.7.2 mermaid jsdom`, then `openwiki code --update --print`
+with provider OpenRouter (model `qwen/qwen4-35b-a3b`) using `OPENROUTER_API_KEY`
+and optional LangSmith tracing from repository secrets. Afterwards it removes
+`openwiki/.run.json` and opens (or updates) a pull request on branch
+`openwiki/update` covering the `openwiki/` directory, `AGENTS.md`, the workflow
+file and `CLAUDE.md` if present. The OpenWiki step is `continue-on-error`: a
+failed run still leaves a PR containing only the pages completed before the
+failure — the body tells the maintainer to merge it so that progress becomes
+the baseline — and only afterwards does a final step propagate the failure by
+exiting 1. No workflow builds or tests the Rust code.
 
 ## Tests
 

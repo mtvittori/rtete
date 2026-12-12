@@ -4,10 +4,20 @@ title: Architecture overview
 description: Crate layout of Rondine (formerly RTete) — a shared library, a ratatui TUI binary and an optional iced GUI binary — and how frontends, state, workers and the Telegram/WhatsApp backends talk through one request channel and one response channel.
 tags: [architecture, crate-layout, features, backends, channels]
 sources:
+  - id: openwiki-source-77655b7d96e344f0b3bb218a
+    resource: repo://asr/Cargo.toml
   - id: openwiki-source-651d1fb6c9e49916a916ab51
     resource: repo://Cargo.toml
+  - id: openwiki-source-a0fd0d32b0edacde0abe4c70
+    resource: repo://CHIAMATE.md
+  - id: openwiki-source-f92cc81c6861b9d1940a67cc
+    resource: repo://src/asr.rs
   - id: openwiki-source-dd9c1a772eaadcb86ee59311
     resource: repo://src/backend/mod.rs
+  - id: openwiki-source-52b2e9fac92c4d8e41db7b04
+    resource: repo://src/backend/tg/worker.rs
+  - id: openwiki-source-0a069b3906143584680c8e59
+    resource: repo://src/backend/wa/worker.rs
   - id: openwiki-source-f985e52353b94464277d2b2d
     resource: repo://src/gui/main.rs
   - id: openwiki-source-f57a68e955fb9bbaf4aac2fd
@@ -20,10 +30,12 @@ sources:
     resource: repo://src/model.rs
   - id: openwiki-source-8b9177c16218108d4b93861c
     resource: repo://src/send.rs
-generated: { by: "claude-code", at: "2026-11-02T21:14:13.476Z" }
+  - id: openwiki-source-89402e3f86a3a076c01e7039
+    resource: repo://src/worker.rs
+generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-02T21:14:13.476Z
+    at: 2026-12-12T01:08:11.487Z
 ---
 
 # Architecture overview
@@ -69,19 +81,45 @@ src/lib.rs ── shared core (pub mods)
  ├─ paths.rs      config/data/cache/download directories, migration, permissions
  ├─ translate.rs  DeepL / OpenAI-compatible translation
  ├─ i18n.rs       tr()/trf! with locales/<lang>.txt
+ ├─ asr.rs        voice-transcription driver for the external rondine-asr program
  ├─ clipboard.rs, links.rs, starred.rs
  └─ backend/
      ├─ tg/       Telegram via grammers (mod, worker, live)
      └─ wa/       WhatsApp via whatsapp-rust (mod, store, worker, live)  [feature]
 
 src/main.rs ── TUI only: events.rs, view.rs, term.rs, styles.rs, gfx.rs, kitty.rs, sixel.rs
-src/gui/   ── GUI only: main.rs, net.rs, ui.rs, settings.rs, style.rs, notify.rs
+src/gui/   ── GUI only: main.rs, net.rs, ui.rs, settings.rs, style.rs, notify.rs,
+             anim.rs, font_view.rs, fonts.rs, icons.rs, marks.rs, rec.rs
+asr/       ── separate Cargo package (rondine-asr), deliberately outside the Rondine binaries
 ```
 
 The TUI-specific modules are declared with `mod` inside `src/main.rs`, not in
 the library, so the GUI never links them. `lib.rs` re-exports
 `backend::tg` as `rondine::tg` and provides `env_var`, which reads
 `RONDINE_<KEY>` and falls back to the legacy `RTETE_<KEY>`.
+
+### Voice transcription (asr.rs)
+
+`src/asr.rs` is a shared library module, usable by both frontends: it drives
+the local speech-to-text engine through the external `rondine-asr` program
+(the top-level `asr/` folder), with no network and no Telegram Premium.
+`asr::find()` looks for the executable beside the running binary or on the
+PATH and requires the `model.tzf` and `vad.onnx` files under
+`paths::data_dir()/asr` (installed by `asr/install.sh`); `Asr::run()` pipes
+`ffmpeg`-decoded 16 kHz mono f32 PCM into the program's stdin and forces the
+recognition language to the interface language (it/ en). The backend workers
+handle `Request::Transcribe` through the shared
+`worker::transcribe_job`: download first checks `asr::find()`, then the job
+serializes transcription behind a static one-slot semaphore, runs the
+blocking subprocess on `spawn_blocking`, deletes the temp file and reports
+back as `Response::Transcribed`.
+
+The `asr/` crate is intentionally **not** linked into Rondine: it depends on
+`tinyasr`, which is GPL-3.0, and CHIAMATE.md forbids GPL code inside the
+Rondine binary without discussion. Keeping it a separate process also frees
+its memory when the job ends and prevents a crash in the engine from taking
+down Rondine (comments in `asr/Cargo.toml` and CHIAMATE.md state both
+reasons).
 
 ## The backend boundary
 

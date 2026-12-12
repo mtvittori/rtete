@@ -5,7 +5,7 @@ description: How the backend-neutral `App` struct holds chats, history rings, pr
 tags: [state, sync, app, history, backoff, live-events]
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-02T21:14:13.476Z
+    at: 2026-12-12T01:08:11.487Z
 sources:
   - id: openwiki-source-9fec9d1af408501c9c455161
     resource: repo://src/app.rs
@@ -19,7 +19,7 @@ sources:
     resource: repo://src/model.rs
   - id: openwiki-source-5b1fad98f7b3082039d72750
     resource: repo://src/sync.rs
-generated: { by: "claude-code", at: "2026-11-02T21:14:13.476Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
 ---
 
 # App state and sync
@@ -27,9 +27,10 @@ generated: { by: "claude-code", at: "2026-11-02T21:14:13.476Z" }
 `src/app.rs` owns the in-memory state of one messaging account (`App`), and
 `src/sync.rs` is the only place where backend output mutates that state. Both
 frontends — the ratatui TUI (`src/main.rs`) and the iced GUI
-(`src/gui/main.rs`) — call the same two entry points, so behaviour such as
-unread badges, de-duplication and retry backoff is shared rather than
-re-implemented per UI.
+(`src/gui/main.rs`) — feed their response channel through the same entry
+point (`sync::handle_response`, which dispatches `Response::Live` to
+`handle_live`), so behaviour such as unread badges, de-duplication and
+retry backoff is shared rather than re-implemented per UI.
 
 ```
 backend worker ──Response──▶ sync::handle_response ──▶ App (mutations)
@@ -55,11 +56,31 @@ groups are:
 | Stickers | `sets`, `set_docs`, `open_set`, `docs_failed` | `sets: None` means "still loading / failed, retry" |
 | Previews | `previews`, `pending`, `failed` | media key → converted PNG path, in-flight set, backoff map |
 | Paging | `older_busy`, `older_done`, `want_older`, `quoted`, `quoted_busy`, `quoted_failed` | backward scroll and quoted-reply lookups |
-| Chat details | `peer_info`, `shared`, `shared_asked`, `avatars`, `avatar_asked`, `typing` | |
-| Settings-backed | `media_prefs`, `translate`, `translations`, `tr_queue`, `starred`, `profile`, `sessions` | |
+| Chat details | `peer_info`, `members`, `shared`, `shared_asked`, `avatars`, `avatar_asked`, `typing` | |
+| Search / links | `show_search`, `search_q`, `search_results`, `link_open`, `invite`, `mouse_map`, `link_map` | the last frame's row/link hit-testing maps live in state so clicks resolve to messages |
+| Translation / ASR | `translate`, `translations`, `tr_queue`, `transcripts`, `tr_test` | per-message state machines (see below) |
+| Settings-backed | `media_prefs`, `starred`, `profile`, `sessions`, `people`, `found`, `comments` | |
 
-The GUI keeps one `App` per environment (Telegram, WhatsApp); see
-[Desktop GUI](../frontends/gui.md).
+Two per-message state machines hang off `App`:
+
+- `translations: HashMap<(ChatId, i32), TrState>` — `Busy` while a
+  `Request::Translate` is in flight, `Shown`/`Hidden` carrying the
+  `Translated` payload (so hiding a translation never re-requests it), and
+  `Same` when the text was already in the target language.
+- `transcripts: HashMap<(ChatId, i32), AsrState>` — voice-message
+  transcription with the same `Busy` / `Shown(String)` / `Hidden(String)`
+  shape; `toggle_transcript` sends `Request::Transcribe` the first time and
+  only flips visibility afterwards. `Response::Transcribed` stores the text
+  as `Shown`, or removes the entry and shows an error on failure so a
+  retry is possible.
+
+The GUI keeps one `App` per environment (Telegram, WhatsApp): switching
+environment swaps the parked `App` back in and sets the flag `away` on the
+one being parked. While `away` is true, live updates for that environment's
+open chat neither mark it read nor zero unread — those messages stay
+legitimately unread until the environment comes back into view. The TUI has
+a single `App` whose `away` is always false; see [Desktop
+GUI](../frontends/gui.md).
 
 ## Memory limits
 
@@ -118,8 +139,13 @@ These helpers are called by the frontends' loops and turn state into
 - `request_quoted` — collects `reply_to` ids missing from the ring, at most 100
   per request (Telegram `GetMessages` limit), one request per chat at a time.
 - `flush_translations` — sends queued translations; if no provider is
-  configured it clears the queue and sets a status hint. See
+  configured it clears the queue and sets a status hint. `auto_translate`
+  queues the last `AUTO_TRANSLATE_LAST = 20` incoming text messages when a
+  chat with history is opened. See
   [Message translation](../features/translation.md).
+- `toggle_transcript` — shows/hides the ASR transcription of a voice note,
+  requesting it (`Request::Transcribe`) the first time; results arrive as
+  `Response::Transcribed` (see the state machines above).
 - `request_avatars` — one `Request::Avatar` per missing photo, reusing files
   already in the avatar cache.
 - `read_mark_due` / `flush_read_mark` — throttle `MarkRead` to one every 2 s
@@ -132,7 +158,7 @@ These helpers are called by the frontends' loops and turn state into
 
 | `Live` variant | Effect |
 | --- | --- |
-| `NewMessage` | bump chat (or request `Dialogs` if the chat is unknown and no dialog was supplied), clear typing, update preview line, push into the open chat and mark it read (deferred when inside the 2 s `MarkRead` gap) or increment `unread`; queue auto-translation for auto chats |
+| `NewMessage` | bump chat (or request `Dialogs` if the chat is unknown and no dialog was supplied), clear typing, update preview line; if the chat is open and not `away`, push into its ring and mark it read (deferred when inside the 2 s `MarkRead` gap); otherwise increment `unread`; queue auto-translation for auto chats whose history is already loaded |
 | `Edited` | `replace_row`; cancels an in-progress local edit of the same id |
 | `Deleted` | with a chat id: remove from that ring only; without: remove from every ring **except** channels/supergroups (`ChatId::own_msg_ids`), whose ids collide with private-chat ids |
 | `Reactions` | replace reaction list |
@@ -149,11 +175,11 @@ Every `Response` variant has one branch. Notable rules:
 - When the open chat's history arrives, unread is zeroed, a manual
   "mark as unread" flag is cleared via `ChatAction::MarkUnread(false)`,
   `MarkRead` is sent and previews are queued.
-- In the GUI, switching environment parks the current `App` and, when the chat
-  that comes back into view has unread messages, sends `MarkRead` and zeroes its
-  unread count.
+- In the GUI, switching environment parks the current `App` (flagged `away`)
+  and, when the chat that comes back into view has unread messages, sends
+  `MarkRead` and zeroes its unread count.
 - `HistOlder` marks the chat done when the page is short (start of history) or
-  when rows were rejected by `RING_CAP`.
+  when rows were rejected by `RING_CAP` (`entered < got` from `prepend_rows`).
 - `Docs` errors do not insert an empty set (which would look "loaded" forever);
   they only bump the backoff.
 - A failed automatic translation disables auto-translate for that chat to avoid
