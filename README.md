@@ -30,14 +30,19 @@ Il binario finisce in `target/release/rondine`.
 ### Build veloce (sviluppo)
 
 `release` usa LTO completo e `codegen-units = 1`: è la build più lenta.
-Per iterare c'è il profilo `fast` (LTO `thin`, 16 codegen unit, senza
-`strip`):
+Per iterare c'è il profilo `fast` (senza LTO, 256 codegen unit, build
+incrementale): dopo una modifica ricompila in pochi secondi. Lo script
+`misc/build.sh` lo usa da solo e fa anche pulizia:
 
 ```
-cargo build --profile fast
+misc/build.sh                  # GUI, profilo fast
+misc/build.sh --clean          # prima cancella le build vecchie
+misc/build.sh --install        # e copia in ~/.local/bin (con .bak)
+misc/build.sh --release        # build completa per i rilasci
+misc/build.sh --help           # tutte le opzioni
 ```
 
-Il binario finisce in `target/fast/rondine`. Per solo controllare che
+Il binario finisce in `target/fast/rondine-gui`. Per solo controllare che
 compili, `cargo check` è ancora più rapido. Usa `release` per i rilasci.
 
 ## Versione grafica (iced)

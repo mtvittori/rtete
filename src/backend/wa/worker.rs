@@ -64,6 +64,64 @@ impl Wa {
             .ok_or_else(|| tr("chat sconosciuta").into())
     }
 
+    /// Privacy dal server, bloccati col nome della rubrica, timer ricordato.
+    async fn privacy(&self) -> Result<crate::model::WaPrivacy, String> {
+        let res = self.client.fetch_privacy_settings().await.map_err(|e| e.to_string())?;
+        let values = res
+            .settings
+            .iter()
+            .map(|s| (privacy_category_name(&s.category), privacy_value_name(&s.value)))
+            .collect();
+        let list = self.client.blocking().get_blocklist().await.map_err(|e| e.to_string())?;
+        let mut store = self.store();
+        let mut blocked: Vec<crate::model::BlockedPeer> = list
+            .iter()
+            .map(|b| {
+                let d = store.person(&b.jid.to_non_ad_string());
+                crate::model::BlockedPeer { peer: d.peer_id, peer_ref: d.peer_ref, name: d.name }
+            })
+            .collect();
+        blocked.sort_by_cached_key(|b| b.name.to_lowercase());
+        Ok(crate::model::WaPrivacy { values, blocked, default_timer: store.default_timer })
+    }
+
+    async fn set_privacy(&self, category: &str, value: &str) -> Result<(), String> {
+        use whatsapp_rust::privacy_settings::{PrivacyCategory, PrivacyValue};
+        let cat = match category {
+            "last" => PrivacyCategory::Last,
+            "online" => PrivacyCategory::Online,
+            "profile" => PrivacyCategory::Profile,
+            "status" => PrivacyCategory::Status,
+            "groupadd" => PrivacyCategory::GroupAdd,
+            "readreceipts" => PrivacyCategory::ReadReceipts,
+            "calladd" => PrivacyCategory::CallAdd,
+            "messages" => PrivacyCategory::Messages,
+            "defense" => PrivacyCategory::DefenseMode,
+            other => return Err(format!("categoria sconosciuta: {other}")),
+        };
+        let val = match value {
+            "all" => PrivacyValue::All,
+            "contacts" => PrivacyValue::Contacts,
+            "none" => PrivacyValue::None,
+            "match_last_seen" => PrivacyValue::MatchLastSeen,
+            "known" => PrivacyValue::Known,
+            "off" => PrivacyValue::Off,
+            "on_standard" => PrivacyValue::OnStandard,
+            other => return Err(format!("valore sconosciuto: {other}")),
+        };
+        if !cat.is_valid_value(&val) {
+            return Err(tr("valore non ammesso").into());
+        }
+        self.client.set_privacy_setting(cat, val).await.map(|_| ()).map_err(|e| e.to_string())
+    }
+
+    async fn set_default_timer(&self, secs: u32) -> Result<(), String> {
+        self.client.set_default_disappearing_mode(secs).await.map_err(|e| e.to_string())?;
+        let mut store = self.store();
+        store.default_timer = Some(secs);
+        store.save_meta().map_err(|e| e.to_string())
+    }
+
     /// Archivia, fissa, silenzia, segna da leggere, timer effimero: sul
     /// server (sincronizzato con il telefono) e nell'archivio locale.
     async fn chat_action(&self, chat: ChatRef, action: ChatAction) -> Result<(), String> {
@@ -181,6 +239,42 @@ impl Wa {
         .await
         .map_err(|e| e.to_string())??;
         self.client.profile().set_profile_picture(jpeg).await.map(drop).map_err(|e| e.to_string())
+    }
+
+    /// Il mio profilo: nome, numero, info e foto (piccola, in cache). Info e
+    /// foto sono un di più: se non arrivano resta il resto.
+    async fn my_profile(&self) -> crate::model::MyProfile {
+        let first = self.client.push_name();
+        let me = self.client.pn().map(|p| p.to_non_ad());
+        let phone = me.as_ref().map(|p| format!("+{}", p.user)).unwrap_or_default();
+        let mut profile = crate::model::MyProfile { first, phone, ..Default::default() };
+        let Some(me) = me else { return profile };
+        if let Ok(info) = self.client.contacts().get_user_info(std::slice::from_ref(&me)).await {
+            if let Some(about) = info.get(&me).and_then(|u| u.status.clone()) {
+                profile.about = about;
+            }
+        }
+        if let Ok(Some(pic)) = self.client.contacts().get_profile_picture(&me, true).await {
+            let path = crate::paths::media_dir().join("avatars").join(format!("me-wa-{}.jpg", pic.id));
+            if !path.exists() {
+                let url = pic.url.clone();
+                let body = tokio::task::spawn_blocking(move || -> Result<Vec<u8>, String> {
+                    let mut res = ureq::get(&url).call().map_err(|e| e.to_string())?;
+                    res.body_mut().with_config().limit(4 << 20).read_to_vec().map_err(|e| e.to_string())
+                })
+                .await
+                .ok()
+                .and_then(Result::ok);
+                if let (Some(body), Some(dir)) = (body, path.parent()) {
+                    let _ = std::fs::create_dir_all(dir);
+                    let _ = std::fs::write(&path, body);
+                }
+            }
+            if path.exists() {
+                profile.photo = Some(path);
+            }
+        }
+        profile
     }
 
     /// Scollega questo PC: via dal telefono, via la sessione e le chat salvate.
@@ -486,7 +580,8 @@ impl Wa {
 /// Dispatcher: un task per job, come per Telegram; le conversioni delle
 /// anteprime al massimo due alla volta.
 pub fn run_worker(wa: Wa, mut req_rx: mpsc::UnboundedReceiver<Request>, out: mpsc::UnboundedSender<Response>) {
-    let conv_permits = Arc::new(tokio::sync::Semaphore::new(2));
+    // le foto WhatsApp si scaricano intere e cifrate: qualcuna in più insieme
+    let conv_permits = Arc::new(tokio::sync::Semaphore::new(4));
     let tr_permits = Arc::new(tokio::sync::Semaphore::new(3));
     // le foto profilo: tante chat all'avvio, poche richieste alla volta
     let pic_permits = Arc::new(tokio::sync::Semaphore::new(4));
@@ -607,8 +702,15 @@ pub fn run_worker(wa: Wa, mut req_rx: mpsc::UnboundedReceiver<Request>, out: mps
                 Request::Conv(media) => {
                     let permits = Arc::clone(&conv_permits);
                     tokio::spawn(async move {
-                        let _gate = permits.acquire_owned().await;
                         let key = media.key().to_string();
+                        // subito l'anteprima piccola che viaggia nel messaggio,
+                        // poi l'originale la sostituisce
+                        if !crate::loader::cache_png(&key).exists() {
+                            if let Some(p) = super::inline_preview(&key, &media).await {
+                                let _ = out.send(Response::Converted((key.clone(), Ok(p))));
+                            }
+                        }
+                        let _gate = permits.acquire_owned().await;
                         conv_job(key, fetch_raw(&wa.client, &media), &out).await;
                     });
                 }
@@ -648,9 +750,9 @@ pub fn run_worker(wa: Wa, mut req_rx: mpsc::UnboundedReceiver<Request>, out: mps
                     });
                 }
                 Request::Profile => {
-                    let me = wa.client.push_name();
-                    let phone = wa.client.pn().map(|p| format!("+{}", p.user)).unwrap_or_default();
-                    let _ = out.send(Response::Profile(Ok(crate::model::MyProfile { first: me, phone, ..Default::default() })));
+                    tokio::spawn(async move {
+                        let _ = out.send(Response::Profile(Ok(wa.my_profile().await)));
+                    });
                 }
                 Request::Link(_) | Request::Join(_) => {
                     let _ = out.send(Response::Link(unsupported()));
@@ -714,7 +816,105 @@ pub fn run_worker(wa: Wa, mut req_rx: mpsc::UnboundedReceiver<Request>, out: mps
                         }
                     });
                 }
+                Request::Privacy => {
+                    tokio::spawn(async move {
+                        let _ = out.send(Response::Privacy(wa.privacy().await));
+                    });
+                }
+                Request::SetPrivacy { category, value } => {
+                    tokio::spawn(async move {
+                        let res = wa.set_privacy(&category, &value).await.map(|()| (category, value));
+                        let _ = out.send(Response::PrivacySet(res));
+                    });
+                }
+                // cartelle e impostazioni dell'account sono di Telegram
+                Request::NotifyDefaults => {
+                    let _ = out.send(Response::NotifyDefaults(Ok(None)));
+                }
+                Request::Folders => {
+                    let _ = out.send(Response::Folders(Ok(Vec::new())));
+                }
+                Request::TgSettings => {
+                    let _ = out.send(Response::TgSettings(Err(tr("solo per Telegram").into())));
+                }
+                Request::TgSet(_) => {
+                    let _ = out.send(Response::TgSet(Err(tr("solo per Telegram").into())));
+                }
+                Request::DefaultTimer(secs) => {
+                    tokio::spawn(async move {
+                        let res = wa.set_default_timer(secs).await.map(|()| secs);
+                        let _ = out.send(Response::DefaultTimerSet(res));
+                    });
+                }
+                Request::CallStart { peer_ref, peer_name, .. } => {
+                    tokio::spawn(async move {
+                        match wa.jid(peer_ref) {
+                            Ok(jid_s) => wa.calls.start_call(&wa.client, &jid_s, peer_ref, peer_name).await,
+                            Err(e) => {
+                                let _ = out.send(Response::Call(crate::model::CallEvent::Error(e)));
+                            }
+                        }
+                    });
+                }
+                Request::CallAccept { id } => {
+                    tokio::spawn(async move {
+                        wa.calls.accept_call(&wa.client, &id).await;
+                    });
+                }
+                Request::CallReject { id } => {
+                    tokio::spawn(async move {
+                        wa.calls.reject_call(&wa.client, &id).await;
+                    });
+                }
+                Request::CallHangup => {
+                    tokio::spawn(async move {
+                        wa.calls.hangup(&wa.client).await;
+                    });
+                }
+                Request::CallMute(muted) => {
+                    wa.calls.set_muted(muted);
+                }
+                Request::CallVideo(on) => {
+                    tokio::spawn(async move {
+                        wa.calls.set_video(on).await;
+                    });
+                }
             }
         }
     });
+}
+
+/// Il nome di protocollo di una categoria di privacy.
+fn privacy_category_name(c: &whatsapp_rust::privacy_settings::PrivacyCategory) -> String {
+    use whatsapp_rust::privacy_settings::PrivacyCategory as C;
+    match c {
+        C::Last => "last",
+        C::Online => "online",
+        C::Profile => "profile",
+        C::Status => "status",
+        C::GroupAdd => "groupadd",
+        C::ReadReceipts => "readreceipts",
+        C::CallAdd => "calladd",
+        C::Messages => "messages",
+        C::DefenseMode => "defense",
+        C::Other(s) => return s.clone(),
+    }
+    .to_string()
+}
+
+/// Il nome di protocollo di un valore di privacy.
+fn privacy_value_name(v: &whatsapp_rust::privacy_settings::PrivacyValue) -> String {
+    use whatsapp_rust::privacy_settings::PrivacyValue as V;
+    match v {
+        V::All => "all",
+        V::Contacts => "contacts",
+        V::None => "none",
+        V::ContactBlacklist => "contact_blacklist",
+        V::MatchLastSeen => "match_last_seen",
+        V::Known => "known",
+        V::Off => "off",
+        V::OnStandard => "on_standard",
+        V::Other(s) => return s.clone(),
+    }
+    .to_string()
 }

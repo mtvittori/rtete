@@ -1,0 +1,23 @@
+# Il motore delle chiamate Telegram: un programma a parte (non la libreria
+# dentro Rondine) perché NTgCalls è LGPL-3.0 e porta con sé WebRTC in C++
+# (simboli statici che potrebbero scontrarsi con quelli di Rondine), e così
+# un suo crash non chiude Rondine. Rondine fa la segnalazione MTProto e gli
+# parla a righe JSON su stdin/stdout. Si installa con install.sh.
+[package]
+name = "rondine-tgcall"
+version = "0.1.0"
+edition = "2021"
+license = "LGPL-3.0-only"
+
+[workspace]
+
+[dependencies]
+# il build scarica da GitHub le librerie statiche precompilate (~32 MB)
+ntgcalls = "=4.0.0-beta07"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-util", "io-std", "sync", "time"] }
+serde_json = "1"
+base64 = "0.22"
+log = "0.4"
+
+[profile.release]
+strip = true

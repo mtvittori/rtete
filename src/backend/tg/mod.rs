@@ -4,6 +4,8 @@
 //! rete (`worker`) e gli update live (`live`). Fuori escono solo i tipi
 //! neutri di `crate::model`.
 
+pub mod call;
+pub mod settings;
 pub mod live;
 pub mod worker;
 
@@ -104,6 +106,14 @@ pub fn peer_extras(peer: &grammers_client::peer::Peer) -> (Option<i64>, Seen) {
     }
 }
 
+/// (contatto in rubrica, bot) di una persona; per gruppi e canali no.
+pub fn user_flags(peer: &grammers_client::peer::Peer) -> (bool, bool) {
+    match peer {
+        grammers_client::peer::Peer::User(u) => (u.contact(), u.is_bot()),
+        _ => (false, false),
+    }
+}
+
 pub fn is_broadcast(peer: &grammers_client::peer::Peer) -> bool {
     matches!(peer, grammers_client::peer::Peer::Channel(c) if c.raw.broadcast)
 }
@@ -155,10 +165,77 @@ pub fn typing_label(a: &tl::enums::SendMessageAction) -> Option<&'static str> {
     }
 }
 
+/// Il testo di un messaggio di servizio (chiamate, gruppi, fissati…);
+/// `None` per i messaggi normali.
+pub fn service_label(raw: &tl::enums::Message, outgoing: bool) -> Option<String> {
+    use tl::enums::MessageAction as A;
+    let tl::enums::Message::Service(s) = raw else { return None };
+    Some(match &s.action {
+        A::PhoneCall(c) => call_label(c.video, outgoing, c.reason.as_ref(), c.duration),
+        A::GroupCall(c) => match c.duration {
+            Some(d) => format!("{} · {}", tr("Chiamata di gruppo"), clock(d)),
+            None => tr("Chiamata di gruppo avviata").into(),
+        },
+        A::PinMessage => tr("Messaggio fissato").into(),
+        A::ChatCreate(c) => crate::trf!("Gruppo «{}» creato", c.title),
+        A::ChannelCreate(c) => crate::trf!("Canale «{}» creato", c.title),
+        A::ChatEditTitle(c) => crate::trf!("Nuovo nome: «{}»", c.title),
+        A::ChatEditPhoto(_) => tr("Foto del gruppo cambiata").into(),
+        A::ChatDeletePhoto => tr("Foto del gruppo rimossa").into(),
+        A::ChatAddUser(_) => tr("Nuovi membri nel gruppo").into(),
+        A::ChatDeleteUser(_) => tr("Un membro ha lasciato il gruppo").into(),
+        A::ChatJoinedByLink(_) | A::ChatJoinedByRequest => tr("Entrato nel gruppo con un link").into(),
+        A::HistoryClear => tr("Cronologia cancellata").into(),
+        A::ScreenshotTaken => tr("Screenshot della chat").into(),
+        A::ContactSignUp => tr("Si è iscritto a Telegram").into(),
+        A::SetMessagesTtl(t) if t.period == 0 => tr("Messaggi a tempo disattivati").into(),
+        A::SetMessagesTtl(_) => tr("Messaggi a tempo attivati").into(),
+        _ => tr("Azione nella chat").into(),
+    })
+}
+
+/// «Chiamata in uscita · 2:15», «Videochiamata persa», «Chiamata rifiutata»…
+fn call_label(video: bool, outgoing: bool, reason: Option<&tl::enums::PhoneCallDiscardReason>, duration: Option<i32>) -> String {
+    use tl::enums::PhoneCallDiscardReason as R;
+    let what = match (video, outgoing) {
+        (false, true) => tr("Chiamata in uscita"),
+        (false, false) => tr("Chiamata in arrivo"),
+        (true, true) => tr("Videochiamata in uscita"),
+        (true, false) => tr("Videochiamata in arrivo"),
+    };
+    if let Some(d) = duration.filter(|&d| d > 0) {
+        return format!("{what} · {}", clock(d));
+    }
+    let missed = matches!(reason, Some(R::Missed));
+    match (video, outgoing, missed, reason) {
+        (false, false, true, _) => tr("Chiamata persa").into(),
+        (true, false, true, _) => tr("Videochiamata persa").into(),
+        (false, true, true, _) => tr("Chiamata annullata").into(),
+        (true, true, true, _) => tr("Videochiamata annullata").into(),
+        (_, true, _, Some(R::Busy)) => tr("Occupato").into(),
+        (_, _, _, Some(R::Disconnect)) => tr("Chiamata non riuscita").into(),
+        (false, _, _, _) => tr("Chiamata rifiutata").into(),
+        (true, _, _, _) => tr("Videochiamata rifiutata").into(),
+    }
+}
+
+/// 75 → «1:15», 3700 → «1:01:40».
+fn clock(secs: i32) -> String {
+    let s = secs.max(0);
+    if s >= 3600 {
+        format!("{}:{:02}:{:02}", s / 3600, s % 3600 / 60, s % 60)
+    } else {
+        format!("{}:{:02}", s / 60, s % 60)
+    }
+}
+
 pub fn last_from_message(m: &grammers_client::message::Message) -> LastMsg {
     LastMsg {
         id: m.id(),
-        text: row_kind(m.media(), m.text().to_string()).summary(),
+        text: match service_label(&m.raw, m.outgoing()) {
+            Some(s) => s,
+            None => row_kind(m.media(), m.text().to_string()).summary(),
+        },
         outgoing: m.outgoing(),
         date: m.date().as_second(),
     }
@@ -171,7 +248,10 @@ pub fn row_from_message(m: &grammers_client::message::Message, from: String) -> 
         id: m.id(),
         outgoing: m.outgoing(),
         from,
-        kind: row_kind(m.media(), m.text().to_string()),
+        kind: match service_label(&m.raw, m.outgoing()) {
+            Some(s) => RowKind::Service(s),
+            None => row_kind(m.media(), m.text().to_string()),
+        },
         reactions: collect_reactions(&m.raw),
         date: m.date().as_second(),
         reply_to: m.reply_to_message_id(),
@@ -606,12 +686,12 @@ pub async fn load_dialogs(client: &Client) -> Result<Vec<DialogInfo>, Invocation
             }
             _ => (false, 0, false, false),
         };
-        let muted = match &dialog.raw {
+        let (muted, mute_set) = match &dialog.raw {
             tl::enums::Dialog::Dialog(raw) => {
                 let tl::enums::PeerNotifySettings::Settings(n) = &raw.notify_settings;
-                n.mute_until.is_some_and(|t| t as i64 > jiff::Timestamp::now().as_second())
+                (n.mute_until.is_some_and(|t| t as i64 > jiff::Timestamp::now().as_second()), n.mute_until.is_some())
             }
-            _ => false,
+            _ => (false, false),
         };
         out.push(DialogInfo {
             name,
@@ -625,6 +705,9 @@ pub async fn load_dialogs(client: &Client) -> Result<Vec<DialogInfo>, Invocation
             photo_id,
             seen,
             broadcast: is_broadcast(&peer),
+            contact: user_flags(&peer).0,
+            bot: user_flags(&peer).1,
+            mute_set,
             muted,
             archived,
             unread_mark,
@@ -651,6 +734,9 @@ pub async fn dialog_from_message(
         archived: false,
         unread_mark: false,
         broadcast: is_broadcast(&peer),
+        contact: user_flags(&peer).0,
+        bot: user_flags(&peer).1,
+        mute_set: false,
         photo_id,
         seen,
         name: peer.name().unwrap_or(tr("senza nome")).to_string(),
@@ -1127,6 +1213,9 @@ async fn dialog_from_peer(peer: &grammers_client::peer::Peer) -> Option<DialogIn
         archived: false,
         unread_mark: false,
         broadcast: is_broadcast(peer),
+        contact: user_flags(peer).0,
+        bot: user_flags(peer).1,
+        mute_set: false,
         photo_id,
         seen,
         name: if name.trim().is_empty() { tr("senza nome").to_string() } else { name },
@@ -1790,6 +1879,9 @@ pub async fn resolve_link(client: &Client, link: TgLink) -> Result<LinkHit, Stri
                     archived: false,
                     unread_mark: false,
                     broadcast: is_broadcast(&peer),
+                    contact: user_flags(&peer).0,
+                    bot: user_flags(&peer).1,
+                    mute_set: false,
                     photo_id,
                     seen,
                     name: peer.name().unwrap_or(&name).to_string(),
@@ -1908,5 +2000,23 @@ mod tests {
     #[test]
     fn phone_garbage_chars_skipped() {
         assert_eq!(normalize_phone(" (339) 123-4567 "), "+393391234567");
+    }
+}
+
+#[cfg(test)]
+mod call_label_tests {
+    use super::{call_label, clock};
+    use grammers_client::tl::enums::PhoneCallDiscardReason as R;
+
+    #[test]
+    fn etichette_delle_chiamate() {
+        assert_eq!(call_label(false, true, Some(&R::Hangup), Some(135)), "Chiamata in uscita · 2:15");
+        assert_eq!(call_label(true, false, Some(&R::Hangup), Some(61)), "Videochiamata in arrivo · 1:01");
+        assert_eq!(call_label(false, false, Some(&R::Missed), None), "Chiamata persa");
+        assert_eq!(call_label(false, true, Some(&R::Missed), None), "Chiamata annullata");
+        assert_eq!(call_label(false, true, Some(&R::Busy), None), "Occupato");
+        assert_eq!(call_label(true, false, Some(&R::Hangup), None), "Videochiamata rifiutata");
+        assert_eq!(call_label(false, true, Some(&R::Disconnect), Some(0)), "Chiamata non riuscita");
+        assert_eq!(clock(3700), "1:01:40");
     }
 }

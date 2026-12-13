@@ -184,6 +184,38 @@ pub enum Request {
         peer: ChatId,
         action: crate::model::ChatAction,
     },
+    /// le impostazioni di privacy e i bloccati (WhatsApp)
+    Privacy,
+    /// cambia una impostazione di privacy (nomi del protocollo)
+    SetPrivacy { category: String, value: String },
+    /// timer predefinito dei messaggi effimeri nelle chat nuove (secondi, 0 spento)
+    DefaultTimer(u32),
+    /// impostazioni dell'account Telegram, tutte
+    TgSettings,
+    /// cambia un'impostazione Telegram
+    TgSet(crate::model::TgSet),
+    /// le cartelle delle chat (Telegram)
+    Folders,
+    /// notifiche predefinite per tipo di chat (Telegram)
+    NotifyDefaults,
+    /// avvia una chiamata vocale
+    CallStart {
+        peer_ref: ChatRef,
+        peer: ChatId,
+        peer_name: String,
+        /// videochiamata (la webcam si accende a chiamata connessa)
+        video: bool,
+    },
+    /// risponde alla chiamata in arrivo `id`
+    CallAccept { id: String },
+    /// rifiuta la chiamata in arrivo `id`
+    CallReject { id: String },
+    /// chiude la chiamata in corso o in uscita
+    CallHangup,
+    /// silenzia (true) o riattiva (false) il microfono durante la chiamata
+    CallMute(bool),
+    /// accende (true) o spegne il video della chiamata
+    CallVideo(bool),
 }
 
 /// Risposte dei worker: un solo canale verso il ciclo; ogni variante ha
@@ -276,6 +308,18 @@ pub enum Response {
     },
     /// il probe wl-clipboard ha girato a thread fuori dal ciclo eventi
     Clipboard(ClipboardHit),
+    /// stato di una chiamata vocale
+    Call(crate::model::CallEvent),
+    /// impostazioni di privacy lette (o l'errore)
+    Privacy(Result<crate::model::WaPrivacy, String>),
+    /// una impostazione di privacy cambiata: (categoria, valore) o l'errore
+    PrivacySet(Result<(String, String), String>),
+    /// timer predefinito cambiato
+    DefaultTimerSet(Result<u32, String>),
+    TgSettings(Result<crate::model::TgSettings, String>),
+    TgSet(Result<crate::model::TgSet, String>),
+    Folders(Result<Vec<crate::model::Folder>, String>),
+    NotifyDefaults(Result<Option<crate::model::NotifyDefaults>, String>),
     /// un evento live dal server (messaggi nuovi, letture…)
     Live(Live),
     /// lo stream degli eventi live ha avuto un errore

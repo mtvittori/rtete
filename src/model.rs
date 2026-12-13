@@ -100,6 +100,13 @@ pub struct DialogInfo {
     /// i miei messaggi fino a questo id sono stati letti (spunte doppie).
     pub read_out: i32,
     /// canale (solo gli amministratori scrivono), non gruppo.
+    /// persona nella mia rubrica (Telegram; per le cartelle)
+    pub contact: bool,
+    /// un bot (Telegram; per le cartelle)
+    pub bot: bool,
+    /// la chat ha una sua scelta sulle notifiche (Telegram): i predefiniti
+    /// per tipo non valgono
+    pub mute_set: bool,
     pub broadcast: bool,
     /// silenziata: niente notifiche.
     pub muted: bool,
@@ -564,6 +571,288 @@ pub enum Live {
         who: Option<ChatId>,
         what: Option<&'static str>,
     },
+}
+
+/// Le impostazioni di privacy dell'account WhatsApp.
+#[derive(Clone, Debug, Default)]
+pub struct WaPrivacy {
+    /// (categoria, valore) coi nomi del protocollo: «last», «contacts»…
+    pub values: Vec<(String, String)>,
+    /// i contatti bloccati
+    pub blocked: Vec<BlockedPeer>,
+    /// timer predefinito dei messaggi effimeri (secondi, 0 spento), se noto:
+    /// il server lo fa impostare ma non leggere
+    pub default_timer: Option<u32>,
+}
+
+impl WaPrivacy {
+    pub fn value(&self, category: &str) -> Option<&str> {
+        self.values.iter().find(|(c, _)| c == category).map(|(_, v)| v.as_str())
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct BlockedPeer {
+    pub peer: ChatId,
+    pub peer_ref: ChatRef,
+    pub name: String,
+}
+
+/// Le impostazioni dell'account Telegram, lette tutte insieme.
+#[derive(Clone, Debug, Default)]
+pub struct TgSettings {
+    /// (voce, base «all»/«contacts»/«none», ci sono eccezioni)
+    pub privacy: Vec<(String, String, bool)>,
+    pub blocked: Vec<BlockedPeer>,
+    /// chat nuove da chi non è in rubrica: in archivio e silenziate
+    pub archive_new: bool,
+    /// le chat archiviate silenziate restano in archivio quando scrivono
+    pub keep_archived: bool,
+    /// non mostrare quando leggo (e non vedere quando leggono gli altri)
+    pub hide_read: bool,
+    pub two_fa: bool,
+    pub two_fa_hint: String,
+    pub recovery_email: bool,
+    pub login_email: String,
+    /// siti in cui ho fatto login con Telegram
+    pub web: Vec<WebSession>,
+    /// mesi (in giorni) di inattività prima che l'account si cancelli
+    pub account_ttl_days: i32,
+    /// giorni senza uso prima che una sessione si chiuda
+    pub session_ttl_days: i32,
+    /// timer predefinito delle chat nuove (secondi, 0 spento)
+    pub default_ttl: i32,
+    /// contenuti sensibili; `None` se l'account non può cambiarlo
+    pub sensitive: Option<bool>,
+}
+
+impl TgSettings {
+    pub fn privacy(&self, key: &str) -> Option<(&str, bool)> {
+        self.privacy.iter().find(|p| p.0 == key).map(|p| (p.1.as_str(), p.2))
+    }
+}
+
+/// Un sito in cui ho fatto login con Telegram.
+#[derive(Clone, Debug)]
+pub struct WebSession {
+    pub hash: i64,
+    pub domain: String,
+    pub browser: String,
+    pub platform: String,
+    pub ip: String,
+    pub region: String,
+    pub active: i64,
+}
+
+/// Un cambio a un'impostazione Telegram (anche la risposta: torna uguale
+/// se riuscito, per aggiornare la pagina senza rileggere tutto).
+#[derive(Clone, Debug)]
+pub enum TgSet {
+    Privacy(String, String),
+    /// "archive_new", "keep_archived", "hide_read"
+    Global(String, bool),
+    AccountTtl(i32),
+    SessionTtl(i32),
+    DefaultTtl(i32),
+    Sensitive(bool),
+    ResetWeb(i64),
+    /// notifiche predefinite per tipo (0 private, 1 gruppi, 2 canali)
+    Notify(u8, TypeNotify),
+}
+
+/// Le notifiche predefinite di Telegram per un tipo di chat.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TypeNotify {
+    pub muted: bool,
+    pub previews: bool,
+}
+
+impl Default for TypeNotify {
+    fn default() -> Self {
+        Self { muted: false, previews: true }
+    }
+}
+
+/// Le notifiche predefinite di Telegram (salvate nell'account): chat
+/// private, gruppi, canali.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct NotifyDefaults {
+    pub users: TypeNotify,
+    pub groups: TypeNotify,
+    pub channels: TypeNotify,
+}
+
+impl NotifyDefaults {
+    /// 0 chat private, 1 gruppi, 2 canali
+    pub fn kind(&self, k: u8) -> TypeNotify {
+        match k {
+            0 => self.users,
+            1 => self.groups,
+            _ => self.channels,
+        }
+    }
+    pub fn set(&mut self, k: u8, t: TypeNotify) {
+        match k {
+            0 => self.users = t,
+            1 => self.groups = t,
+            _ => self.channels = t,
+        }
+    }
+    /// quello che vale per una chat
+    pub fn for_dialog(&self, d: &DialogInfo) -> TypeNotify {
+        self.kind(if d.broadcast { 2 } else if d.is_group { 1 } else { 0 })
+    }
+}
+
+/// Una cartella delle chat di Telegram, usata come filtro della lista.
+#[derive(Clone, Debug, Default)]
+pub struct Folder {
+    pub id: i32,
+    pub title: String,
+    pub include: Vec<ChatId>,
+    pub exclude: Vec<ChatId>,
+    pub pinned: Vec<ChatId>,
+    pub contacts: bool,
+    pub non_contacts: bool,
+    pub groups: bool,
+    pub broadcasts: bool,
+    pub bots: bool,
+    pub exclude_muted: bool,
+    pub exclude_read: bool,
+    pub exclude_archived: bool,
+}
+
+impl Folder {
+    /// La chat sta nella cartella? Le chat scelte a mano ci stanno sempre,
+    /// quelle escluse mai; le altre se la categoria c'è e i filtri le lasciano.
+    pub fn contains(&self, d: &DialogInfo) -> bool {
+        let has = |v: &[ChatId]| v.iter().any(|&x| same_peer(x, d.peer_id));
+        if has(&self.exclude) {
+            return false;
+        }
+        if has(&self.include) || has(&self.pinned) {
+            return true;
+        }
+        if (self.exclude_muted && d.muted)
+            || (self.exclude_read && d.unread == 0 && !d.unread_mark)
+            || (self.exclude_archived && d.archived)
+        {
+            return false;
+        }
+        if d.broadcast {
+            self.broadcasts
+        } else if d.is_group {
+            self.groups
+        } else if d.bot {
+            self.bots
+        } else if d.contact {
+            self.contacts
+        } else {
+            self.non_contacts
+        }
+    }
+}
+
+/// Fase di una chiamata vocale (e in futuro video).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CallPhase {
+    /// chiamata in arrivo: squilla, in attesa di Rispondi o Rifiuta
+    Incoming,
+    /// chiamata in uscita: invito inviato
+    Outgoing,
+    /// l'altro dispositivo sta squillando
+    Ringing,
+    /// chiamata in corso: audio attivo
+    Active,
+    /// chiamata conclusa (mostrata brevemente con il motivo)
+    Ended(String),
+}
+
+/// Stato corrente di una chiamata nell'app.
+#[derive(Clone, Debug)]
+pub struct CallInfo {
+    /// identificativo della chiamata lato backend
+    pub id: String,
+    pub peer: ChatId,
+    pub peer_ref: ChatRef,
+    pub peer_name: String,
+    /// offerta video (per ora si risponde solo in voce)
+    pub video: bool,
+    pub phase: CallPhase,
+    /// istante di connessione (per il cronometro)
+    pub connected_at: Option<std::time::Instant>,
+    /// istante di chiusura (per togliere il banner dopo pochi secondi)
+    pub ended_at: Option<std::time::Instant>,
+    pub muted: bool,
+    /// emoji di verifica della cifratura (Telegram): uguali sui due telefoni
+    pub emojis: Option<String>,
+    /// il video è acceso (webcam e immagine dell'altro)
+    pub video_on: bool,
+    /// l'altro ha chiesto di passare al video
+    pub video_asked: bool,
+}
+
+impl CallInfo {
+    pub fn is_live(&self) -> bool {
+        !matches!(self.phase, CallPhase::Ended(_))
+    }
+
+    /// La chiamata sta usando il microfono (incompatibile con la registrazione di un vocale).
+    pub fn uses_mic(&self) -> bool {
+        matches!(self.phase, CallPhase::Outgoing | CallPhase::Ringing | CallPhase::Active)
+    }
+
+    pub fn elapsed_secs(&self) -> u64 {
+        self.connected_at.map_or(0, |t| t.elapsed().as_secs())
+    }
+}
+
+/// Eventi di chiamata mandati dal backend all'app.
+#[derive(Clone, Debug)]
+pub enum CallEvent {
+    /// chiamata in arrivo (deve squillare)
+    Incoming {
+        id: String,
+        peer: ChatId,
+        peer_ref: ChatRef,
+        peer_name: String,
+        video: bool,
+    },
+    /// chiamata in uscita avviata
+    Outgoing {
+        id: String,
+        peer: ChatId,
+        peer_ref: ChatRef,
+        peer_name: String,
+    },
+    /// l'altro dispositivo sta squillando
+    Ringing { id: String },
+    /// chiamata connessa: audio attivo
+    Active { id: String },
+    /// stato del microfono aggiornato
+    Muted { id: String, muted: bool },
+    /// emoji di verifica della chiave (Telegram)
+    Emojis { id: String, text: String },
+    /// il video si è acceso o spento
+    Video { id: String, on: bool },
+    /// l'altro chiede di passare al video
+    VideoRequest { id: String },
+    /// chiamata terminata (con motivo leggibile)
+    Ended { id: String, reason: String },
+    /// chiamata persa (non deve squillare; se squillava, si ferma)
+    Missed {
+        id: String,
+        peer: ChatId,
+        peer_name: String,
+        was_ringing: bool,
+    },
+    /// gestita su un altro dispositivo (non deve squillare)
+    EndedElsewhere {
+        id: String,
+        accepted: bool,
+    },
+    /// errore durante avvio o accettazione
+    Error(String),
 }
 
 #[cfg(test)]

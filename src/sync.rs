@@ -440,6 +440,13 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
                 if let Some(info) = app.peer_info.get_mut(&peer) {
                     info.blocked = blocked;
                 }
+                // sbloccato dall'elenco della privacy
+                if let (false, Some(p)) = (blocked, app.privacy.as_mut()) {
+                    p.blocked.retain(|b| !model::same_peer(b.peer, peer));
+                }
+                if let (false, Some(s)) = (blocked, app.tg_settings.as_mut()) {
+                    s.blocked.retain(|b| !model::same_peer(b.peer, peer));
+                }
                 app.status = if blocked { tr("utente bloccato") } else { tr("utente sbloccato") }.into();
             }
             Err(err) => app.status = trf!("blocco: {}", err),
@@ -453,10 +460,15 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
         },
         Response::Profile(res) => match res {
             Ok(p) => {
+                // si può richiedere alla prossima lista, se è ancora incompleto
+                app.profile_asked = false;
                 app.me = format!("{} {}", p.first, p.last).trim().to_string();
                 app.profile = Some(p);
             }
-            Err(err) => app.status = trf!("profilo: {}", err),
+            Err(err) => {
+                app.profile_asked = false;
+                app.status = trf!("profilo: {}", err);
+            }
         },
         Response::ProfileSaved(res) => match res {
             Ok(()) => {
@@ -464,6 +476,49 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
                 let _ = req.send(Request::Profile);
             }
             Err(err) => app.status = trf!("profilo: {}", err),
+        },
+        Response::TgSettings(res) => match res {
+            Ok(s) => app.tg_settings = Some(s),
+            Err(err) => app.status = trf!("impostazioni: {}", err),
+        },
+        Response::NotifyDefaults(res) => match res {
+            Ok(n) => app.notify_defaults = n,
+            Err(err) => app.status = trf!("notifiche: {}", err),
+        },
+        Response::Folders(res) => match res {
+            Ok(list) => app.folders = list,
+            Err(err) => app.status = trf!("cartelle: {}", err),
+        },
+        Response::TgSet(res) => match res {
+            Ok(set) => {
+                use model::TgSet as S;
+                if let S::Notify(k, t) = set {
+                    app.notify_defaults.get_or_insert_with(Default::default).set(k, t);
+                    app.status = tr("impostazione salvata").into();
+                    return;
+                }
+                if let Some(s) = app.tg_settings.as_mut() {
+                    match set {
+                        S::Privacy(k, v) => match s.privacy.iter_mut().find(|p| p.0 == k) {
+                            Some(p) => p.1 = v,
+                            None => s.privacy.push((k, v, false)),
+                        },
+                        S::Global(f, on) => match f.as_str() {
+                            "archive_new" => s.archive_new = on,
+                            "keep_archived" => s.keep_archived = on,
+                            _ => s.hide_read = on,
+                        },
+                        S::AccountTtl(d) => s.account_ttl_days = d,
+                        S::SessionTtl(d) => s.session_ttl_days = d,
+                        S::DefaultTtl(t) => s.default_ttl = t,
+                        S::Sensitive(on) => s.sensitive = Some(on),
+                        S::ResetWeb(h) => s.web.retain(|w| w.hash != h),
+                        S::Notify(..) => {}
+                    }
+                }
+                app.status = tr("impostazione salvata").into();
+            }
+            Err(err) => app.status = trf!("impostazioni: {}", err),
         },
         Response::Sessions(res) => match res {
             Ok(list) => app.sessions = Some(list),
@@ -536,6 +591,21 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
         }
         Response::Dialogs(res) => match res {
             Ok(mut list) => {
+                // il mio profilo (nome e foto in basso a sinistra) appena connessi
+                // prima volta: anche cartelle e notifiche predefinite
+                if app.profile_tries == 0 {
+                    let _ = req.send(Request::Folders);
+                    let _ = req.send(Request::NotifyDefaults);
+                }
+                // la lista arriva anche dalla copia salvata, prima di essere
+                // connessi: il profilo (con la foto) si richiede finché non
+                // arriva intero, poche volte
+                let incomplete = app.profile.as_ref().is_none_or(|p| p.photo.is_none() || p.phone.is_empty());
+                if !app.profile_asked && incomplete && app.profile_tries < 4 {
+                    app.profile_asked = true;
+                    app.profile_tries += 1;
+                    let _ = req.send(Request::Profile);
+                }
                 crate::app::pinned_first(&mut list);
                 let sel = app.contacts.get(app.contact_cursor).map(|c| c.peer_id);
                 app.contacts = list;
@@ -545,5 +615,218 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
             }
             Err(err) => app.status = trf!("lista chat: {}", err),
         },
+        Response::Call(ev) => handle_call(app, ev),
+        Response::Privacy(res) => match res {
+            Ok(p) => app.privacy = Some(p),
+            Err(err) => app.status = trf!("privacy: {}", err),
+        },
+        Response::PrivacySet(res) => match res {
+            Ok((category, value)) => {
+                if let Some(p) = app.privacy.as_mut() {
+                    match p.values.iter_mut().find(|(c, _)| *c == category) {
+                        Some(slot) => slot.1 = value,
+                        None => p.values.push((category, value)),
+                    }
+                }
+                app.status = tr("privacy aggiornata").into();
+            }
+            Err(err) => app.status = trf!("privacy: {}", err),
+        },
+        Response::DefaultTimerSet(res) => match res {
+            Ok(secs) => {
+                if let Some(p) = app.privacy.as_mut() {
+                    p.default_timer = Some(secs);
+                }
+                app.status = tr("timer predefinito aggiornato").into();
+            }
+            Err(err) => app.status = trf!("timer: {}", err),
+        },
+    }
+}
+
+/// Aggiorna lo stato della chiamata in `App` in base all'evento del backend.
+pub fn handle_call(app: &mut App, ev: model::CallEvent) {
+    use model::{CallEvent, CallInfo, CallPhase};
+    let now = std::time::Instant::now();
+    match ev {
+        CallEvent::Incoming { id, peer, peer_ref, peer_name, video } => {
+            // Telegram manda solo l'id: il nome dalla lista chat
+            let peer_name = if peer_name.is_empty() { name_of(app, peer) } else { peer_name };
+            // se c'è già una chiamata attiva/in uscita, non la sovrascriviamo
+            if app.call.as_ref().is_some_and(CallInfo::is_live) {
+                app.status = trf!("chiamata in arrivo da {}", peer_name);
+                return;
+            }
+            app.call = Some(CallInfo {
+                id,
+                peer,
+                peer_ref,
+                peer_name,
+                video,
+                phase: CallPhase::Incoming,
+                connected_at: None,
+                ended_at: None,
+                muted: false,
+                emojis: None,
+                video_on: false,
+                video_asked: false,
+            });
+        }
+        CallEvent::Outgoing { id, peer, peer_ref, peer_name } => {
+            app.status.clear();
+            app.call = Some(CallInfo {
+                id,
+                peer,
+                peer_ref,
+                peer_name,
+                video: false,
+                phase: CallPhase::Outgoing,
+                connected_at: None,
+                ended_at: None,
+                muted: false,
+                emojis: None,
+                video_on: false,
+                video_asked: false,
+            });
+        }
+        CallEvent::Ringing { id } => {
+            if let Some(c) = app.call.as_mut().filter(|c| c.id == id && c.phase == CallPhase::Outgoing) {
+                c.phase = CallPhase::Ringing;
+            }
+        }
+        CallEvent::Active { id } => {
+            if let Some(c) = app.call.as_mut().filter(|c| c.id == id && c.is_live()) {
+                c.phase = CallPhase::Active;
+                if c.connected_at.is_none() {
+                    c.connected_at = Some(now);
+                }
+            }
+        }
+        CallEvent::Muted { id, muted } => {
+            if let Some(c) = app.call.as_mut().filter(|c| c.id == id || id.is_empty()) {
+                c.muted = muted;
+            }
+        }
+        CallEvent::Ended { id, reason } => {
+            if let Some(c) = app.call.as_mut().filter(|c| (c.id == id || id.is_empty()) && c.is_live()) {
+                c.phase = CallPhase::Ended(reason);
+                c.ended_at = Some(now);
+            }
+        }
+        CallEvent::Video { id, on } => {
+            if let Some(c) = app.call.as_mut().filter(|c| c.id == id) {
+                c.video_on = on;
+                c.video_asked = false;
+            }
+        }
+        CallEvent::VideoRequest { id } => {
+            if let Some(c) = app.call.as_mut().filter(|c| c.id == id && c.is_live()) {
+                c.video_asked = true;
+            }
+        }
+        CallEvent::Emojis { id, text } => {
+            if let Some(c) = app.call.as_mut().filter(|c| c.id == id) {
+                c.emojis = Some(text);
+            }
+        }
+        CallEvent::Missed { id, peer, peer_name, .. } => {
+            let peer_name = if peer_name.is_empty() { name_of(app, peer) } else { peer_name };
+            if let Some(c) = app.call.as_mut().filter(|c| c.id == id && c.is_live()) {
+                c.phase = CallPhase::Ended(tr("Chiamata persa").into());
+                c.ended_at = Some(now);
+            } else {
+                // chiamata persa offline o già chiusa: non deve mai squillare
+                app.status = trf!("Chiamata persa da {}", peer_name);
+            }
+        }
+        CallEvent::EndedElsewhere { id, accepted } => {
+            if let Some(c) = app.call.as_mut().filter(|c| c.id == id && c.is_live()) {
+                let reason = if accepted {
+                    tr("Risposta su un altro dispositivo")
+                } else {
+                    tr("Rifiutata su un altro dispositivo")
+                };
+                c.phase = CallPhase::Ended(reason.into());
+                c.ended_at = Some(now);
+            }
+        }
+        CallEvent::Error(err) => {
+            app.status = trf!("chiamata: {}", err);
+            if let Some(c) = app.call.as_mut().filter(|c| c.is_live()) {
+                c.phase = CallPhase::Ended(err);
+                c.ended_at = Some(now);
+            }
+        }
+    }
+}
+
+/// Il nome di una persona dalla lista chat (o «sconosciuto»).
+fn name_of(app: &App, peer: model::ChatId) -> String {
+    app.contacts
+        .iter()
+        .find(|d| model::same_peer(d.peer_id, peer))
+        .map(|d| d.name.clone())
+        .unwrap_or_else(|| tr("sconosciuto").into())
+}
+
+#[cfg(test)]
+mod call_tests {
+    use super::*;
+    use crate::model::{CallEvent, CallPhase, ChatId, ChatRef};
+
+    #[test]
+    fn ciclo_chiamata_in_uscita_e_muto() {
+        let mut app = App::default();
+        let peer = ChatId(10);
+        handle_call(&mut app, CallEvent::Outgoing {
+            id: "c1".into(),
+            peer,
+            peer_ref: ChatRef { id: peer, auth: 0 },
+            peer_name: "Anna".into(),
+        });
+        assert_eq!(app.call.as_ref().unwrap().phase, CallPhase::Outgoing);
+        assert!(app.call.as_ref().unwrap().uses_mic());
+
+        handle_call(&mut app, CallEvent::Ringing { id: "c1".into() });
+        assert_eq!(app.call.as_ref().unwrap().phase, CallPhase::Ringing);
+
+        handle_call(&mut app, CallEvent::Active { id: "c1".into() });
+        assert_eq!(app.call.as_ref().unwrap().phase, CallPhase::Active);
+        assert!(app.call.as_ref().unwrap().connected_at.is_some());
+
+        handle_call(&mut app, CallEvent::Muted { id: "c1".into(), muted: true });
+        assert!(app.call.as_ref().unwrap().muted);
+
+        handle_call(&mut app, CallEvent::Ended { id: "c1".into(), reason: "Chiamata terminata".into() });
+        assert!(matches!(app.call.as_ref().unwrap().phase, CallPhase::Ended(_)));
+        assert!(!app.call.as_ref().unwrap().is_live());
+    }
+
+    #[test]
+    fn persa_offline_non_squilla_e_altrove_chiude() {
+        let mut app = App::default();
+        handle_call(&mut app, CallEvent::Missed {
+            id: "old".into(),
+            peer: ChatId(1),
+            peer_name: "Luca".into(),
+            was_ringing: false,
+        });
+        assert!(app.call.is_none(), "una chiamata persa offline non deve aprire il banner");
+
+        handle_call(&mut app, CallEvent::Incoming {
+            id: "c2".into(),
+            peer: ChatId(2),
+            peer_ref: ChatRef { id: ChatId(2), auth: 0 },
+            peer_name: "Sara".into(),
+            video: false,
+        });
+        assert_eq!(app.call.as_ref().unwrap().phase, CallPhase::Incoming);
+        assert!(!app.call.as_ref().unwrap().uses_mic());
+
+        handle_call(&mut app, CallEvent::EndedElsewhere { id: "c2".into(), accepted: true });
+        assert_eq!(
+            app.call.as_ref().unwrap().phase,
+            CallPhase::Ended(tr("Risposta su un altro dispositivo").into())
+        );
     }
 }

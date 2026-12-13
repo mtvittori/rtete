@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="rd-bg" x1="24" y1="16" x2="232" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E6FD9"/>
+      <stop offset="55%" stop-color="#22A4E0"/>
+      <stop offset="100%" stop-color="#1FC79A"/>
+    </linearGradient>
+    <linearGradient id="rd-gloss" x1="128" y1="0" x2="128" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rd-bird" x1="128" y1="48" x2="128" y2="208" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EBF7FF"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#rd-bg)"/>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#rd-gloss)"/>
+  <g transform="translate(36 40) scale(2.85)">
+    <path fill="#0E3B5C" opacity="0.22" transform="translate(0 2.4)" d="M58.4 23.6c-2.6-1.2-5.6-1.8-8.6-1.7-1.2 0-2.4.2-3.5.5 2.3-5.8 5.8-10.9 10.5-14.9C46.2 9.8 37.8 16.1 32.6 25.0 27.0 16.4 18.4 11.0 7.6 9.8c6.2 6.0 10.5 13.2 12.6 21.0-4.6 2.8-9.6 4.8-15.0 6.0 6.1 1.6 12.2 1.6 18.0.2-4.6 6.3-10.8 11.6-17.8 15.4 11.0-1.2 20.8-6.4 27.8-14.6 3.2-3.8 6.8-7.1 11.2-9.4 3.5-1.9 7.4-2.8 11.5-3.1 1.1-.1 2.0-.4 2.5-.9.3-.3.2-.7 0-.8z"/>
+    <path fill="url(#rd-bird)" d="M58.4 23.6c-2.6-1.2-5.6-1.8-8.6-1.7-1.2 0-2.4.2-3.5.5 2.3-5.8 5.8-10.9 10.5-14.9C46.2 9.8 37.8 16.1 32.6 25.0 27.0 16.4 18.4 11.0 7.6 9.8c6.2 6.0 10.5 13.2 12.6 21.0-4.6 2.8-9.6 4.8-15.0 6.0 6.1 1.6 12.2 1.6 18.0.2-4.6 6.3-10.8 11.6-17.8 15.4 11.0-1.2 20.8-6.4 27.8-14.6 3.2-3.8 6.8-7.1 11.2-9.4 3.5-1.9 7.4-2.8 11.5-3.1 1.1-.1 2.0-.4 2.5-.9.3-.3.2-.7 0-.8z"/>
+  </g>
+</svg>

@@ -141,6 +141,12 @@ pub struct Settings {
     pub show_online: bool,
     /// gli altri vedono «sta scrivendo» mentre scrivo
     pub show_typing: bool,
+    /// la mia foto in basso a sinistra: "auto" (quella del servizio aperto;
+    /// se è la stessa di Telegram, quella di Telegram), "telegram", "whatsapp"
+    pub my_photo: String,
+    /// su Telegram segue le notifiche predefinite dell'account per tipo di
+    /// chat (private, gruppi, canali)
+    pub tg_notify: bool,
     pub theme_mix: ThemeChoice,
     /// modalità poche risorse: disegno software, niente download da soli,
     /// GIF ferme, cache minima; le altre preferenze restano com'erano
@@ -193,13 +199,15 @@ impl Default for Settings {
             video_thumbs: true,
             avatars: true,
             photo_px: 320,
-            cache_mb: 32,
+            cache_mb: 512,
             lang: LangChoice(None),
             env_rail: true,
             unified: false,
             env_marks: EnvMark::Chip.bit(),
             show_online: true,
             show_typing: true,
+            my_photo: "auto".into(),
+            tg_notify: false,
             theme_mix: ThemeChoice::Omarchy,
             low_power: false,
         }
@@ -326,6 +334,8 @@ impl Settings {
                 }
                 ("mostra_online", v) => s.show_online = v != "false",
                 ("mostra_scrivo", v) => s.show_typing = v != "false",
+                ("notifiche_telegram", v) => s.tg_notify = v == "true",
+                ("foto_mia", v) if matches!(v, "auto" | "telegram" | "whatsapp") => s.my_photo = v.into(),
                 ("tema_feed", v) => s.theme_mix = ThemeChoice::from_code(v).unwrap_or(s.theme_mix),
                 ("lingua", v) => s.lang = LangChoice(Lang::from_code(v)),
                 ("cache_mb", v) => {
@@ -374,7 +384,7 @@ impl Settings {
                  stile = {style}\ntema_whatsapp = {}\npreferite = {}\nbarra_ambienti = {}\n\
                  feed_unico = {}\ntema_feed = {}\nsegno_feed = {}\n\
                  mostra_online = {}\nmostra_scrivo = {}\nfont = {}\npeso_font = {}\nscala_testo = {:.2}\n\
-                 poche_risorse = {}\n",
+                 poche_risorse = {}\nfoto_mia = {}\nnotifiche_telegram = {}\n",
                 self.scale,
                 self.links_in_app,
                 self.gpu,
@@ -398,6 +408,8 @@ impl Settings {
                 self.font_weight,
                 self.text_scale,
                 self.low_power,
+                self.my_photo,
+                self.tg_notify,
             ),
         );
     }

@@ -181,6 +181,21 @@ pub fn start(app_id: &str, telegram: bool, link: Option<String>, cache_bytes: u6
     }
 }
 
+/// Chiude eventuali chiamate attive prima che il processo esca, dando al
+/// backend un attimo per inviare `<terminate>` e spegnere il microfono.
+pub fn shutdown_calls() {
+    #[cfg(feature = "whatsapp")]
+    if let Some(rt) = RT.get() {
+        rt.block_on(async {
+            let _ = tokio::time::timeout(
+                std::time::Duration::from_millis(600),
+                rondine::backend::wa::call::hangup_active(),
+            )
+            .await;
+        });
+    }
+}
+
 /// (Ri)avvia la connessione a Telegram.
 pub fn start_telegram() {
     let (Some(rt), Some(tx)) = (RT.get(), SENDER.get().cloned()) else { return };
