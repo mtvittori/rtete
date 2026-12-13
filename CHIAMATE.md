@@ -1,8 +1,56 @@
 # Chiamate e videochiamate: consegne per il prossimo agente
 
-Stato all'11 dicembre 2026. **Nessuna riga di codice sulle chiamate è stata
-scritta.** Qui c'è ciò che è stato verificato, ciò che non lo è, e un ordine
-di lavoro. Rispondere all'utente in italiano.
+## Stato al 13 dicembre 2026
+
+Scritto, compilato, test passati, installato in `~/.local/bin`. **Nessuna
+chiamata reale è ancora stata provata** (l'utente l'ha rimandata).
+
+| Cosa | Dove | Verificato |
+|---|---|---|
+| Voce WhatsApp 1:1 | `src/backend/wa/call.rs`, `src/call_audio.rs` | test unitari, loopback audio locale |
+| Video WhatsApp 1:1 | `src/call_video.rs` + `set_video` in `wa/call.rs` | codifica/decodifica locale, webcam reale (ffmpeg) |
+| Voce Telegram 1:1 | `src/backend/tg/call.rs` + programma `tgcall/` (NTgCalls) | scambio DH fra due motori locali: impronte uguali |
+| GUI | `call_banner` in `src/gui/ui.rs`, `Msg::Call*` in `main.rs` | compila; non vista dal vivo |
+
+- `tgcall/`: `rondine-tgcall`, programma separato (NTgCalls è LGPL e porta
+  WebRTC in C++). Parla a righe JSON su stdin/stdout; `--devices` elenca
+  microfoni e altoparlanti e mostra quelli scelti (i predefiniti di
+  PipeWire via `pactl`). Si installa con `tgcall/install.sh`.
+- Video WhatsApp: webcam MJPEG 640x480 → libx264 baseline 15 fps con `aud=1`
+  e divisione in access unit; il video dell'altro si decodifica in RGBA
+  640x640 e la GUI lo ridisegna ogni 66 ms. Una richiesta video dell'altro
+  mostra «Accetta video».
+- **Limiti noti:** whatsapp-rust 0.7 ha il bug
+  [#1917](https://github.com/oxidezap/whatsapp-rust/issues/1917) (il video
+  1:1 in uscita può non decodificarsi su Android; risolto nella 0.8). Una
+  chiamata WhatsApp in arrivo come video si risponde solo in voce. Niente
+  video su Telegram. Niente cancellazione dell'eco: usare le cuffie.
+- Prossimi passi: prova reale (prima WhatsApp voce, poi Telegram, poi video)
+  con una persona scelta dall'utente; poi whatsapp-rust 0.8 per il video.
+
+### Prima prova reale (13/12 sera)
+
+Le chiamate si connettono su WhatsApp e Telegram, ma l'utente non sentiva
+l'audio. WhatsApp: con la sola feature `voip-mlow`, l'audio che le app
+ufficiali mandano in Opus (anche «escape» dentro MLOW) arriva come
+`CallEvent::ForeignAudio` e veniva ignorato → silenzio. Ora `voip-libopus` +
+`decode_foreign` in `wa/call.rs` (test `opus_dentro_mlow_diventa_audio`).
+Telegram: causa non trovata; attivati `enable_glib_loop(true)` e il log di
+NTgCalls. Registro delle chiamate in `calls.log` nella cartella dati (eventi,
+stati, conteggi; stderr di `rondine-tgcall`): leggerlo dopo la prossima prova.
+
+Seconda prova (13/12, 20:58): su Telegram il registro mostrava «Unable to set
+playout device» e «Failed to initialize recording» (modulo audio interno di
+WebRTC). Ora `rondine-tgcall` usa sorgenti `External`: microfono e
+altoparlante via `pw-cat` 48 kHz mono (`tgcall/src/io.rs`), webcam via ffmpeg
+I420 640x480@15; i fotogrammi (rimpiccioliti a 320) tornano a Rondine come
+eventi `video` in base64. Videochiamate: pulsante telecamera nell'intestazione
+(Telegram: `requestCall video=true`; WhatsApp: voce, poi webcam a chiamata
+connessa) e «Video» nel banner per tutti e due. Provato in locale: microfono
+→ motore senza errori, webcam 13 fps. WhatsApp con la correzione Opus non
+ancora riprovato.
+
+Sotto, le consegne originali dell'11 dicembre (per il contesto).
 
 ## Obiettivo
 

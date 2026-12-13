@@ -7,6 +7,7 @@
 //! (history sync all'abbinamento, poi quelli nuovi) e li tiene `store`.
 //! Come per Telegram, fuori escono solo i tipi neutri di `crate::model`.
 
+pub mod call;
 pub mod live;
 pub mod store;
 pub mod worker;
@@ -25,11 +26,12 @@ use crate::model::{DialogInfo, HistoryRow, MediaRef, ReactionItem, RowKind};
 use crate::send::{Request, Response};
 use store::{chat_id_of, Store, StoredMsg};
 
-/// Lo stato condiviso fra eventi e richieste: il client e l'archivio.
+/// Lo stato condiviso fra eventi e richieste: il client, l'archivio e le chiamate.
 #[derive(Clone)]
 pub struct Wa {
     pub client: Arc<Client>,
     pub store: Arc<Mutex<Store>>,
+    pub calls: Arc<call::WaCalls>,
 }
 
 impl Wa {
@@ -284,6 +286,20 @@ pub async fn download_to(client: &Client, media: &MediaRef, dest: std::path::Pat
 
 /// L'originale per l'anteprima, in cache: dei video la miniatura che
 /// viaggia già dentro il messaggio, degli altri il file intero.
+/// L'anteprima JPEG che le foto WhatsApp portano nel messaggio, già in PNG
+/// (sfocata, ma subito): `None` se manca o non è una foto.
+pub async fn inline_preview(key: &str, media: &MediaRef) -> Option<std::path::PathBuf> {
+    let m = &media.get::<WaMedia>()?.msg;
+    let jpeg = m.image_message.as_option()?.jpeg_thumbnail.clone().filter(|b| !b.is_empty())?;
+    let tkey = format!("{key}-t");
+    let raw = crate::loader::cache_raw(&tkey, "jpg");
+    if !raw.exists() {
+        crate::paths::ensure_private_dir(&crate::paths::media_dir()).ok()?;
+        tokio::fs::write(&raw, jpeg).await.ok()?;
+    }
+    crate::loader::convert_to_png(&tkey, async { Ok(raw) }).await.ok()
+}
+
 pub async fn fetch_raw(client: &Client, media: &MediaRef) -> Result<std::path::PathBuf, String> {
     let path = crate::loader::cache_raw(media.key(), media.ext());
     if path.exists() {
@@ -454,7 +470,8 @@ pub async fn start_with(
     let backend = whatsapp_rust_sqlite_storage::SqliteStore::new(db.to_string_lossy().as_ref()).await?;
 
     let (ready_tx, mut ready_rx) = mpsc::unbounded_channel::<Result<(), String>>();
-    let shared = live::Shared::new(Arc::clone(&store), res_tx.clone(), ready_tx, Arc::clone(&pair));
+    let calls = call::WaCalls::new(res_tx.clone());
+    let shared = live::Shared::new(Arc::clone(&store), Arc::clone(&calls), res_tx.clone(), ready_tx, Arc::clone(&pair));
     let on_qr = Arc::clone(&pair);
     let mut builder = Bot::builder()
         .with_backend(backend)
@@ -496,7 +513,8 @@ pub async fn start_with(
         Some(Err(e)) => return Err(e.into()),
         None => return Err(tr("connessione a WhatsApp chiusa").into()),
     }
-    let wa = Wa { client: Arc::clone(&client), store };
+    let wa = Wa { client: Arc::clone(&client), store, calls: Arc::clone(&calls) };
+    calls.register_shutdown(&client);
     let contacts = wa.store().dialogs();
     let me = client.push_name();
     worker::run_worker(wa, req_rx, res_tx);

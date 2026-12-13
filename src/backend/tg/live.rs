@@ -142,6 +142,7 @@ pub async fn run(
     client: Client,
     updates: mpsc::Receiver<grammers_client::session::updates::UpdatesLike>,
     out: mpsc::UnboundedSender<Response>,
+    calls: std::sync::Arc<super::call::TgCalls>,
 ) -> Result<(), String> {
     let cfg = grammers_client::sender::UpdatesConfiguration { catch_up: false };
     let mut stream = client
@@ -151,6 +152,13 @@ pub async fn run(
     tokio::spawn(async move {
         loop {
             let sent = match stream.next().await {
+                // le chiamate hanno il loro gestore, non diventano eventi `Live`
+                Ok(Update::Raw(raw)) if super::call::TgCalls::is_call_update(&raw.raw) => {
+                    let calls = std::sync::Arc::clone(&calls);
+                    let u = raw.raw.clone();
+                    tokio::spawn(async move { calls.on_update(u).await });
+                    true
+                }
                 Ok(u) => translate(&client, u)
                     .await
                     .into_iter()

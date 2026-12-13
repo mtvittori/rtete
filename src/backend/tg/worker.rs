@@ -95,8 +95,9 @@ pub async fn start(
     req_rx: mpsc::UnboundedReceiver<Request>,
     res_tx: mpsc::UnboundedSender<Response>,
 ) -> Result<(), String> {
-    run_worker(client.clone(), req_rx, res_tx.clone());
-    super::live::run(client, updates, res_tx).await
+    let calls = super::call::TgCalls::new(client.clone(), res_tx.clone());
+    run_worker(client.clone(), req_rx, res_tx.clone(), Arc::clone(&calls));
+    super::live::run(client, updates, res_tx, calls).await
 }
 
 /// Dispatcher: un task per job (i lavori di rete vanno in parallelo);
@@ -106,6 +107,7 @@ pub fn run_worker(
     client: Client,
     mut req_rx: mpsc::UnboundedReceiver<Request>,
     res_tx: mpsc::UnboundedSender<Response>,
+    calls: Arc<super::call::TgCalls>,
 ) {
     let cl = client;
     let out = res_tx;
@@ -381,6 +383,71 @@ pub fn run_worker(
                     player.play(fname, label, video, out, move |target| async move {
                         super::download_media_to(&cl, &media, target).await
                     });
+                }
+                Request::CallStart { peer_ref, peer_name, video, .. } => {
+                    let calls = Arc::clone(&calls);
+                    tokio::spawn(async move { calls.start_call(peer_ref, peer_name, video).await });
+                }
+                Request::CallAccept { id } => {
+                    let calls = Arc::clone(&calls);
+                    tokio::spawn(async move { calls.accept_call(&id).await });
+                }
+                Request::CallReject { id } => {
+                    let calls = Arc::clone(&calls);
+                    tokio::spawn(async move { calls.reject_call(&id).await });
+                }
+                Request::CallHangup => {
+                    let calls = Arc::clone(&calls);
+                    tokio::spawn(async move { calls.hangup().await });
+                }
+                Request::Privacy => {
+                    let _ = out.send(Response::Privacy(Err(crate::tr("solo per WhatsApp").into())));
+                }
+                Request::SetPrivacy { .. } => {
+                    let _ = out.send(Response::PrivacySet(Err(crate::tr("solo per WhatsApp").into())));
+                }
+                Request::DefaultTimer(_) => {
+                    let _ = out.send(Response::DefaultTimerSet(Err(crate::tr("solo per WhatsApp").into())));
+                }
+                Request::TgSettings => {
+                    tokio::spawn(async move {
+                        let _ = out.send(Response::TgSettings(super::settings::load(&cl).await));
+                    });
+                }
+                Request::NotifyDefaults => {
+                    tokio::spawn(async move {
+                        let _ = out.send(Response::NotifyDefaults(super::settings::notify_defaults(&cl).await.map(Some)));
+                    });
+                }
+                Request::Folders => {
+                    tokio::spawn(async move {
+                        let _ = out.send(Response::Folders(super::settings::folders(&cl).await));
+                    });
+                }
+                Request::TgSet(set) => {
+                    tokio::spawn(async move {
+                        use crate::model::TgSet as S;
+                        use super::settings as st;
+                        let res = match &set {
+                            S::Privacy(k, v) => st::set_privacy(&cl, k, v).await,
+                            S::Global(f, on) => st::set_global(&cl, f, *on).await,
+                            S::AccountTtl(d) => st::set_account_ttl(&cl, *d).await,
+                            S::SessionTtl(d) => st::set_session_ttl(&cl, *d).await,
+                            S::DefaultTtl(s) => st::set_default_ttl(&cl, *s).await,
+                            S::Sensitive(on) => st::set_sensitive(&cl, *on).await,
+                            S::ResetWeb(h) => st::reset_web(&cl, *h).await,
+                            S::Notify(k, t) => st::set_notify(&cl, *k, *t).await,
+                        };
+                        let _ = out.send(Response::TgSet(res.map(|()| set)));
+                    });
+                }
+                Request::CallVideo(on) => {
+                    let calls = Arc::clone(&calls);
+                    tokio::spawn(async move { calls.set_video(on).await });
+                }
+                Request::CallMute(muted) => {
+                    let calls = Arc::clone(&calls);
+                    tokio::spawn(async move { calls.set_muted(muted).await });
                 }
             }
         }

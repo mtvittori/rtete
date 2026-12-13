@@ -42,10 +42,10 @@ pub fn cache_raw(key: &str, ext: &str) -> PathBuf {
 }
 
 const CACHE_MAX_FILES: usize = 200;
-const CACHE_MAX_BYTES: u64 = 32 * 1024 * 1024;
+const CACHE_MAX_BYTES: u64 = 512 * 1024 * 1024;
 
-/// Sfoltisce la cache degli asset: via i file più vecchi (per mtime) finché
-/// restano al massimo ~200 file e ~32 MiB. Da chiamare all'avvio, prima che
+/// Sfoltisce la cache degli asset finché restano al massimo ~200 file e
+/// ~512 MiB (vedi `prune_dir` per l'ordine). Da chiamare all'avvio, prima che
 /// il terminale riceva qualunque immagine.
 pub fn prune_cache() {
     prune_cache_to(CACHE_MAX_BYTES);
@@ -55,7 +55,11 @@ pub fn prune_cache() {
 /// impostazioni); i file ammessi crescono col tetto (~64 kB l'uno).
 pub fn prune_cache_to(max_bytes: u64) {
     let max_files = ((max_bytes / (64 * 1024)) as usize).max(CACHE_MAX_FILES);
-    let Ok(rd) = std::fs::read_dir(media_dir()) else {
+    prune_dir(&media_dir(), max_files, max_bytes);
+}
+
+fn prune_dir(dir: &Path, max_files: usize, max_bytes: u64) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
         return;
     };
     let mut files: Vec<(std::time::SystemTime, u64, PathBuf)> = rd
@@ -66,14 +70,38 @@ pub fn prune_cache_to(max_bytes: u64) {
                 .then(|| (md.modified().unwrap_or(std::time::UNIX_EPOCH), md.len(), e.path()))
         })
         .collect();
-    // più recenti prima: si tiene la testa, si butta la coda
-    files.sort_by_key(|f| std::cmp::Reverse(f.0));
-    let (mut n, mut bytes) = (0usize, 0u64);
+    let (mut n, mut bytes) = (files.len(), files.iter().map(|f| f.1).sum::<u64>());
+    if n <= max_files && bytes <= max_bytes {
+        return;
+    }
+    // prima le anteprime PNG che hanno accanto l'originale (si rifanno dal
+    // disco, senza rete), poi le altre PNG, per ultimi gli originali;
+    // dentro ogni gruppo le più vecchie. Gli originali sono preziosi: su WhatsApp il link al file
+    // scade, e uno cancellato non si riscarica più.
+    let stems: std::collections::HashMap<String, usize> =
+        files.iter().fold(Default::default(), |mut m, f| {
+            if let Some(s) = f.2.file_stem().and_then(|s| s.to_str()) {
+                *m.entry(s.to_string()).or_default() += 1;
+            }
+            m
+        });
+    let redoable = |p: &PathBuf| {
+        p.extension().is_some_and(|e| e == "png")
+            && p.file_stem().and_then(|s| s.to_str()).is_some_and(|s| stems.get(s).copied().unwrap_or(0) > 1)
+    };
+    let rank = |p: &PathBuf| match (redoable(p), p.extension().is_some_and(|e| e == "png")) {
+        (true, _) => 0,
+        (false, true) => 1,
+        _ => 2, // gli originali per ultimi
+    };
+    files.sort_by_key(|f| (rank(&f.2), f.0));
     for (_, len, path) in files {
-        n += 1;
-        bytes += len;
-        if n > max_files || bytes > max_bytes {
-            let _ = std::fs::remove_file(path);
+        if n <= max_files && bytes <= max_bytes {
+            break;
+        }
+        if std::fs::remove_file(&path).is_ok() {
+            n -= 1;
+            bytes -= len;
         }
     }
 }
@@ -324,4 +352,34 @@ pub fn gif_to_apng(src: &Path, dst: &Path, max_frames: usize) -> Result<(), Stri
         left -= 1;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod prune_tests {
+    use super::*;
+
+    #[test]
+    fn sfoltisce_prima_le_anteprime_rifacibili() {
+        let dir = std::env::temp_dir().join(format!("rondine-prune-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let put = |name: &str, age: u64| {
+            let p = dir.join(name);
+            std::fs::write(&p, vec![0u8; 100]).unwrap();
+            let t = std::time::SystemTime::now() - std::time::Duration::from_secs(age);
+            std::fs::File::options().write(true).open(&p).unwrap().set_modified(t).unwrap();
+        };
+        put("vecchia.jpg", 500); // originale vecchio: si tiene
+        put("vecchia.png", 10); // la sua anteprima, recente: si rifà
+        put("sola.png", 400); // anteprima senza originale (sticker): no
+        put("nuova.jpg", 5);
+        // 4 file da 100 byte, tetto 250: ne vanno via due
+        prune_dir(&dir, 100, 250);
+        let left: std::collections::BTreeSet<String> = std::fs::read_dir(&dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(left, ["nuova.jpg", "vecchia.jpg"].map(String::from).into());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

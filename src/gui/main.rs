@@ -6,6 +6,7 @@ mod anim;
 mod font_view;
 mod fonts;
 mod icons;
+mod imgcache;
 mod marks;
 mod net;
 mod notify;
@@ -45,6 +46,8 @@ const FLASH: std::time::Duration = std::time::Duration::from_millis(1500);
 pub enum Msg {
     Net(Carrier),
     Open(ChatId),
+    /// torna all'ultima conversazione aperta (anche sull'altro servizio)
+    PrevChat,
     Filter(String),
     Compose(String),
     Submit,
@@ -238,6 +241,28 @@ pub enum Msg {
     /// apre la chat sul messaggio importante (chat Bot API, id)
     OpenStarred(i64, i32),
     Unstar(i64, i32),
+    /// chiamate vocali: avvia, rispondi, rifiuta, chiudi, muto
+    /// chiama la chat aperta (`true`: videochiamata)
+    CallStart(bool),
+    CallAccept(Env, String),
+    CallReject(Env, String),
+    CallHangup(Env),
+    CallMute(Env),
+    CallVideo(Env, bool),
+    /// privacy WhatsApp: (categoria, valore) coi nomi del protocollo
+    SetPrivacy(&'static str, &'static str),
+    /// timer predefinito dei messaggi effimeri (secondi)
+    DefaultTimer(u32),
+    /// sblocca un contatto dall'elenco dei bloccati
+    Unblock(model::ChatRef, model::ChatId),
+    /// quale mia foto mostrare in basso a sinistra
+    MyPhoto(&'static str),
+    /// cambia un'impostazione dell'account Telegram
+    TgSet(model::TgSet),
+    /// segui le notifiche predefinite di Telegram
+    TgNotify(bool),
+    /// le impostazioni di quale servizio (scheda in alto col feed unico)
+    SettingsEnv(Env),
     Quit,
 }
 
@@ -253,6 +278,10 @@ pub enum SettingsPage {
     Devices,
     Links,
     Translation,
+    /// privacy, bloccati e timer predefinito
+    Privacy,
+    /// verifica in due passaggi, siti collegati, autodistruzione (Telegram)
+    Security,
 }
 
 /// Le parti della cache che si possono svuotare.
@@ -282,6 +311,8 @@ pub enum ChatFilter {
     Favorites,
     Groups,
     Channels,
+    /// una cartella di Telegram, per id
+    Folder(i32),
 }
 
 /// L'azione in attesa di conferma nel popup.
@@ -366,6 +397,13 @@ pub struct Gui {
     /// il pannello mostra le emoji invece degli sticker
     pub emoji_tab: bool,
     pub bar: iced::Animation<bool>,
+    /// cambio di servizio: la mia foto sfuma dalla vecchia (`swap_from`)
+    pub swap: iced::Animation<bool>,
+    pub swap_from: Option<std::path::PathBuf>,
+    /// cambio di pagina nelle impostazioni
+    pub page_anim: iced::Animation<bool>,
+    /// videochiamata avviata in questo servizio: webcam alla connessione
+    pub want_video: Option<Env>,
     /// l'istante del frame che si sta disegnando
     pub now: std::time::Instant,
     /// GIF decodificate, in vista e in corso; `anim_order` = più vecchia prima
@@ -417,8 +455,12 @@ pub struct Gui {
     pub all_members: bool,
     /// il vocale che si sta registrando
     pub rec: Option<rec::Recording>,
+    /// suoneria / tono di libero in corso (una sola per l'intera finestra)
+    ring: Option<rondine::call_audio::Ringtone>,
     /// la chat della lista col menu aperto
     pub chat_menu: Option<ChatId>,
+    /// l'ultima conversazione aperta prima di questa (anche dell'altro servizio)
+    pub prev_chat: Option<(Env, ChatId)>,
     /// la lista dei messaggi importanti al posto della chat
     pub show_starred: bool,
 }
@@ -466,7 +508,7 @@ fn main() -> iced::Result {
     if solo != Some(Env::Telegram) && rondine::backend::wa::has_session() {
         net::start_whatsapp(None);
     }
-    iced::application(boot, Gui::update, ui::view)
+    let res = iced::application(boot, Gui::update, ui::view)
         .title(|_: &Gui| match settings::solo() {
             Some(Env::Telegram) => "Rondine · Telegram".to_string(),
             Some(Env::WhatsApp) => "Rondine · WhatsApp".to_string(),
@@ -485,7 +527,9 @@ fn main() -> iced::Result {
             },
             ..Default::default()
         })
-        .run()
+        .run();
+    net::shutdown_calls();
+    res
 }
 
 /// La classe della finestra (e il nome del socket): `rondine-gui`, o
@@ -523,6 +567,7 @@ fn boot() -> Gui {
     apply_theme(settings.active_theme());
     style::set_text_scale(settings.text_scale);
     style::set_low(settings.low_power);
+    imgcache::set_low(settings.low_power);
     // senza font scelto il sistema dei font resta intatto
     if settings.font.is_some() {
         fonts::apply(settings.font.as_deref(), settings.font_weight);
@@ -558,6 +603,10 @@ fn boot() -> Gui {
         panel: iced::Animation::new(false).quick(),
         emoji_tab: false,
         bar: iced::Animation::new(false).quick(),
+        swap: iced::Animation::new(true),
+        swap_from: None,
+        page_anim: iced::Animation::new(true),
+        want_video: None,
         now: std::time::Instant::now(),
         jump: None,
         flash: None,
@@ -587,7 +636,9 @@ fn boot() -> Gui {
         chat_search: None,
         all_members: false,
         rec: None,
+        ring: None,
         chat_menu: None,
+        prev_chat: None,
         show_starred: false,
         app: active.app,
         phase: active.phase,
@@ -660,19 +711,31 @@ impl Gui {
                 {
                     Some(Msg::NewChat(None))
                 }
+                iced::Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
+                    if modifiers.alt() && key == keyboard::Key::Named(keyboard::key::Named::ArrowLeft) =>
+                {
+                    Some(Msg::PrevChat)
+                }
                 _ => None,
             }),
         ];
         // frame a ogni ridisegno solo mentre un'animazione corre: ferma
         // la finestra non consuma niente
         let now = std::time::Instant::now();
-        if self.panel.is_animating(now) || self.bar.is_animating(now) || self.flash.is_some() {
+        if self.panel.is_animating(now)
+            || self.bar.is_animating(now)
+            || self.swap.is_animating(now)
+            || self.page_anim.is_animating(now)
+            || self.flash.is_some()
+        {
             subs.push(iced::window::frames().map(Msg::Frame));
         }
         // le GIF in vista avanzano a 20 fotogrammi al secondo
         if self.anim_visible.iter().any(|k| self.anims.contains_key(k)) {
             subs.push(iced::time::every(std::time::Duration::from_millis(50)).map(Msg::AnimTick));
         }
+        // una miniatura decodificata: ridisegno, così compare
+        subs.push(Subscription::run(imgcache::done).map(|()| Msg::Frame(std::time::Instant::now())));
         // il tema Omarchy si ricontrolla ogni 2s; con qualcuno che scrive
         // ogni 400 ms, per i puntini e perché il «sta scrivendo» scada
         let every = if matches!(self.phase, Phase::Connecting(..)) {
@@ -683,6 +746,14 @@ impl Gui {
         } else if self.rec.is_some() {
             // l'onda del vocale che scorre
             Some(if self.settings.low_power { 400 } else { 100 })
+        } else if self.active_call().is_some_and(|(_, c)| {
+            c.is_live() && (c.video_on || rondine::call_video::has(rondine::call_video::Slot::Remote))
+        }) {
+            // i fotogrammi del video (15 al secondo)
+            Some(66)
+        } else if self.active_call().is_some() {
+            // cronometro della chiamata e scomparsa dell'avviso finale
+            Some(500)
         } else if self.settings.active_theme() == ThemeChoice::Omarchy && !self.settings.low_power {
             Some(2000)
         } else {
@@ -701,7 +772,19 @@ impl Gui {
     fn update(&mut self, msg: Msg) -> Task<Msg> {
         self.now = std::time::Instant::now();
         let (was_sticker, was_sel) = (self.app.show_sticker, self.app.msg_cursor);
-        let task = self.handle(msg);
+        let mut task = self.handle(msg);
+        // videochiamata avviata: a chiamata connessa si accende la webcam
+        if let Some(env) = self.want_video {
+            match self.active_call() {
+                Some((e, c)) if e == env && c.phase == model::CallPhase::Active => {
+                    self.want_video = None;
+                    task = Task::batch([task, self.handle(Msg::CallVideo(env, true))]);
+                }
+                Some((_, c)) if c.is_live() => {}
+                // finita (o mai partita): niente webcam
+                _ => self.want_video = None,
+            }
+        }
         // le animazioni partono dai cambi di stato, da qualunque messaggio
         if self.app.show_sticker != was_sticker {
             self.panel.go_mut(self.app.show_sticker, self.now);
@@ -845,6 +928,21 @@ impl Gui {
                 Task::none()
             }
             Msg::Open(pid) => self.open_chat(pid),
+            Msg::PrevChat => {
+                let Some((env, pid)) = self.prev_chat else {
+                    return Task::none();
+                };
+                if env == self.env && self.app.open == Some(pid) {
+                    return Task::none();
+                }
+                let before = self.app.open.map(|id| (self.env, id));
+                let switch = if env != self.env { self.switch_env(env) } else { Task::none() };
+                let open = self.open_chat(pid);
+                if before.is_some_and(|b| b != (env, pid)) {
+                    self.prev_chat = before;
+                }
+                Task::batch([switch, open])
+            }
             Msg::Filter(s) => {
                 self.filter = s;
                 Task::none()
@@ -1192,6 +1290,11 @@ impl Gui {
                     self.stop_typing();
                 }
                 self.app.typing.retain(|_, (until, _)| *until > now);
+                self.app.prune_ended_call();
+                if let Some(p) = &mut self.parked {
+                    p.app.prune_ended_call();
+                }
+                self.sync_ringtone();
                 if let Some(req) = self.req() {
                     self.app.flush_read_mark(&req);
                 }
@@ -1205,14 +1308,23 @@ impl Gui {
                     self.settings_page = SettingsPage::Appearance;
                     self.show_info = false;
                     self.show_starred = false;
+                    // col feed unico e un servizio scelto nella barra, le
+                    // impostazioni sono di quel servizio
+                    let switch = match self.rail_env {
+                        Some(e) if self.feed() && e != self.env => self.switch_env(e),
+                        _ => Task::none(),
+                    };
                     if let Some(req) = self.req() {
                         let _ = req.send(Request::Profile);
                     }
-                    return Task::perform(fonts::load_list(), |_| Msg::FontsLoaded);
+                    return Task::batch([switch, Task::perform(fonts::load_list(), |_| Msg::FontsLoaded)]);
                 }
                 Task::none()
             }
             Msg::Page(page) => {
+                if page != self.settings_page {
+                    self.kick_page();
+                }
                 self.settings_page = page;
                 match page {
                     SettingsPage::Account => {
@@ -1226,6 +1338,11 @@ impl Gui {
                         }
                     }
                     SettingsPage::Storage => self.measure_cache(),
+                    SettingsPage::Privacy | SettingsPage::Security => {
+                        if let Some(req) = self.req() {
+                            let _ = req.send(if self.env == Env::Telegram { Request::TgSettings } else { Request::Privacy });
+                        }
+                    }
                     SettingsPage::Appearance => return Task::perform(fonts::load_list(), |_| Msg::FontsLoaded),
                     _ => {}
                 }
@@ -1481,7 +1598,125 @@ impl Gui {
                 rondine::starred::save(&self.app.starred);
                 Task::none()
             }
-            Msg::Quit => return iced::exit(),
+            Msg::CallStart(video) => {
+                if self.active_call().is_some_and(|(_, c)| c.is_live()) {
+                    self.app.status = tr("c'è già una chiamata in corso").into();
+                    return Task::none();
+                }
+                let Some(chat) = self.app.current_chat().cloned() else {
+                    return Task::none();
+                };
+                if chat.is_group || chat.broadcast || chat.peer_id == model::WA_STATUS {
+                    self.app.status = tr("le chiamate di gruppo non sono ancora supportate").into();
+                    return Task::none();
+                }
+                // il microfono è uno solo: interrompe l'eventuale vocale in registrazione
+                self.rec = None;
+                self.app.status = tr("Chiamata in corso…").into();
+                if let Some(req) = self.req() {
+                    let _ = req.send(Request::CallStart {
+                        peer_ref: chat.peer_ref,
+                        peer: chat.peer_id,
+                        peer_name: chat.name,
+                        video,
+                    });
+                    // la webcam si accende appena la chiamata è connessa
+                    self.want_video = video.then_some(self.env);
+                }
+                Task::none()
+            }
+            Msg::CallAccept(env, id) => {
+                self.rec = None;
+                self.ring = None;
+                notify::dismiss_call();
+                self.in_env(env, move |g| {
+                    if let Some(req) = g.req() {
+                        let _ = req.send(Request::CallAccept { id });
+                    }
+                    Task::none()
+                })
+            }
+            Msg::CallReject(env, id) => {
+                self.ring = None;
+                notify::dismiss_call();
+                self.in_env(env, move |g| {
+                    if let Some(req) = g.req() {
+                        let _ = req.send(Request::CallReject { id });
+                    }
+                    Task::none()
+                })
+            }
+            Msg::CallHangup(env) => {
+                self.ring = None;
+                notify::dismiss_call();
+                self.in_env(env, |g| {
+                    if let Some(req) = g.req() {
+                        let _ = req.send(Request::CallHangup);
+                    }
+                    Task::none()
+                })
+            }
+            Msg::CallMute(env) => self.in_env(env, |g| {
+                if let (Some(c), Some(req)) = (&g.app.call, g.req()) {
+                    let _ = req.send(Request::CallMute(!c.muted));
+                }
+                Task::none()
+            }),
+            Msg::SetPrivacy(category, value) => {
+                if let Some(req) = self.req() {
+                    let _ = req.send(Request::SetPrivacy { category: category.into(), value: value.into() });
+                    self.app.status = tr("salvo…").into();
+                }
+                Task::none()
+            }
+            Msg::DefaultTimer(secs) => {
+                if let Some(req) = self.req() {
+                    let _ = req.send(Request::DefaultTimer(secs));
+                    self.app.status = tr("salvo…").into();
+                }
+                Task::none()
+            }
+            Msg::SettingsEnv(env) => self.switch_env(env),
+            Msg::TgNotify(on) => {
+                self.settings.tg_notify = on;
+                self.settings.save();
+                // già lette alla connessione: con Telegram in vista si rinfrescano
+                if let (true, Env::Telegram, Some(req)) = (on, self.env, self.req()) {
+                    let _ = req.send(Request::NotifyDefaults);
+                }
+                Task::none()
+            }
+            Msg::TgSet(set) => {
+                if let Some(req) = self.req() {
+                    let _ = req.send(Request::TgSet(set));
+                    self.app.status = tr("salvo…").into();
+                }
+                Task::none()
+            }
+            Msg::MyPhoto(code) => {
+                self.settings.my_photo = code.into();
+                self.settings.save();
+                Task::none()
+            }
+            Msg::Unblock(peer_ref, peer) => {
+                if let Some(req) = self.req() {
+                    let _ = req.send(Request::Block { peer_ref, peer, blocked: false });
+                    self.app.status = tr("sblocco l'utente…").into();
+                }
+                Task::none()
+            }
+            Msg::CallVideo(env, on) => self.in_env(env, move |g| {
+                if let Some(req) = g.req() {
+                    let _ = req.send(Request::CallVideo(on));
+                }
+                Task::none()
+            }),
+            Msg::Quit => {
+                self.ring = None;
+                notify::dismiss_call();
+                net::shutdown_calls();
+                return iced::exit();
+            }
             Msg::SetTheme(choice) => {
                 // il tema vale solo per lo stile in uso
                 *self.settings.active_theme_mut() = choice;
@@ -1526,7 +1761,10 @@ impl Gui {
                 self.show_settings = false;
                 self.show_starred = false;
                 if self.feed() {
+                    // la mia foto segue il servizio scelto, con la sua animazione
+                    self.swap_from = ui::rail_pick(self).0;
                     self.rail_env = env;
+                    self.kick_swap();
                     Task::none()
                 } else {
                     match env {
@@ -1628,6 +1866,10 @@ impl Gui {
                 Task::none()
             }
             Msg::RecStart => {
+                if self.active_call().is_some_and(|(_, c)| c.uses_mic()) {
+                    self.app.status = tr("microfono in uso nella chiamata").into();
+                    return Task::none();
+                }
                 if let (None, Some(chat)) = (&self.rec, self.app.current_chat().map(|c| c.peer_ref)) {
                     match rec::Recording::start(self.env, chat) {
                         Ok(r) => {
@@ -1671,6 +1913,7 @@ impl Gui {
             Msg::LowPower(on) => {
                 self.settings.low_power = on;
                 style::set_low(on);
+                imgcache::set_low(on);
                 self.settings.save();
                 let prefs = self.settings.media_prefs();
                 self.app.media_prefs = prefs;
@@ -1724,8 +1967,18 @@ impl Gui {
                 // aprire una chat (o eliminarla, con la conferma) porta
                 // nel suo ambiente; il resto si fa dietro le quinte
                 m @ (Msg::Open(_) | Msg::MenuDelete(_)) => {
+                    let before = self.app.open.map(|id| (self.env, id));
+                    let target_pid = match m {
+                        Msg::Open(pid) => Some(pid),
+                        _ => None,
+                    };
                     let switch = self.switch_env(env);
                     let then = self.update(m);
+                    if let (Some(b), Some(pid)) = (before, target_pid) {
+                        if b != (env, pid) {
+                            self.prev_chat = Some(b);
+                        }
+                    }
                     Task::batch([switch, then])
                 }
                 m => self.in_env(env, |g| g.update(m)),
@@ -2032,6 +2285,7 @@ impl Gui {
                 rondine::loader::clear_dir(&kind.dir());
             }
         }
+        imgcache::clear();
         a.status = tr("cache svuotata").into();
         self.measure_cache();
     }
@@ -2229,15 +2483,46 @@ impl Gui {
                 );
                 let first_page = matches!(&r, rondine::send::Response::Hist { .. });
                 let profile = matches!(&r, rondine::send::Response::Profile(Ok(_)));
+                let incoming_call = match &r {
+                    rondine::send::Response::Call(model::CallEvent::Incoming { peer, peer_name, video, .. }) => {
+                        Some((*peer, peer_name.clone(), *video))
+                    }
+                    _ => None,
+                };
+                let is_call_ev = matches!(&r, rondine::send::Response::Call(_));
                 // WhatsApp scollegato da qui: si torna alla pagina per collegarlo
                 if self.env == Env::WhatsApp && matches!(&r, rondine::send::Response::SessionEnded(Ok(_))) {
                     self.app = new_app(&self.settings);
                     self.link = None;
                     self.phase = Phase::Linking;
                     self.show_settings = false;
+                    self.sync_ringtone();
                     return Task::none();
                 }
                 handle_response(&mut self.app, r, &req);
+                if is_call_ev {
+                    if let Some((peer, name, video)) = incoming_call {
+                        if !self.focused || self.background {
+                            let icon = self
+                                .app
+                                .contacts
+                                .iter()
+                                .find(|d| model::same_peer(d.peer_id, peer))
+                                .and_then(|d| d.photo_id)
+                                .and_then(|id| self.app.avatars.get(&id))
+                                .map(std::path::PathBuf::as_path);
+                            let body = if video {
+                                tr("Videochiamata in arrivo (solo voce)")
+                            } else {
+                                tr("Chiamata vocale in arrivo")
+                            };
+                            notify::show_call(self.env, peer, &name, body, icon);
+                        }
+                    } else if self.active_call().is_none_or(|(_, c)| c.phase != model::CallPhase::Incoming) {
+                        notify::dismiss_call();
+                    }
+                    self.sync_ringtone();
+                }
                 if searched {
                     self.app.status.clear();
                     return Task::none();
@@ -2270,6 +2555,52 @@ impl Gui {
         self.parked.is_some() || settings::solo().is_some()
     }
 
+    /// Nome dell'ultima conversazione aperta (se diversa da quella attuale ed esistente).
+    pub fn prev_chat_name(&self) -> Option<&str> {
+        let (env, pid) = self.prev_chat?;
+        if env == self.env && self.app.open == Some(pid) {
+            return None;
+        }
+        let app = if env == self.env {
+            &self.app
+        } else {
+            &self.parked.as_ref()?.app
+        };
+        app.contacts
+            .iter()
+            .find(|d| model::same_peer(d.peer_id, pid))
+            .map(|d| d.name.as_str())
+    }
+
+    /// La chiamata presente in uno dei due ambienti (visibile anche quando si guarda l'altro).
+    pub fn active_call(&self) -> Option<(Env, &model::CallInfo)> {
+        if let Some(c) = self.app.call.as_ref() {
+            return Some((self.env, c));
+        }
+        self.parked
+            .as_ref()
+            .and_then(|p| p.app.call.as_ref().map(|c| (self.other_env(), c)))
+    }
+
+    /// Allinea la suoneria / il tono di libero allo stato attuale della chiamata.
+    fn sync_ringtone(&mut self) {
+        use rondine::call_audio::{RingKind, Ringtone};
+        let want = match self.active_call().map(|(_, c)| &c.phase) {
+            Some(model::CallPhase::Incoming) => Some(RingKind::Incoming),
+            Some(model::CallPhase::Ringing) => Some(RingKind::Outgoing),
+            _ => None,
+        };
+        match (want, self.ring.as_ref().map(Ringtone::kind)) {
+            (Some(k), Some(cur)) if k == cur => {}
+            (Some(k), _) => {
+                self.ring = None;
+                self.ring = Ringtone::start(k);
+            }
+            (None, Some(_)) => self.ring = None,
+            (None, None) => {}
+        }
+    }
+
     /// Passa all'altro ambiente: ognuno tiene le sue chat, il suo stile e
     /// il suo tema; la lista dei messaggi importanti è una sola e viene via.
     fn switch_env(&mut self, to: Env) -> Task<Msg> {
@@ -2279,8 +2610,11 @@ impl Gui {
         if self.parked.is_none() {
             return Task::none();
         }
+        // la foto di adesso sfumerà nella nuova
+        self.swap_from = ui::rail_pick(self).0;
         // il «sta scrivendo» va annullato dal servizio a cui è stato mandato
         self.stop_typing();
+        let before = self.app.open.map(|id| (self.env, id));
         self.leave_chat();
         self.show_new = false;
         let Some(mut p) = self.parked.take() else {
@@ -2295,6 +2629,50 @@ impl Gui {
         self.app.away = false;
         self.parked = Some(p);
         self.env = to;
+        let now = std::time::Instant::now();
+        self.now = now;
+        self.kick_swap();
+        if self.show_settings {
+            self.kick_page();
+        }
+        // il profilo di qua è ancora senza foto (chiesto prima di connettersi)
+        let incomplete = self.app.profile.as_ref().is_none_or(|p| p.photo.is_none() || p.phone.is_empty());
+        if incomplete && !self.app.profile_asked && self.app.profile_tries < 6 {
+            if let Some(req) = self.req() {
+                self.app.profile_asked = true;
+                self.app.profile_tries += 1;
+                let _ = req.send(Request::Profile);
+            }
+        }
+        // impostazioni aperte su una pagina che dipende dal servizio: si
+        // rilegge quella del servizio arrivato (Sicurezza è solo di Telegram)
+        if self.show_settings {
+            if self.settings_page == SettingsPage::Security && to != Env::Telegram {
+                self.settings_page = SettingsPage::Privacy;
+            }
+            if self.settings_page == SettingsPage::Links && to != Env::Telegram {
+                self.settings_page = SettingsPage::Appearance;
+            }
+            if matches!(self.settings_page, SettingsPage::Privacy | SettingsPage::Security) {
+                if let Some(req) = self.req() {
+                    let _ = req.send(if to == Env::Telegram { Request::TgSettings } else { Request::Privacy });
+                }
+            }
+            if self.settings_page == SettingsPage::Account {
+                if let Some(p) = &self.app.profile {
+                    self.pf = p.clone();
+                }
+            }
+        }
+                // le cartelle sono di Telegram: di qua, senza feed unico, non hanno chat
+        if matches!(self.chat_filter, ChatFilter::Folder(_)) && to != Env::Telegram && !self.feed() {
+            self.chat_filter = ChatFilter::All;
+        }
+        if let Some(b) = before {
+            if self.app.open.map(|id| (self.env, id)) != Some(b) {
+                self.prev_chat = Some(b);
+            }
+        }
         // e quella di qua torna in vista: quanto arrivato intanto è letto
         let back = self.app.current_chat().filter(|d| d.unread > 0).map(|d| d.peer_ref);
         if let (Some(chat), Some(req)) = (back, self.req()) {
@@ -2351,6 +2729,22 @@ impl Gui {
         Task::none()
     }
 
+    /// Fa partire lo sfumato della mia foto (da `swap_from` a quella nuova).
+    fn kick_swap(&mut self) {
+        let now = std::time::Instant::now();
+        self.now = now;
+        self.swap = iced::Animation::new(false).duration(std::time::Duration::from_millis(260));
+        self.swap.go_mut(true, now);
+    }
+
+    /// Fa entrare la pagina delle impostazioni con la sua piccola animazione.
+    fn kick_page(&mut self) {
+        let now = std::time::Instant::now();
+        self.now = now;
+        self.page_anim = iced::Animation::new(false).duration(std::time::Duration::from_millis(180));
+        self.page_anim.go_mut(true, now);
+    }
+
     /// Notifica di un messaggio nuovo: non per le chat silenziate né per
     /// quella aperta mentre la finestra è a fuoco.
     fn notify(&self, peer: ChatId, from: String) {
@@ -2361,10 +2755,16 @@ impl Gui {
         let Some(d) = self.app.contacts.iter().find(|d| model::same_peer(d.peer_id, peer)) else {
             return;
         };
-        if d.muted {
+        // le notifiche predefinite di Telegram per il tipo di chat, se
+        // scelto: il silenzio vale solo se la chat non ha una scelta sua
+        let by_type = (self.env == Env::Telegram && self.settings.tg_notify)
+            .then(|| self.app.notify_defaults.map(|n| n.for_dialog(d)))
+            .flatten();
+        if d.muted || (!d.mute_set && by_type.is_some_and(|t| t.muted)) {
             return;
         }
-        let text = match (&d.last, self.settings.notify_text) {
+        let previews = by_type.is_none_or(|t| t.previews);
+        let text = match (&d.last, self.settings.notify_text && previews) {
             (Some(l), true) => l.text.clone(),
             _ => tr("nuovo messaggio").to_string(),
         };
@@ -2401,6 +2801,11 @@ impl Gui {
         }
         let chat = &self.app.contacts[i];
         let (peer_ref, peer) = (chat.peer_ref, chat.peer_id);
+        if let Some(prev) = self.app.open {
+            if !model::same_peer(prev, pid) {
+                self.prev_chat = Some((self.env, prev));
+            }
+        }
         self.leave_chat();
         self.app.open = Some(pid);
         // i sensori della chat vecchia spariscono senza avvisare

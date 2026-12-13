@@ -20,6 +20,11 @@ use crate::model::{ChatId, ChatRef, DialogInfo, LastMsg, Seen};
 /// La chat degli stati: tutti gli stati dei contatti, per 24 ore.
 pub const STATUS_JID: &str = "status@broadcast";
 
+/// Un canale WhatsApp (newsletter): in lista sta sotto «Canali», non fra le chat.
+pub fn is_channel(jid: &str) -> bool {
+    jid.ends_with("@newsletter")
+}
+
 /// Chat con i messaggi tenuti in RAM (le altre si rileggono dal disco).
 const HOT_CHATS: usize = 8;
 
@@ -116,6 +121,10 @@ pub struct ChatMeta {
     /// segnata come «da leggere»
     #[serde(default)]
     pub unread_mark: bool,
+    /// il gruppo «contenitore» di una community: non è una chat, nell'app
+    /// non compare in lista
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub community: bool,
     /// la foto profilo: "" da chiedere, "-" nessuna, altrimenti l'id di WhatsApp
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub pic: String,
@@ -139,6 +148,12 @@ struct Meta {
     /// la rubrica è già stata chiesta per intero (una volta sola)
     #[serde(default)]
     state_synced: bool,
+    /// versione della sincronizzazione completa dello stato (fissate, silenziate…)
+    #[serde(default)]
+    state_sync_ver: u8,
+    /// l'ultimo timer predefinito dei messaggi effimeri scelto da qui
+    #[serde(default)]
+    default_timer: Option<u32>,
 }
 
 pub struct Store {
@@ -149,6 +164,8 @@ pub struct Store {
     alias: HashMap<String, String>,
     contacts: HashMap<String, String>,
     pub state_synced: bool,
+    pub state_sync_ver: u8,
+    pub default_timer: Option<u32>,
     /// messaggi in RAM per chat (ordinati per data), le più recenti in coda
     hot: HashMap<String, Vec<StoredMsg>>,
     order: VecDeque<String>,
@@ -170,6 +187,8 @@ impl Store {
             alias: meta.alias,
             contacts: meta.contacts,
             state_synced: meta.state_synced,
+            state_sync_ver: meta.state_sync_ver,
+            default_timer: meta.default_timer,
             hot: HashMap::new(),
             order: VecDeque::new(),
         };
@@ -195,6 +214,8 @@ impl Store {
             alias: self.alias.clone(),
             contacts: self.contacts.clone(),
             state_synced: self.state_synced,
+            state_sync_ver: self.state_sync_ver,
+            default_timer: self.default_timer,
         };
         let body = serde_json::to_vec(&meta).map_err(std::io::Error::other)?;
         write_atomic(&self.dir.join("chats.json"), &body)
@@ -304,8 +325,11 @@ impl Store {
     /// altrimenti il numero.
     pub fn display_name(&self, jid: &str) -> String {
         let chat = self.chats.get(jid);
-        if let Some(c) = chat.filter(|c| c.group && !c.name.is_empty()) {
+        if let Some(c) = chat.filter(|c| (c.group || is_channel(jid)) && !c.name.is_empty()) {
             return c.name.clone();
+        }
+        if is_channel(jid) {
+            return crate::i18n::tr("Canale").to_string();
         }
         // per le persone: rubrica, poi il nome che si sono dati, poi quello
         // della chat; WhatsApp a volte lo manda col numero mascherato
@@ -634,6 +658,9 @@ impl Store {
             last: None,
             read_out: 0,
             broadcast: false,
+            contact: false,
+            bot: false,
+            mute_set: true,
             muted: false,
             archived: false,
             unread_mark: false,
@@ -657,6 +684,11 @@ impl Store {
         out
     }
 
+    /// I canali (newsletter) in archivio senza nome.
+    pub fn channel_jids(&self) -> Vec<String> {
+        self.chats.values().filter(|c| is_channel(&c.jid) && c.name.is_empty()).map(|c| c.jid.clone()).collect()
+    }
+
     /// Le chat per la lista: fissate in alto, poi la più recente.
     pub fn dialogs(&self) -> Vec<DialogInfo> {
         let now = std::time::SystemTime::now()
@@ -666,7 +698,7 @@ impl Store {
         let mut out: Vec<(&ChatMeta, DialogInfo)> = self
             .chats
             .values()
-            .filter(|c| c.ts > 0 || c.last.is_some() || !c.name.is_empty())
+            .filter(|c| (c.ts > 0 || c.last.is_some() || !c.name.is_empty()) && !c.community)
             .map(|c| {
                 let id = chat_id_of(&c.jid);
                 let status = c.jid == STATUS_JID;
@@ -684,7 +716,10 @@ impl Store {
                         date: c.ts,
                     }),
                     read_out: c.read_out,
-                    broadcast: false,
+                    broadcast: is_channel(&c.jid),
+                    contact: false,
+                    bot: false,
+                    mute_set: true,
                     muted: c.muted_until < 0 || c.muted_until > now,
                     archived: c.archived,
                     unread_mark: c.unread_mark,
@@ -894,6 +929,26 @@ mod tests {
         s.set_name("3@s.whatsapp.net", "Anna");
         let names: Vec<String> = s.dialogs().into_iter().map(|d| d.name).collect();
         assert_eq!(names, ["+1", "+2", "Anna"]);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn pin_su_lid_sopravvive_al_link_e_salvataggio() {
+        let (dir, mut s) = tmp_store("pinlid");
+        let pn = "393331234567@s.whatsapp.net";
+        let lid = "999888777@lid";
+        s.insert(pn, false, vec![msg("A", 10, "ciao")]).unwrap();
+        // PinUpdate arrivato col JID anonimo prima che si conosca il legame
+        s.ensure_chat(lid, false);
+        s.chat_mut(lid).unwrap().pinned = true;
+        assert!(s.link(lid, pn));
+        assert!(s.chat(pn).unwrap().pinned);
+        assert!(s.dialogs().iter().find(|d| d.peer_id == chat_id_of(pn)).unwrap().pinned);
+        s.state_sync_ver = 2;
+        s.save_meta().unwrap();
+        let reloaded = Store::open(&dir).unwrap();
+        assert!(reloaded.chat(pn).unwrap().pinned);
+        assert_eq!(reloaded.state_sync_ver, 2);
         std::fs::remove_dir_all(&dir).ok();
     }
 }

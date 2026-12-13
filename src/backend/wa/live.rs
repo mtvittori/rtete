@@ -20,11 +20,14 @@ pub struct Shared(Arc<Inner>);
 
 struct Inner {
     store: Arc<Mutex<Store>>,
+    calls: Arc<super::call::WaCalls>,
     out: mpsc::UnboundedSender<Response>,
     ready: Mutex<Option<mpsc::UnboundedSender<Result<(), String>>>>,
     pair: super::PairSink,
     /// un salvataggio con lista nuova già in programma (raffiche di eventi)
     refresh: std::sync::atomic::AtomicBool,
+    /// sincronizzazione completa dello stato app in corso
+    syncing_state: std::sync::atomic::AtomicBool,
     /// «sta scrivendo» per chat: WhatsApp lo manda una volta sola fino a
     /// «paused», l'app lo tiene 6 s; qui si ripete finché vale
     typing: Mutex<std::collections::HashMap<ChatId, u64>>,
@@ -38,11 +41,21 @@ fn bare(jid: &Jid) -> String {
 impl Shared {
     pub fn new(
         store: Arc<Mutex<Store>>,
+        calls: Arc<super::call::WaCalls>,
         out: mpsc::UnboundedSender<Response>,
         ready: mpsc::UnboundedSender<Result<(), String>>,
         pair: super::PairSink,
     ) -> Self {
-        Self(Arc::new(Inner { store, out, ready: Mutex::new(Some(ready)), pair, refresh: Default::default(), typing: Default::default() }))
+        Self(Arc::new(Inner {
+            store,
+            calls,
+            out,
+            ready: Mutex::new(Some(ready)),
+            pair,
+            refresh: Default::default(),
+            syncing_state: Default::default(),
+            typing: Default::default(),
+        }))
     }
 
     fn store(&self) -> std::sync::MutexGuard<'_, Store> {
@@ -68,10 +81,21 @@ impl Shared {
     }
 
     /// Un cambio di stato della chat fatto altrove: archivio locale e lista.
-    fn chat_changed(&self, jid: &Jid, action: ChatAction) {
+    fn chat_changed(&self, jid: &Jid, action: ChatAction, client: &Arc<Client>) {
         let jid = self.store().canon(&bare(jid));
+        let is_chat = jid.ends_with("@g.us") || jid.ends_with("@s.whatsapp.net") || jid.ends_with("@lid");
+        let creates = matches!(
+            action,
+            ChatAction::Archive(true) | ChatAction::Pin(true) | ChatAction::Mute(true) | ChatAction::MarkUnread(true)
+        );
         {
             let mut store = self.store();
+            // uno stato (fissata, archiviata, silenziata…) può arrivare prima
+            // della cronologia o col JID anonimo (@lid): creare la voce evita
+            // di perderlo, e il merge successivo lo trasferisce sul numero
+            if is_chat && creates {
+                store.ensure_chat(&jid, jid.ends_with("@g.us"));
+            }
             if let Some(c) = store.chat_mut(&jid) {
                 match action {
                     ChatAction::Archive(on) => c.archived = on,
@@ -81,6 +105,9 @@ impl Shared {
                     ChatAction::Ttl(_) => {}
                 }
             }
+        }
+        if jid.ends_with("@lid") {
+            self.resolve_lids(client);
         }
         self.live(Live::ChatChanged { chat: chat_id_of(&jid), action });
         // a raffica dopo una sincronizzazione completa: un salvataggio solo
@@ -106,22 +133,84 @@ impl Shared {
 
     /// Le chat rimaste col JID anonimo: il numero dalla tabella lid ↔
     /// numero che whatsapp-rust impara da solo, e i doppioni si fondono.
-    fn resolve_lids(&self, client: &Arc<Client>) {
+    async fn resolve_lids_now(&self, client: &Arc<Client>) -> bool {
+        let lids = self.store().unlinked_lids();
+        let mut changed = false;
+        for lid in lids {
+            let Ok(jid) = lid.parse::<Jid>() else { continue };
+            if let Ok(Some(e)) = client.get_lid_pn_entry(&jid).await {
+                let pn = format!("{}@s.whatsapp.net", e.phone_number);
+                changed |= self.store().link(&lid, &pn);
+            }
+        }
+        // anche le mie due identità sono la stessa chat («Tu»)
+        if let (Some(lid), Some(pn)) = (client.lid(), client.pn()) {
+            changed |= self.store().link(&bare(&lid), &bare(&pn));
+        }
+        changed
+    }
+
+    /// I nomi di gruppi e canali seguiti: senza, nella lista comparirebbero
+    /// col numero del JID (succede ai gruppi delle community e ai canali,
+    /// che la cronologia iniziale porta senza nome). Le community stesse
+    /// (il gruppo «contenitore») si segnano e spariscono dalla lista.
+    fn sync_channels(&self, client: &Arc<Client>) {
         let me = self.clone();
         let client = Arc::clone(client);
         tokio::spawn(async move {
-            let lids = me.store().unlinked_lids();
             let mut changed = false;
-            for lid in lids {
-                let Ok(jid) = lid.parse::<Jid>() else { continue };
-                if let Ok(Some(e)) = client.get_lid_pn_entry(&jid).await {
-                    let pn = format!("{}@s.whatsapp.net", e.phone_number);
-                    changed |= me.store().link(&lid, &pn);
+            match client.groups().get_participating().await {
+                Ok(groups) => {
+                    let mut store = me.store();
+                    for (jid, g) in groups {
+                        // solo quelli già in lista: gli altri nascono col primo messaggio
+                        let jid = bare(&jid);
+                        if let Some(c) = store.chat_mut(&jid) {
+                            if !g.subject.is_empty() && c.name != g.subject {
+                                c.name = g.subject.clone();
+                                changed = true;
+                            }
+                            if c.community != g.is_parent_group {
+                                c.community = g.is_parent_group;
+                                changed = true;
+                            }
+                        }
+                    }
+                }
+                Err(e) => eprintln!("rondine: elenco gruppi: {e}"),
+            }
+            let mut named: Vec<(String, String)> = Vec::new();
+            match client.newsletter().list_subscribed().await {
+                Ok(list) => named.extend(list.into_iter().map(|n| (bare(&n.jid), n.name))),
+                Err(e) => eprintln!("rondine: elenco canali: {e}"),
+            }
+            // i canali in archivio ancora senza nome, uno per uno
+            let missing: Vec<String> = {
+                let store = me.store();
+                store
+                    .channel_jids()
+                    .into_iter()
+                    .filter(|j| !named.iter().any(|(n, name)| n == j && !name.is_empty()))
+                    .collect()
+            };
+            for jid in missing {
+                let Ok(j) = jid.parse::<Jid>() else { continue };
+                match client.newsletter().get_metadata(&j).await {
+                    Ok(m) => named.push((jid, m.name)),
+                    Err(e) => eprintln!("rondine: canale {jid}: {e}"),
                 }
             }
-            // anche le mie due identità sono la stessa chat («Tu»)
-            if let (Some(lid), Some(pn)) = (client.lid(), client.pn()) {
-                changed |= me.store().link(&bare(&lid), &bare(&pn));
+            {
+                let mut store = me.store();
+                for (jid, name) in named {
+                    changed |= store.ensure_chat(&jid, false);
+                    if let Some(c) = store.chat_mut(&jid) {
+                        if !name.is_empty() && c.name != name {
+                            c.name = name;
+                            changed = true;
+                        }
+                    }
+                }
             }
             if changed {
                 me.refresh_soon();
@@ -129,26 +218,61 @@ impl Shared {
         });
     }
 
-    /// Rubrica (critical_unblock_low) e archiviate, fissate, silenziate
-    /// (regular_low) arrivano con la sincronizzazione dello stato
-    /// all'abbinamento: chi aveva abbinato prima che Rondine le leggesse le
-    /// riceve di nuovo, per intero, una volta sola.
-    fn sync_contacts(&self, client: &Arc<Client>) {
-        use whatsapp_rust::sync_task::MajorSyncTask;
-        use whatsapp_rust::wacore::appstate::patch_decode::WAPatchName;
-        {
-            let mut store = self.store();
-            if store.state_synced {
-                return;
-            }
-            store.state_synced = true;
-            self.save(&store);
-        }
+    fn resolve_lids(&self, client: &Arc<Client>) {
+        let me = self.clone();
         let client = Arc::clone(client);
         tokio::spawn(async move {
-            for name in [WAPatchName::CriticalUnblockLow, WAPatchName::RegularLow] {
+            if me.resolve_lids_now(&client).await {
+                me.refresh_soon();
+            }
+        });
+    }
+
+    /// Rubrica (`critical_unblock_low`), archiviate/fissate (`regular_low`) e
+    /// silenziate (`regular_high`): forziamo uno snapshot una volta per versione
+    /// (azzerando prima la versione salvata in sqlite, altrimenti wacore salta
+    /// lo snapshot come già visto).
+    fn sync_contacts(&self, client: &Arc<Client>) {
+        use std::sync::atomic::Ordering;
+        use whatsapp_rust::sync_task::MajorSyncTask;
+        use whatsapp_rust::wacore::appstate::hash::HashState;
+        use whatsapp_rust::wacore::appstate::patch_decode::WAPatchName;
+        const STATE_SYNC_VER: u8 = 2;
+        let had_contacts = {
+            let store = self.store();
+            if store.state_sync_ver >= STATE_SYNC_VER {
+                return;
+            }
+            store.state_synced
+        };
+        if self.0.syncing_state.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        let me = self.clone();
+        let client = Arc::clone(client);
+        tokio::spawn(async move {
+            let _ = me.resolve_lids_now(&client).await;
+            let mut patches = Vec::with_capacity(3);
+            if !had_contacts {
+                patches.push(WAPatchName::CriticalUnblockLow);
+            }
+            patches.push(WAPatchName::RegularLow);
+            patches.push(WAPatchName::RegularHigh);
+            let backend = client.persistence_manager().backend();
+            for name in patches {
+                let _ = backend.clear_mutation_macs(name.as_str()).await;
+                let _ = backend.set_version(name.as_str(), HashState::default()).await;
                 client.process_sync_task(MajorSyncTask::AppStateSync { name, full_sync: true }).await;
             }
+            let _ = me.resolve_lids_now(&client).await;
+            if client.is_connected() {
+                let mut store = me.store();
+                store.state_synced = true;
+                store.state_sync_ver = STATE_SYNC_VER;
+                me.save(&store);
+            }
+            me.refresh_soon();
+            me.0.syncing_state.store(false, Ordering::Release);
         });
     }
 
@@ -201,6 +325,7 @@ impl Shared {
                 });
                 self.resolve_lids(client);
                 self.sync_contacts(client);
+                self.sync_channels(client);
                 if let Some(tx) = self.0.ready.lock().ok().and_then(|mut g| g.take()) {
                     let _ = tx.send(Ok(()));
                 }
@@ -217,12 +342,12 @@ impl Shared {
             Event::Receipt(r) => self.receipt(r, client),
             // archivio, fissate, silenziate e «da leggere» cambiati dal telefono
             Event::ArchiveUpdate(u) => {
-                self.chat_changed(&u.jid, ChatAction::Archive(u.action.archived.unwrap_or(false)))
+                self.chat_changed(&u.jid, ChatAction::Archive(u.action.archived.unwrap_or(false)), client)
             }
-            Event::PinUpdate(u) => self.chat_changed(&u.jid, ChatAction::Pin(u.action.pinned.unwrap_or(false))),
-            Event::MuteUpdate(u) => self.chat_changed(&u.jid, ChatAction::Mute(u.action.muted.unwrap_or(false))),
+            Event::PinUpdate(u) => self.chat_changed(&u.jid, ChatAction::Pin(u.action.pinned.unwrap_or(false)), client),
+            Event::MuteUpdate(u) => self.chat_changed(&u.jid, ChatAction::Mute(u.action.muted.unwrap_or(false)), client),
             Event::MarkChatAsReadUpdate(u) => {
-                self.chat_changed(&u.jid, ChatAction::MarkUnread(!u.action.read.unwrap_or(true)))
+                self.chat_changed(&u.jid, ChatAction::MarkUnread(!u.action.read.unwrap_or(true)), client)
             }
             Event::ChatPresence(p) => {
                 let what = match (&p.state, &p.media) {
@@ -282,6 +407,21 @@ impl Shared {
                     drop(store);
                     self.refresh_soon();
                 }
+            }
+            // chiamate vocali: offerte, preaccept/accept, rifiuto, chiusura, perse e gestite altrove
+            Event::IncomingCall(call) => {
+                let store = self.store();
+                self.0.calls.on_incoming_event(call, &store);
+            }
+            Event::MissedCall(missed) => {
+                let store = self.store();
+                self.0.calls.on_missed(missed, &store);
+            }
+            Event::CallEndedElsewhere(ended) => {
+                self.0.calls.on_ended_elsewhere(ended);
+            }
+            Event::Disconnected(_) => {
+                self.0.calls.on_disconnected();
             }
             _ => {}
         }
@@ -502,18 +642,24 @@ impl Shared {
                 if let Some(n) = conv.unread_count {
                     c.unread = n as usize;
                 }
-                c.pinned = conv.pinned.unwrap_or(0) > 0;
+                if let Some(p) = conv.pinned {
+                    if p > 0 {
+                        c.pinned = true;
+                    }
+                }
                 if let Some(a) = conv.archived {
                     c.archived = a;
                 }
                 if let Some(u) = conv.marked_as_unread {
                     c.unread_mark = u;
                 }
-                c.muted_until = match conv.mute_end_time {
-                    Some(t) if t == u64::MAX => -1,
-                    Some(t) => (t / if t > 1 << 40 { 1000 } else { 1 }) as i64,
-                    None => 0,
-                };
+                if let Some(t) = conv.mute_end_time {
+                    c.muted_until = if t == u64::MAX {
+                        -1
+                    } else {
+                        (t / if t > 1 << 40 { 1000 } else { 1 }) as i64
+                    };
+                }
                 if let Some(t) = conv.conversation_timestamp {
                     c.ts = c.ts.max(t as i64);
                 }

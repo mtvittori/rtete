@@ -249,6 +249,20 @@ pub struct App {
     pub tr_test: Option<Result<String, String>>,
     /// messaggi importanti (stella), salvati sul PC
     pub starred: Vec<crate::starred::Star>,
+    /// chiamata vocale in corso, in arrivo o appena terminata
+    pub call: Option<model::CallInfo>,
+    /// privacy dell'account WhatsApp (letta aprendo la pagina)
+    pub privacy: Option<model::WaPrivacy>,
+    /// il mio profilo è già stato chiesto (alla prima lista chat)
+    pub profile_asked: bool,
+    /// quante volte l'ho chiesto (incompleto: niente foto, non connesso)
+    pub profile_tries: u8,
+    /// impostazioni dell'account Telegram (lette aprendo la pagina)
+    pub tg_settings: Option<model::TgSettings>,
+    /// cartelle delle chat di Telegram, come filtri della lista
+    pub folders: Vec<model::Folder>,
+    /// notifiche predefinite di Telegram per tipo di chat
+    pub notify_defaults: Option<model::NotifyDefaults>,
     pub quit: bool,
 }
 
@@ -257,6 +271,17 @@ impl App {
         self.open
             .as_ref()
             .and_then(|pid| self.contacts.iter().find(|c| model::same_peer(c.peer_id, *pid)))
+    }
+
+    /// Toglie il banner della chiamata conclusa dopo 4 secondi.
+    pub fn prune_ended_call(&mut self) -> bool {
+        if self.call.as_ref().is_some_and(|c| {
+            c.ended_at.is_some_and(|t| t.elapsed() >= Duration::from_secs(4))
+        }) {
+            self.call = None;
+            return true;
+        }
+        false
     }
 
     /// Limite di Telegram in caratteri: 4096 il testo, 1024 la didascalia
@@ -848,6 +873,9 @@ mod tests {
             photo_id: None,
             seen: model::Seen::Unknown,
             broadcast: false,
+            contact: false,
+            bot: false,
+            mute_set: false,
             muted: false,
             archived: false,
             unread_mark: false,

@@ -21,8 +21,9 @@ iced = { version = "0.14", optional = true, default-features = false, features =
 rfd = { version = "0.17", optional = true, default-features = false, features = ["xdg-portal", "wayland"] }
 ureq = { version = "3", default-features = false, features = ["rustls", "json"] }
 serde_json = "1"
+async-channel = "2"
 # backend WhatsApp (non ufficiale, multi-device): solo con --features whatsapp
-whatsapp-rust = { version = "0.7.0", optional = true, default-features = false, features = ["signal", "tokio-native", "tokio-runtime", "tokio-transport", "ureq-client"] }
+whatsapp-rust = { version = "0.7.0", optional = true, default-features = false, features = ["signal", "tokio-native", "tokio-runtime", "tokio-transport", "ureq-client", "voip-mlow", "voip-libopus"] }
 # lo storage SQLite senza la sua copia di SQLite: grammers (libsql) ne porta
 # già una, due copie statiche nello stesso binario non si linkano
 whatsapp-rust-sqlite-storage = { version = "0.7.0", optional = true, default-features = false }
@@ -59,7 +60,14 @@ strip = true
 panic = "abort"
 
 [profile.fast]
+# per iterare (misc/build.sh): niente LTO, tante codegen unit e build
+# incrementale; le dipendenze restano ottimizzate come in release
 inherits = "release"
-lto = "thin"
-codegen-units = 16
+lto = false
+codegen-units = 256
+incremental = true
 strip = false
+
+[profile.fast.package."*"]
+codegen-units = 16
+incremental = false

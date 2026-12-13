@@ -1929,3 +1929,475 @@ not installed (asr/install.sh)
 
 audio illeggibile
 unreadable audio
+
+chiamata in arrivo da {}
+incoming call from {}
+
+Chiamata persa
+Missed call
+
+Chiamata persa da {}
+Missed call from {}
+
+Risposta su un altro dispositivo
+Answered on another device
+
+Rifiutata su un altro dispositivo
+Declined on another device
+
+chiamata: {}
+call: {}
+
+
+microfono: {}
+microphone: {}
+
+altoparlante: {}
+speaker: {}
+
+per le chiamate serve PipeWire (pw-cat) o PulseAudio (parecord/pacat)
+calls require PipeWire (pw-cat) or PulseAudio (parecord/pacat)
+
+le chiamate di gruppo non sono ancora supportate
+group calls are not supported yet
+
+c'è già una chiamata in corso
+a call is already in progress
+
+Chiamata non più attiva
+Call is no longer active
+
+Chiamata rifiutata
+Call declined
+
+Chiamata terminata
+Call ended
+
+Occupato
+Busy
+
+Nessuna risposta
+No answer
+
+Connessione interrotta
+Connection lost
+
+Connessione audio rifiutata
+Audio connection refused
+
+Connessione audio scaduta
+Audio connection timed out
+
+Formato audio non compatibile
+Incompatible audio format
+
+microfono in uso nella chiamata
+microphone is in use by the call
+
+Videochiamata in arrivo (solo voce)
+Incoming video call (voice only)
+
+Chiamata vocale in arrivo
+Incoming voice call
+
+Chiamata in corso…
+Calling…
+
+Squilla…
+Ringing…
+
+Microfono disattivato
+Microphone muted
+
+Rifiuta
+Decline
+
+Muto
+Mute
+
+Torna a {}
+Back to {}
+
+Canale
+Channel
+
+Chiamata gestita altrove
+Call handled elsewhere
+
+chiamata rifiutata dal server
+call refused by the server
+
+motore delle chiamate Telegram non installato (tgcall/install.sh)
+Telegram call engine not installed (tgcall/install.sh)
+
+motore delle chiamate chiuso
+call engine closed
+
+motore delle chiamate: nessuna risposta
+call engine: no response
+
+sconosciuto
+unknown
+
+si può chiamare solo una persona
+only a person can be called
+
+Accetta video
+Accept video
+
+In attesa del video…
+Waiting for video…
+
+Spegni video
+Turn off video
+
+l'altro non ha accettato il video
+the other person did not accept video
+
+nessuna webcam trovata
+no webcam found
+
+per il video serve ffmpeg
+video needs ffmpeg
+
+Attive
+On
+
+CHI PUÒ VEDERE E CONTATTARTI
+WHO CAN SEE AND CONTACT YOU
+
+CONTATTI BLOCCATI
+BLOCKED CONTACTS
+
+Chi può aggiungerti ai gruppi
+Who can add you to groups
+
+Chi può scriverti
+Who can message you
+
+Chi vede quando sei online
+Who can see when you're online
+
+Chiamate
+Calls
+
+Come l'ultimo accesso
+Same as last seen
+
+Conferme di lettura
+Read receipts
+
+Del servizio aperto
+Of the open service
+
+Disattivate
+Off
+
+Disattivato
+Off
+
+FOTO IN BASSO A SINISTRA
+PHOTO AT BOTTOM LEFT
+
+I miei contatti
+My contacts
+
+Impostazioni rigorose dell'account
+Strict account settings
+
+MESSAGGI EFFIMERI
+DISAPPEARING MESSAGES
+
+Nessun contatto bloccato
+No blocked contacts
+
+Nessuno
+Nobody
+
+Ora: i miei contatti tranne alcuni (l'elenco si cambia dal telefono)
+Now: my contacts except some (the list is changed from the phone)
+
+Privacy
+Privacy
+
+Sempre quella di Telegram
+Always the Telegram one
+
+Sempre quella di WhatsApp
+Always the WhatsApp one
+
+Senza conferme di lettura non vedi nemmeno quelle degli altri (nei gruppi restano).
+Without read receipts you don't see other people's either (groups keep them).
+
+Silenzia gli sconosciuti
+Silence unknown callers
+
+Spente
+Off
+
+Timer predefinito per le chat nuove
+Default timer for new chats
+
+Tutti
+Everyone
+
+Ultimo accesso
+Last seen
+
+WhatsApp non dice il valore attuale: si vede dopo averlo scelto da qui.
+WhatsApp doesn't report the current value: it shows after you choose it here.
+
+carico la privacy…
+loading privacy…
+
+privacy aggiornata
+privacy updated
+
+privacy: {}
+privacy: {}
+
+salvo…
+saving…
+
+solo per WhatsApp
+WhatsApp only
+
+timer predefinito aggiornato
+default timer updated
+
+timer: {}
+timer: {}
+
+ultimo accesso, conferme di lettura, chiamate, bloccati
+last seen, read receipts, calls, blocked
+
+valore non ammesso
+value not allowed
+
+«Del servizio aperto»: se la foto di WhatsApp è la stessa di Telegram, resta quella di Telegram.
+“Of the open service”: if the WhatsApp photo is the same as the Telegram one, the Telegram one stays.
+
+1 anno
+1 year
+
+1 mese
+1 month
+
+1 settimana
+1 week
+
+3 mesi
+3 months
+
+6 mesi
+6 months
+
+ACCOUNT E SESSIONI
+ACCOUNT AND SESSIONS
+
+Archivia e silenzia le chat nuove da chi non è in rubrica
+Archive and mute new chats from non-contacts
+
+Attiva
+On
+
+CHAT E LETTURA
+CHATS AND READING
+
+Cancella l'account se resto inattivo per
+Delete my account if I'm away for
+
+Chi può chiamarti
+Who can call you
+
+Chi può invitarti nei gruppi
+Who can invite you to groups
+
+Chi può mandarti vocali e videomessaggi (Premium)
+Who can send you voice and video messages (Premium)
+
+Chi può trovarti col numero
+Who can find you by number
+
+Chiamate dirette (P2P): con chi
+Peer-to-peer calls: with whom
+
+Chiudi le sessioni non usate da
+Close sessions unused for
+
+Data di nascita
+Date of birth
+
+Gli altri passano dai server di Telegram: più lento, ma non vedono il tuo IP.
+Others go through Telegram's servers: slower, but they don't see your IP.
+
+Le chat archiviate silenziate restano in archivio quando arriva un messaggio
+Muted archived chats stay archived when a message arrives
+
+Link al tuo account negli inoltri
+Link to your account in forwards
+
+MESSAGGI A TEMPO
+AUTO-DELETE MESSAGES
+
+Mostra i contenuti sensibili nei canali
+Show sensitive content in channels
+
+Nascondi quando leggo (e non vedo quando leggono gli altri)
+Hide when I read (and don't see when others read)
+
+Nessun sito collegato
+No connected websites
+
+Non attiva
+Off
+
+Numero di telefono
+Phone number
+
+Password e email si cambiano dall'app ufficiale.
+Password and email are changed from the official app.
+
+SITI COLLEGATI
+CONNECTED WEBSITES
+
+Sicurezza
+Security
+
+Ultimo accesso e online
+Last seen and online
+
+VERIFICA IN DUE PASSAGGI
+TWO-STEP VERIFICATION
+
+carico la sicurezza…
+loading security…
+
+cartelle: {}
+folders: {}
+
+con eccezioni per alcune persone o gruppi (restano, si cambiano dal telefono)
+with exceptions for some people or groups (kept, changed from the phone)
+
+email di recupero impostata
+recovery email set
+
+email per l'accesso: {}
+login email: {}
+
+impostazione salvata
+setting saved
+
+impostazioni: {}
+settings: {}
+
+nessuna email di recupero: se dimentichi la password non si recupera
+no recovery email: a forgotten password can't be recovered
+
+solo per Telegram
+Telegram only
+
+suggerimento: {}
+hint: {}
+
+verifica in due passaggi, siti collegati, autodistruzione
+two-step verification, websites, self-destruct
+
+Anteprima
+Preview
+
+Chat private
+Private chats
+
+NOTIFICHE PREDEFINITE DI TELEGRAM
+TELEGRAM DEFAULT NOTIFICATIONS
+
+Per cambiarle passa a Telegram.
+Switch to Telegram to change them.
+
+Segui le notifiche predefinite di Telegram (private, gruppi, canali)
+Follow Telegram's default notifications (private, groups, channels)
+
+Sono salvate nel tuo account e valgono su tutti i dispositivi. Le chat con una scelta loro restano come sono.
+They're saved in your account and apply on every device. Chats with their own choice stay as they are.
+
+carico le notifiche di Telegram…
+loading Telegram notifications…
+
+notifiche: {}
+notifications: {}
+
+Azione nella chat
+Chat action
+
+Canale «{}» creato
+Channel “{}” created
+
+Chiamata annullata
+Cancelled call
+
+Chiamata di gruppo
+Group call
+
+Chiamata di gruppo avviata
+Group call started
+
+Chiamata in arrivo
+Incoming call
+
+Chiamata in uscita
+Outgoing call
+
+Chiamata non riuscita
+Failed call
+
+Cronologia cancellata
+History cleared
+
+Entrato nel gruppo con un link
+Joined the group via link
+
+Foto del gruppo cambiata
+Group photo changed
+
+Foto del gruppo rimossa
+Group photo removed
+
+Gruppo «{}» creato
+Group “{}” created
+
+Messaggi a tempo attivati
+Auto-delete enabled
+
+Messaggi a tempo disattivati
+Auto-delete disabled
+
+Nuovi membri nel gruppo
+New members in the group
+
+Nuovo nome: «{}»
+New name: “{}”
+
+Screenshot della chat
+Chat screenshot taken
+
+Si è iscritto a Telegram
+Joined Telegram
+
+Un membro ha lasciato il gruppo
+A member left the group
+
+Videochiamata annullata
+Cancelled video call
+
+Videochiamata in arrivo
+Incoming video call
+
+Videochiamata in uscita
+Outgoing video call
+
+Videochiamata persa
+Missed video call
+
+Videochiamata rifiutata
+Declined video call

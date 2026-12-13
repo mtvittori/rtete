@@ -6,6 +6,8 @@
 pub mod app;
 pub mod asr;
 pub mod backend;
+pub mod call_audio;
+pub mod call_video;
 pub mod clipboard;
 pub mod i18n;
 pub mod links;
