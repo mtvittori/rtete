@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6d09ae825a3660de88c047ca10f5fad20375a744f707315be99d86ad65d42e41",
+  "pageVersion": "sha256:eb1ac6e583f7b5ab1cff26b905f163159e10617ad2b8c928ee1ea4ba716d03fc",
   "claims": [
     {
       "id": "claim_89b6ef0798d74fd4977dfe50588ddb7c",
@@ -65,11 +65,11 @@
       "statement": "The GUI language comes from the 'lingua' setting, with 'auto' resolving to system detection.",
       "evidence": [
         {
-          "resource": "repo://src/gui/main.rs#L429-L429",
+          "resource": "repo://src/gui/main.rs#L471-L471",
           "version": "repo-lines-v1:sha256:eb3fd0ea21c29a4123d6d52c83db96fe200f689f3af2fd1b67bcfa385cc8d522:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIzZmQwZWEyMWMyOWE0MTIzZDZkNTJjODNkYjk2ZmUyMDBmNjg5ZjNhZjJmZDFiNjdiY2ZhMzg1Y2M4ZDUyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIzZmQwZWEyMWMyOWE0MTIzZDZkNTJjODNkYjk2ZmUyMDBmNjg5ZjNhZjJmZDFiNjdiY2ZhMzg1Y2M4ZDUyMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg4ZmYxNzBhYzRkYjhmZTY0NTM3YzA2ZDEzNTFmOGQ4ODIxNTMxOWI2OTJkOWI1NTg2MjRkOTdkZDczODc2ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWQyNGMxNzUxY2JlZDZlMTEwMzJhYmMyYWU5NjlhNzJmZDIyNTc3ZmJlOGRmMGMzMDEwY2FhMjk0N2NkZGQ2OCJ9"
         },
         {
-          "resource": "repo://src/gui/settings.rs#L388-L388",
+          "resource": "repo://src/gui/settings.rs#L398-L398",
           "version": "repo-lines-v1:sha256:686f490a0b335c3f2076f63dd52876c8e5ec8ba0b19e201f0c6874db77c2929c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg2ZjQ5MGEwYjMzNWMzZjIwNzZmNjNkZDUyODc2YzhlNWVjOGJhMGIxOWUyMDFmMGM2ODc0ZGI3N2MyOTI5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg2ZjQ5MGEwYjMzNWMzZjIwNzZmNjNkZDUyODc2YzhlNWVjOGJhMGIxOWUyMDFmMGM2ODc0ZGI3N2MyOTI5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTAyNjM0ZTFjYTdkNGQ3MTVjNjY1YjZjNTc2Y2IyMTk0OTc4ODc3YzVmYmJlOGFmMzUxMDhiOTBkODg4YjI0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTBjOWUyZGY5YjQxZTg4NzI3NTg0MzMzZTIzYTQzYjhjZjAzYTUwMDIxNDlkNzZjOGRlYzA2MTdkMWJmZGRhMSJ9"
         },
         {
@@ -83,11 +83,11 @@
       "statement": "The GUI language setting takes effect live: choosing a language in Settings → Appearance (Msg::Lang) saves gui.conf and calls i18n::set immediately, so the interface switches without a restart.",
       "evidence": [
         {
-          "resource": "repo://src/gui/main.rs#L1322-L1327",
+          "resource": "repo://src/gui/main.rs#L1439-L1444",
           "version": "repo-lines-v1:sha256:14c671dfe8e60f59e572292e738052534e941c079c69addeae1d05e794097d30:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRlYjAwMzk4YWU4NmUyNTkwYWI0MWU0YWFiODc3MTRmNTAwMjUwYjdhMWM4NWI3ZTI4YjRlNjcyNTg5YTg4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTlhMWNlZDQ1YTdkY2UyMDAzNzExZjU0NWYxMjM2OTAyYzFhNTI2MTA5OTk2OWY4ODIzYmI5YmJiZTJlOGZjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNkMWRlOThmZWU2YWZlNDhiNTgzODU4OWE5NmYyMWViM2I5YzYzNzliOWUwNGM2ZjkwZDNlOWQwOTEzN2NmYyJ9"
         },
         {
-          "resource": "repo://src/gui/ui.rs#L3072-L3087",
+          "resource": "repo://src/gui/ui.rs#L3534-L3549",
           "version": "repo-lines-v1:sha256:463d2dbbf5f80e57c5eca0a4fb8afb27159becba00c52b6111811e86d1401cf3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxNDdjYzI0N2JhYjA2YWIwZTk2YmFiOTE4NDI1NzViZDdlMzFkZTNmMzAwN2U1ZDY1YzRiOGM4ZGJlYTU5YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTU3N2RmODZlMDc2NGVjZDc1MjkwYjg4N2MwNWE4YjAxMmYzMTgwZmFiZDdkMzNmZjJhNDM3NTIwMTAwMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhNWY0Yzc3NWVkNTFmMjNiNGJmMmI4MWFkZWJjNDc2NzQ1ZmZjZGE0NmQ2YzVlNWExZDQ1NzdmYjMxNTJlMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwYmMxZDhjNTI0ZmY1NTZjZGVjYWQ3YWJiMzBkNTUwM2M4MzE4MjAzNzM2Njg2MWNjNjExOTYyYzdlYzIwMmQifQ"
         }
       ]
@@ -129,10 +129,24 @@
           "version": "repo-lines-v1:sha256:f60c348791f913d42b8c35f1afde712ec2d99b0685c13fb9efb688705ca689c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIyMWU4NWZlMTg1MjgyZWIyMDM4OWM3ZDkwOGJmMWYwMTAxMzMwOTRkZTQwNGRhYmNmN2JiZDUyMjUwM2QxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmE5NmE3YWNkYWY1OTJhYzBmNGI1YmNkY2E5NTRhMjZhNDcyNmE3MWZjMDI3NmQxOGI2MWU3OGIxYWRkY2VhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmZhZGJiN2JiZjI4NDljODdmMDA0YmE5NWM2MWQwM2VhZDc0Mzk0Yzk0NGRiZjIzZWQ4M2ZlZmFhMzVjNzFiZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTAwZGIwNDBmMjkwOWJmOTc4ZmYwYTk1NmE1NWU4M2M2NTM0MThkZTZiYjY4ZjgwNDFkYTk3NmY4ZDNkMjI3MCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_0ae85ff5fb294edb8e571f2bc6480df9",
+      "statement": "The interface language is the default target for message translation: when no explicit translation target is configured, translate::Config::target_lang falls back to i18n::lang().code(), so translated messages default to the interface language.",
+      "evidence": [
+        {
+          "resource": "repo://src/i18n.rs#L31-L36",
+          "version": "repo-lines-v1:sha256:236d7383ac1582e34c1837d94050006c283fa357c5cf7174f73a5d15aed96c49:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjE0OWM4ODc1NzAwOTA0ZmE3NjZkOTEzZGQwMmY0ZDI4ZmM2YTJmNTA5ZjYzMmUzMmNmYTEyZmEyZDI4MGJiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk5YmRlZmVlYWNhNjM0MGUwMjkwZGM4NmU4ODljODlkNWUxODlhYTViYTQ0YjU4NWIzYjcwNzM0ZjRhNjJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTRhYjlkNzkwM2M2OTdkZTcyMjQ5MDE0MDJkMmYyNDAzZWE5MjQyODczZWM5NTkwYWQzYWJkNTcwODUzMjg2MyJ9"
+        },
+        {
+          "resource": "repo://src/translate.rs#L137-L140",
+          "version": "repo-lines-v1:sha256:686d56bd8ab6ab6bcc20c5f145b8152ea22987ca004ae8513ea80e1f2ff42181:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWVhNTI4ZjllZGI3ZmY4MjM3MzQwYWZlY2Y2NjY1OWI2YmM2MDAyMDYwNzVjMTVkZGViNjcyODY1ODNjNTQ5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk5YmRlZmVlYWNhNjM0MGUwMjkwZGM4NmU4ODljODlkNWUxODlhYTViYTQ0YjU4NWIzYjcwNzM0ZjRhNjJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDczMDA0NTNiMGVmZmVhYzZiY2MwN2FjMDUzODllMzg0MWExNWFkMDdlOTA0ZGNhMjYwNjI5NjViZDc2NjhmNiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-12T01:08:11.487Z"
+    "at": "2026-12-19T13:49:24.509Z"
   }
 }

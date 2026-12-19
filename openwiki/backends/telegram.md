@@ -1,8 +1,8 @@
 ---
 type: backend
 title: Telegram backend (grammers)
-description: How Rondine connects to Telegram with grammers 0.11 — API credentials, terminal and in-window sign-in, the private sqlite session, connection retries, the per-request dispatcher, live update translation, peer-id mapping and media download.
-tags: [telegram, grammers, mtproto, backend, login, session, live-updates]
+description: How Rondine connects to Telegram with grammers 0.11 — API credentials, terminal and in-window sign-in, the private sqlite session, connection retries, the per-request dispatcher, live update translation, peer-id mapping, media download, and the settings and call-signaling modules.
+tags: [telegram, grammers, mtproto, backend, login, session, live-updates, calls, settings]
 sources:
   - id: openwiki-source-911ac49ed677c25780a954d6
     resource: repo://src/backend/tg/live.rs
@@ -14,10 +14,10 @@ sources:
     resource: repo://src/gui/net.rs
   - id: openwiki-source-514af1f9d4353b80cbbf634c
     resource: repo://src/paths.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-19T13:49:24.509Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
+    at: 2026-12-19T13:49:24.509Z
 ---
 
 # Telegram backend (grammers)
@@ -31,6 +31,8 @@ this). The library re-exports the module as `rondine::tg`.
 | `tg/mod.rs` | credentials, sign-in, connection, type conversion (grammers ↔ `model`), and one async function per server operation |
 | `tg/worker.rs` | the request dispatcher (`run_worker`) and `send_job`; `start` wires dispatcher + live stream |
 | `tg/live.rs` | translation of grammers `Update`s into neutral `Live` events and the update stream task |
+| `tg/call.rs` | MTProto call signaling (`requestCall`, `acceptCall`, `confirmCall`, `sendSignalingData`, `discardCall`) driving the `rondine-tgcall` helper subprocess over JSON lines |
+| `tg/settings.rs` | account settings: privacy rules, global privacy, 2FA status, web sessions, TTLs, blocked peers, notification defaults and chat folders |
 
 It speaks the protocol described in
 [Request/Response protocol](../architecture/request-response-protocol.md).
@@ -53,7 +55,8 @@ number, the login code and, if required, the 2FA password read without echo via
 again"). The phone number is logged only masked (first 4 chars) to stderr.
 
 **Window (GUI)** — `src/gui/net.rs::run` asks the GUI for credentials through
-`NetEvent::Login`, and if the session is not authorised calls
+`NetEvent::Login` (a first attempt is rejected unless the API ID parses and the
+hash is at least 16 characters), and if the session is not authorised calls
 `sign_in_steps(client, api_hash, ask, answers)`. That function loops on each
 step, re-asking with an error message on `PHONE_NUMBER_INVALID`, invalid code
 or invalid password; answers arrive from `net::answer` through an mpsc channel.
@@ -103,8 +106,10 @@ filling unread count, pinned, archived = folder 1, muted, manual unread mark,
 
 ## Dispatcher (`tg/worker.rs`)
 
-`start` spawns `run_worker` and then `live::run`. `run_worker` loops over the
-request channel and spawns one task per request so network calls overlap:
+`start` builds the shared `call::TgCalls` state, then spawns `run_worker` and
+`live::run`; the three of them share one response channel. `run_worker` loops
+over the request channel and spawns one task per request so network calls
+overlap:
 
 - `Conv` and `Avatar` share a `Semaphore(2)` — conversions keep RAM flat and
   the burst of avatar downloads at startup does not saturate the network.
@@ -120,6 +125,11 @@ request channel and spawns one task per request so network calls overlap:
 - `MarkRead`, `Presence` (`account.updateStatus`) and `Typing`
   (`messages.setTyping`) are fire-and-forget.
 - `Star` is ignored: Telegram has no starred messages, stars stay local.
+- `CallStart`, `CallAccept`, `CallReject`, `CallHangup`, `CallVideo` and
+  `CallMute` all forward to the shared `TgCalls` state
+  (see [Calls](#calls-tgcallrs)); `TgSettings`, `NotifyDefaults`, `Folders` and
+  `TgSet` go to `tg/settings.rs` (see
+  [Account settings](#account-settings-tgsettingsrs)).
 
 `send_job` handles each `SendKind`: text, sticker, clipboard photo (temp file
 deleted after a successful upload), file (photo if PNG/JPEG, otherwise
@@ -171,10 +181,13 @@ playback and transcription).
 
 ## Live updates (`tg/live.rs`)
 
-`run` calls `client.stream_updates` with `catch_up: false` and spawns a task
-that translates each update with `translate` and sends every resulting `Live`
-as `Response::Live`; stream errors become `Response::LiveErr`. The task ends
-when the response channel is closed.
+`run` calls `client.stream_updates` with `catch_up: false` and spawns a task.
+The task routes each raw update: `Update::PhoneCall` and
+`Update::PhoneCallSignalingData` (`TgCalls::is_call_update`) are handed to the
+shared `TgCalls` call handler in a spawned task and never become `Live` events;
+every other update is translated by `translate` and each resulting `Live` is
+sent as `Response::Live`. Stream errors become `Response::LiveErr`. The task
+ends when a send fails, i.e. when the response channel is closed by the app.
 
 | grammers update | `Live` event |
 | --- | --- |
@@ -188,6 +201,87 @@ when the response channel is closed.
 | raw `DialogUnreadMark`, `DialogPinned`, `FolderPeers`, `NotifySettings`, `PeerHistoryTtl` | `ChatChanged` with the matching `ChatAction` |
 | raw `UserStatus` | `Seen` |
 | raw `UserTyping`, `ChatUserTyping`, `ChannelUserTyping` | `Typing` |
+
+## Calls (`tg/call.rs`)
+
+Private voice/video calls are split in two: `tg/call.rs` owns the MTProto
+signaling (`requestCall`, `acceptCall`, `confirmCall`, `sendSignalingData`,
+`discardCall` and the `updatePhoneCall*` updates), while the audio, DH
+encryption and WebRTC transport run in the separate `rondine-tgcall` program,
+which the backend drives over JSON lines (commands with an `id` on stdin get a
+matching line on stdout; lines without an id are spontaneous engine events).
+The media engine is found next to the Rondine binary or in the PATH; if it is
+missing, starting a call reports that the call engine is not installed. Its
+stderr is appended to `<data>/calls.log`. User-facing call behavior (UI,
+permissions, video slots) is documented on the calls feature page.
+
+`TgCalls` holds at most one call at a time behind a `Mutex<Option<Call>>` and
+is shared between the request dispatcher and the live update stream (`start`
+creates it once, `worker.rs` passes it to both). `Call` progresses through a
+`Stage` machine:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Requested: start_call sends requestCall
+    [*] --> Ringing: updatePhoneCall requested
+    Requested --> Exchanging: phoneCallAccepted, caller runs exchange_keys then confirmCall
+    Ringing --> Exchanging: accept_call sends acceptCall with g_b
+    Exchanging --> Connected: phoneCall arrives, helper connects
+    Requested --> [*]: discard Missed or Busy
+    Ringing --> [*]: discard Busy
+    Exchanging --> [*]: discard on error
+    Connected --> [*]: hangup / discard / engine exit
+```
+
+The call-signaling state machine in `tg/call.rs`; the `rondine-tgcall`
+subprocess is spawned when the local side first needs DH key exchange.
+
+Key semantics:
+
+- Both sides obtain DH parameters via `messages.getDhConfig` and hand them to
+  the helper (`create` + `init_exchange`); the caller uses the returned
+  `g_a_hash` in `requestCall`, the answering side sends `g_b` in `acceptCall`,
+  and the final key exchange happens when the `phoneCall` object arrives.
+- An incoming `phoneCall` requested while a call is already active is answered
+  with `discardCall` reason `Busy` (occupied). `phoneCall` may arrive twice, so
+  a `connecting` flag ensures the helper is connected only once.
+- Signaling data travels both ways: engine `signaling` events are forwarded
+  via `sendSignalingData`, and `updatePhoneCallSignalingData` updates are
+  pushed back to the helper.
+- Engine `state` events drive the lifecycle: `connected` emits
+  `CallEvent::Active` and starts the call timer (and asks the engine for call
+  emojis), `failed`/`timeout` discard with `Disconnect`, `closed` discards with
+  `Hangup`; helper `exit` during a live call ends the call too. `video` events
+  carry downscaled I420 frames into the `call_video` slots via
+  `spawn_blocking`.
+- The helper protocol is fixed by the backend, not configurable; unit tests
+  pin the engine JSON shape (`server`, `proto`).
+
+## Account settings (`tg/settings.rs`)
+
+`Request::TgSettings` loads the whole account-settings page in one go
+(`settings::load`): the 11 privacy keys of `PRIVACY_KEYS` (phone number, calls,
+P2P, forwards, voice messages, …), global privacy toggles (archive non-contact
+chats, keep archived unmuted, hide read marks), 2FA presence/hint, web sessions,
+account/session/auto-delete TTLs, sensitive-content setting and blocked peers.
+Individual privacy entries that fail to load are skipped, but if none load the
+first real error is returned so the page does not silently appear empty.
+
+Privacy edits use a base-rule + exceptions model: `classify` reduces the
+current rules to a base (`all`, `contacts`, `none`) plus a flag for
+exceptions, and `set_privacy` rebuilds the rule list keeping the exceptions
+first (denies then allows) with the new base rule last — under base `all`
+allow-exceptions are dropped, under `none` deny-exceptions are dropped
+(covered by the `cambiare_la_base_tiene_le_eccezioni` unit test).
+`Request::TgSet` dispatches each `TgSet` variant (`Privacy`, `Global`,
+`AccountTtl`, `SessionTtl`, `DefaultTtl`, `Sensitive`, `ResetWeb`, `Notify`) to
+the matching `settings` function. `Request::NotifyDefaults` / `Request::Folders`
+read the per-type notification defaults and the chat folders
+(`GetDialogFilters` minus the built-in "All" folder, used as list filters).
+
+Note the split with the other backends: `Request::Privacy`, `SetPrivacy` and
+`DefaultTimer` answer "only for WhatsApp" here — Telegram privacy lives in
+`TgSettings`/`TgSet` above, not in the generic privacy request.
 
 ## Related
 

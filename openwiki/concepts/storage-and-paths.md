@@ -8,6 +8,10 @@ sources:
     resource: repo://asr/install.sh
   - id: openwiki-source-f92cc81c6861b9d1940a67cc
     resource: repo://src/asr.rs
+  - id: openwiki-source-497a94ba1603b43ed5429046
+    resource: repo://src/backend/tg/call.rs
+  - id: openwiki-source-ad99572f7cef762aa709bf14
+    resource: repo://src/call_audio.rs
   - id: openwiki-source-f985e52353b94464277d2b2d
     resource: repo://src/gui/main.rs
   - id: openwiki-source-73d3b88eef9cdf3ebbf1dd27
@@ -22,10 +26,10 @@ sources:
     resource: repo://src/translate.rs
   - id: openwiki-source-89402e3f86a3a076c01e7039
     resource: repo://src/worker.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-19T13:49:24.509Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
+    at: 2026-12-19T13:49:24.509Z
 ---
 
 # On-disk storage and paths
@@ -56,6 +60,8 @@ small settings files and — for WhatsApp only — a local message archive.
 
 <data>/rondine/
  ├─ rondine.db (+ -wal/-shm/-journal)  Telegram sqlite session (0600)
+ ├─ calls.log          call diagnostics register, plain fs::write,
+ │                     deleted (restarted) past 1 MB          (call_audio.rs)
  ├─ starred.json        locally starred messages (with text copy)
  ├─ assets/             media cache: <key>.<ext>, <key>.png
  │   └─ avatars/<photo_id>.jpg
@@ -76,8 +82,16 @@ Owners: [Telegram backend](../backends/telegram.md) (credentials, session),
 [Media cache](media-cache-and-conversion.md) (assets/),
 [Message translation](../features/translation.md) (translate.conf),
 [Desktop GUI](../frontends/gui.md) (gui.conf),
+[Calls](../features/calls.md) (calls.log),
 [Downloads, playback, clipboard and links](../features/media-actions-and-clipboard.md)
 (tmp/, starred.json, downloads).
+
+`calls.log` is a call diagnostics register, events/states/counts/errors only
+(never keys or audio). `call_audio::call_log()` appends one timestamped line
+per event, deleting the file first when it grows past 1 MiB, so the log
+restarts instead of rotating; the Telegram backend (`src/backend/tg/call.rs`)
+also pipes the `rondine-tgcall` helper's stderr straight into the same file and
+logs its `ev`/`err` lines through `call_log()`.
 
 The `asr/` directory belongs to on-device voice transcription (`src/asr.rs`):
 `asr::find()` only succeeds when the `rondine-asr` executable (next to the
@@ -91,14 +105,23 @@ installs it to `~/.local/bin`. At runtime `Asr::run` pipes 16 kHz mono PCM
 from `ffmpeg` into the engine with the UI language as the transcription
 language.
 
+`gui.conf` holds no secrets and is written with a plain `fs::write`, not
+`private_file()`: `Settings::write()` first `create_dir_all`s
+`<config>/rondine` and then serializes the whole `Settings` struct in one shot
+as `chiave = valore` lines (Italian keys such as `tema`, `stile`, `preferite`,
+`scala`, `cache_mb`, `feed_unico`). `Settings::load()` parses those lines
+against `Settings::default()` and keeps the default for missing keys, legacy
+codes (`rtete` is accepted as an alias of the Rondine theme) and invalid or
+out-of-range values (`NaN` passes `parse` but cannot be fixed by `clamp`, so it
+is discarded; `cache_mb` is clamped to 16–8192, `scala_testo` to 0.70–1.60,
+`peso_font` to 100–900).
+
 A solo GUI instance (`--telegram` or `--whatsapp`) rewrites `gui.conf` but keeps
 the values that belong to the other environment as read from disk: its `save()`
 re-reads the on-disk file and copies over the stored `stile` (last used
-environment) and the *other* environment's theme, so two instances open side by
-side do not overwrite each other's choices. `load()` parses `key = value` lines
-against `Settings::default()` and keeps the default for missing keys, legacy
-codes (`rtete` for the Rondine theme) and invalid or out-of-range values (a
-`NaN` text scale is discarded because `clamp` cannot fix it).
+environment) and the *other* environment's theme (`theme_wa` when Telegram,
+`theme` when WhatsApp), so two instances open side by side do not overwrite
+each other's choices.
 
 ## Private permissions
 

@@ -10,18 +10,26 @@ sources:
     resource: repo://src/backend/tg/mod.rs
   - id: openwiki-source-52b2e9fac92c4d8e41db7b04
     resource: repo://src/backend/tg/worker.rs
+  - id: openwiki-source-6b228622f1f9b7bfe3586413
+    resource: repo://src/gui/imgcache.rs
+  - id: openwiki-source-f985e52353b94464277d2b2d
+    resource: repo://src/gui/main.rs
   - id: openwiki-source-f57a68e955fb9bbaf4aac2fd
     resource: repo://src/gui/net.rs
   - id: openwiki-source-73d3b88eef9cdf3ebbf1dd27
     resource: repo://src/gui/settings.rs
+  - id: openwiki-source-f49ad8bfdc46902545ddf2aa
+    resource: repo://src/gui/ui.rs
   - id: openwiki-source-4466ece223872f4ff62d48b9
     resource: repo://src/loader.rs
+  - id: openwiki-source-b55a21a31ede1b56cd31a6a6
+    resource: repo://src/main.rs
   - id: openwiki-source-514af1f9d4353b80cbbf634c
     resource: repo://src/paths.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-19T13:49:24.509Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
+    at: 2026-12-19T13:49:24.509Z
 ---
 
 # Media cache and conversion
@@ -143,18 +151,52 @@ downloads the small (non-"big") peer photo into a `.part` file and renames it,
 so a half-written file never looks cached. Failed ids stay in `avatar_asked`
 and are not retried during the session.
 
-## Pruning
+## Pruning (on-disk assets)
 
-`loader::prune_cache_to(max_bytes)` lists the regular files directly inside
-`assets/` (not subdirectories, so `avatars/` is not pruned here), sorts them
-newest-first by mtime and deletes everything beyond the byte cap or the file
-cap. The file cap is `max(200, max_bytes / 64 KiB)`.
+`loader::prune_cache_to(max_bytes)` caps the regular files directly inside
+`assets/` (not subdirectories, so `avatars/` is not pruned here) by a byte cap
+and a file cap of `max(200, max_bytes / 64 KiB)`. Deletion is not pure
+LRU-by-age: files are ranked first by regenerability, then by age.
+PNG previews whose original (`<key>.<ext>`) is still in the cache rank first
+because they can be rebuilt from disk without the network; PNGs without an
+original come next; the raw originals are deleted last, because on WhatsApp a
+file link expires and a deleted original can never be re-downloaded. Within
+each group the oldest files (by mtime) go first.
 
-- TUI: `prune_cache()` at startup with the default 32 MiB / 200 files, before
-  any image reaches the terminal.
-- GUI: `net::start` prunes to the configured `cache_mb` (choices 32, 128, 512,
-  2048 MB in *Settings → Data and storage*); "prune now" applies it
-  immediately. The same page shows usage per area (`dir_usage`) and can clear
-  the media cache, avatars or the temp directory (`clear_dir`).
+- TUI: `prune_cache()` at startup with the built-in default of **512 MiB**
+  (`CACHE_MAX_BYTES`), before any image reaches the terminal.
+- GUI: `net::start` prunes to `settings.cache_bytes()` (choices 32, 128, 512,
+  2048 MB in *Settings → Data and storage*; low-power mode caps it at 32 MB);
+  "prune now" applies the configured value immediately. The same page shows
+  usage per area (`dir_usage`) and can clear the media cache, avatars or the
+  temp directory (`clear_dir`).
 
 See [On-disk storage and paths](storage-and-paths.md) for the directory roots.
+
+## In-memory decoded image cache (`src/gui/imgcache.rs`)
+
+The on-disk cache answers "what can be drawn"; the GUI additionally caches
+*decoded* images so iced does not re-read and re-decode the same file on every
+scroll or chat switch — iced's `Handle::from_path` re-decodes during painting,
+which is exactly what the low-RAM design avoids. `imgcache.rs` is a process-
+wide cache of decoded RGBA buffers:
+
+- Entries are keyed by `(path, mtime, length, side)`, so a replaced thumbnail
+  is a different key and the old one is evicted naturally.
+- Decoding happens once on a dedicated `imgcache` worker thread fed by a
+  queue; the result (downscaled to at most 1024 px, or to the requested `side`)
+  is kept as an RGBA `Handle` until the RAM budget forces eviction.
+- Budget: 128 MiB normally, 32 MiB in low-power mode (`set_low`); when over
+  the cap the least-recently-used entries are evicted down to ¾ of it. Failed
+  decodes are recorded and not retried.
+- Before an entry is decoded, `handle`/`thumb` fall back to
+  `Handle::from_path` (no holes), and the queue guarantees the cached copy
+  takes over on the next view. For grids, `ready` returns a cached handle only
+  (never queues the original onto the UI thread) and the caller shows a
+  placeholder instead.
+- Each finished decode fires a `done()` signal subscribed by the GUI so
+  waiting thumbnails appear and the window redraws without other events.
+- `clear()` empties the cache, e.g. after the on-disk cache was cleared.
+
+This layer sits entirely on top of the disk cache: it caches whatever files
+`loader` produces, and does not change the fetch/convert contract.

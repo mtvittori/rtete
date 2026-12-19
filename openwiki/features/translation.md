@@ -20,10 +20,10 @@ sources:
     resource: repo://src/translate.rs
   - id: openwiki-source-89402e3f86a3a076c01e7039
     resource: repo://src/worker.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-19T13:49:24.509Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
+    at: 2026-12-19T13:49:24.509Z
 ---
 
 # Message translation
@@ -97,28 +97,27 @@ target case-insensitively, letting the caller detect "already your language".
 
 ## Request flow
 
-<!-- openwiki: mermaid parse failed and this diagram was converted to a text fence so it does not break rendering. Fix the diagram source and restore the mermaid fence. Parser error: Parse error on line 20: ...e, status error;<br/>if auto -> set_auto Expecting 'NEWLINE', ',', '()', 'SOLID_OPEN_ARROW', 'DOTTED_OPEN_ARROW', 'SOLID_ARROW', 'SOLID_ARROW_TOP', 'SOLID_ARROW_BOTTOM', 'STICK_ARROW_TOP', 'STICK_ARROW_BOTTOM', 'SOLID_ARROW_TOP_DOTTED', 'SOLID_ARROW_BOTTOM_DOTTED', 'STICK_ARROW_TOP_DOTTED', 'STICK_ARROW_BOTTOM_DOTTED', 'SOLID_ARROW_TOP_REVERSE', 'SOLID_ARROW_BOTTOM_REVER -->
-```text
+```mermaid
 sequenceDiagram
-    participant U as UI (TUI Ctrl-G / GUI 🌐)
+    participant U as UI (TUI Ctrl-G or GUI translate button)
     participant A as App state
     participant W as backend worker
     participant S as sync handle_response
 
     U->>A: toggle_translation(peer, id)
-    Note over A: GUI auto toggle -> set_auto +<br/>auto_translate(peer, 20)
-    Note over A: history load / live NewMessage<br/>queue (peer, id, auto=true)
+    Note over A: GUI auto toggle turns auto mode on<br/>for the chat and backfills recent messages
+    Note over A: history load or live NewMessage<br/>push queue entries flagged as auto
     A->>A: flush_translations drains tr_queue
-    Note over A: not ready -> clear queue,<br/>status "configure translation"
+    Note over A: not ready, clear queue and show<br/>a configure-translation status
     A->>W: Request::Translate for each queued text row
     W->>W: Semaphore(3) permit, spawn_blocking translate
-    W-->>S: Response::Translated { peer, id, auto, target, res }
+    W-->>S: Response::Translated with peer, id, auto flag and result
     alt already in target language
-        S->>A: TrState::Same (status note only if manual)
-    else ok
+        S->>A: TrState::Same, status note only when manual
+    else success
         S->>A: TrState::Shown
     else error
-        S->>A: remove state, status error;<br/>if auto -> set_auto(peer, false)
+        S->>A: remove state, status error, and auto<br/>failures also disable auto mode for the chat
     end
 ```
 

@@ -4,6 +4,8 @@ title: Terminal graphics (kitty and sixel)
 description: How the Rondine TUI shows stickers and photos inside the terminal — environment-based protocol detection, cell-size measurement, the kitty transmit-once/place-per-frame model and the sixel damage-tracking renderer with its encoding cache.
 tags: [tui, graphics, kitty-graphics-protocol, sixel, foot, ratatui, rendering]
 sources:
+  - id: openwiki-source-5cbf00031a9c6425a5db3350
+    resource: repo://src/events.rs
   - id: openwiki-source-6aa7b8ef076b4ef4f9683a99
     resource: repo://src/gfx.rs
   - id: openwiki-source-891fdbcad23ece13326c0724
@@ -16,10 +18,10 @@ sources:
     resource: repo://src/sixel.rs
   - id: openwiki-source-571998b1877b0f8daf274c97
     resource: repo://src/view.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-19T13:49:24.509Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
+    at: 2026-12-19T13:49:24.509Z
 ---
 
 # Terminal graphics (kitty and sixel)
@@ -34,8 +36,10 @@ on top of ratatui's text frame. Three TUI-only modules handle it:
 | `src/sixel.rs` | sixel (foot and other sixel terminals), encoded with `icy_sixel` |
 
 All images come from the PNG/APNG files produced by the
-[media cache](../concepts/media-cache-and-conversion.md); the renderers never
-decode chat media themselves except sixel, which scales the PNG to cell size.
+[media cache](../concepts/media-cache-and-conversion.md). The renderers never
+decode chat media themselves except sixel, which opens the PNG with the
+`image` crate and scales it to the pixel box; the kitty path sends only the
+path and lets the terminal read and decode the file.
 
 ## Detection
 
@@ -83,15 +87,29 @@ computes before `square_fit` sees them.
 
 `src/main.rs` drives every frame:
 
+```mermaid
+sequenceDiagram
+    participant M as main loop
+    participant G as gfx dispatcher
+    participant R as kitty or sixel module
+    M->>G: sync_begin()
+    Note over G,R: sixel only - DECSET 2026 opens a synchronized update
+    M->>M: terminal.draw(view::draw) producing Vec of Cmd::Place
+    M->>G: observe_frame(done.buffer)
+    Note over G,R: sixel only - remember which cells ratatui rewrote
+    M->>G: frame_begin()
+    loop each Cmd::Place
+        M->>G: draw_png(path, pos, square_fit(w, h))
+        G->>R: kitty transmits once and places, or sixel records placement
+    end
+    M->>G: frame_end(terminal)
+    Note over G,R: kitty deletes vanished ids, sixel repairs cells
+    M->>G: frame_flush()
+    Note over G,R: sixel emits images and closes DECRST 2026
 ```
-gfx::sync_begin()                      sixel: DECSET 2026 (synchronized update)
-terminal.draw(view::draw → Vec<Cmd::Place{rect,path}>)
-gfx::observe_frame(buffer)             sixel: remember which cells ratatui rewrote
-gfx::frame_begin()
-for each Cmd::Place: gfx::draw_png(path, (x,y), square_fit(w,h))
-gfx::frame_end(&mut terminal)          kitty: delete vanished ids / sixel: repair cells
-gfx::frame_flush()                     sixel: emit images, DECRST 2026
-```
+
+One frame of the render loop: `main.rs` drives `gfx`, and `gfx` fans each hook
+out to the active protocol module.
 
 `view.rs` only *projects* positions into `Cmd::Place`; the loop also compares
 the list of placements with the previous frame and refreshes the preview queue

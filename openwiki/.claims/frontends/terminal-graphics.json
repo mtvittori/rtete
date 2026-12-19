@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:da80a2c061bfa923248069cf5356b115df75f69e8fd26fa03ec8a66a23e27ed2",
+  "pageVersion": "sha256:d74e7ca9dd03e233b63a60789070bd7a8b351a410e9293d0f25e5d7bcdcebc6a",
   "claims": [
     {
       "id": "claim_9a60443d946f408aa5e55cad6976932b",
@@ -22,7 +22,7 @@
     },
     {
       "id": "claim_df3c2ca91df6454da93ad9bb91e098da",
-      "statement": "Detection order is forced sixel, forced kitty, foot (TERM or ancestor process) as sixel, then kitty/ghostty/wezterm environment variables, else no graphics; foot is checked first because kitty variables are inherited by child terminals.",
+      "statement": "Detection order is RONDINE_FORCE_SIXEL, then RONDINE_FORCE_KITTY, then foot (TERM=foot* or a foot/footclient ancestor process found by walking /proc, Linux only, up to 32 ancestors) as sixel, then kitty/ghostty/wezterm environment variables (TERM=xterm-kitty, KITTY_WINDOW_ID, TERM_PROGRAM, GHOSTTY_RESOURCES_DIR, WEZTERM_PANE), else no graphics; foot is checked before kitty because KITTY_WINDOW_ID and similar are inherited by child processes, and if an ancestor turns out to be another known terminal the walk stops and foot is ruled out.",
       "evidence": [
         {
           "resource": "repo://src/gfx.rs#L35-L84",
@@ -36,21 +36,33 @@
     },
     {
       "id": "claim_8d4b6fb63fb54b4f978f76746e04c092",
-      "statement": "Cell pixel size comes from window_size() and defaults to 10x20; RONDINE_CELL_W/H override it, and a size change invalidates sixel images.",
+      "statement": "Cell pixel size comes from crossterm window_size() (an ioctl, no stdin read) divided by columns/rows; refresh_cells keeps the previous estimate (default 10x20) when any of pixels/columns/rows reports 0, is called at startup, again once the TUI is up, and on every Event::Resize; RONDINE_CELL_W/H override the measured values but only if at least 2; a change of cell size invalidates every sixel image via sixel::invalidate.",
       "evidence": [
+        {
+          "resource": "repo://src/events.rs#L23-L23",
+          "version": "repo-lines-v1:sha256:60b2774cfa35a3db57d7b43cef08ee397fcae4db6eeefd85ae00c2f35365f5cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBiMjc3NGNmYTM1YTNkYjU3ZDdiNDNjZWYwOGVlMzk3ZmNhZTRkYjZlZWVmZDg1YWUwMGMyZjM1MzY1ZjVjZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBiMjc3NGNmYTM1YTNkYjU3ZDdiNDNjZWYwOGVlMzk3ZmNhZTRkYjZlZWVmZDg1YWUwMGMyZjM1MzY1ZjVjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWRmMWViNDgwZmVhZmU5ZjhhMWM4NjVlYTQzNDc4OWM2ZDIyMjgwNTgyM2IxZWM2MzkwYTkyZDk1OTEyZDUyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjUwOWM1ZjEwNjU4ZWJlMGE3Mzc4MmY4MDAxY2ZiZjc5MDE0MzNkYzU1NjhkMTY0M2Q2OTVjYTJlOTU3NGRkOSJ9"
+        },
         {
           "resource": "repo://src/gfx.rs#L110-L143",
           "version": "repo-lines-v1:sha256:9a0d6bf376ccb18584359e555eace8e6688c7b78c8a9f765a649631a6619c83c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNTNmN2E0MjAzYzA5ZmVkNzhlMjYxMDQzZWEyNTViNzdjMDAxZDlmZDlhZDkzYzk2YzU3OGRkYTQ0ZWE1OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhNjg1ZjkyOTg3ZDU3YTM0ODhhMWE3OTAzMzk0ZDA0ODE5MzM3OTZiYTYyN2NlNGJmYmEwYmQzNTJjYzc5NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyMDkxMGQxYTdmOWNjYTBiMGQ2MWRkY2E1NzRjZDM5YTE4NzA3NGFiMTcwOTg3Mzk0MWM2MzA1NTM4NjM2YTUifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L115-L116",
+          "version": "repo-lines-v1:sha256:b29b2cf72eddb27fb2c94490f2479f8f4ea37821855435369818643d150552ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJkYTAwZmI4NzZhNzg3MzlmNDg0NzFiYjFiMTFhNzQ2OTQxNzQwMGY4MmY0MTVlMWU2YmY1YmM0ZDBmM2M4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBjOWZkNTZhMGQxNDVmYzBmZDc1MTY4Mjg5ZmQyN2YwOWIzNDRmNDY3ZDc4ZmEzN2U0NmJkZDY0MzRiZjE1YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzIxM2I0NWU5M2UwNmRkODQ0YTg4ZDg4ODU2NWFmODFmY2ViMGU4YTk1YzQwOTFmYjVlY2ViMjJlMjExOTk1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmIwMjZhYzk1YmY0ODk2M2QwNDU1M2M1MGMzY2E0NWRkMTdkMzBmYjRhMDhhYmJmMDRjOGQ3M2Y5NzgxZGU1OSJ9"
         }
       ]
     },
     {
       "id": "claim_6935c0a6ed1f49fd96b8ad75842168bf",
-      "statement": "Kitty images are transmitted once per path with t=f (the base64-encoded file path) and placed each frame with a=p and a per-copy placement id; RONDINE_B64=1 falls back to chunked base64 content.",
+      "statement": "Kitty images are transmitted once per path with a=t,t=f (the payload is the base64-encoded file path, since kitty 0.49 rejects a plain-text path with EBADF) so no image-sized data crosses the pty; each frame only re-runs a cheap a=p placement (c=cols, r=rows, C=1, q=2) after a cursor move, with the placement id p being the k-th copy of that image in the frame so kitty replaces placements in place instead of leaving trails; RONDINE_B64=1 falls back to chunked base64 of the file content in 4096-byte chunks without c/r (deposit only).",
       "evidence": [
         {
-          "resource": "repo://src/kitty.rs#L80-L161",
-          "version": "repo-lines-v1:sha256:4e97edd2cb347f9fc13528023609f6bbd48ef6be5ec23419cc4a45bf338d4526:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNGY2NTVhYjY2ZTJjNmFiMDY3YmMxMzMzMDQ1MWE1OTAwMTNhNjY0ZjA4OTdiNTFjYmY4YmI5YjQwYTExYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhYzM1ODNmNWY0NTI0MDQ4M2NhN2E3ZjY0NzZmM2FmNzdkMjY2NDA2NWZhMWU2NjRiNDVkYjUzYTliZGJiNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzYjkyNjI2OWZiYTk4MWY3NmY0MzI1ODM0MDI4YmQ2YmM3ZWI4ZjA4OWYzNjkxZDdlODEyNGNlYjMzN2JkYzgifQ"
+          "resource": "repo://src/kitty.rs#L133-L161",
+          "version": "repo-lines-v1:sha256:845d7dab5febeb0545fdfffbb6f3729eefafdbb94554adaffe0b69298f37339e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YTdlNzVmZTcwYzU1M2Q4OGIyY2ZmMTQ0MjA0N2NjOGUyOWE5ZGI5OGZlMTlmNDM3N2Q4NzhhYTlhMDdmN2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwZTZmZDU0ZjkwZmQwZWE4MGY2YWI2NmI2MDk0MWQ1NDk1ZDI2NmQwYWRmMDc4NGE1OTNkMjQzZmY3ODZmZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzYjkyNjI2OWZiYTk4MWY3NmY0MzI1ODM0MDI4YmQ2YmM3ZWI4ZjA4OWYzNjkxZDdlODEyNGNlYjMzN2JkYzgifQ"
+        },
+        {
+          "resource": "repo://src/kitty.rs#L80-L127",
+          "version": "repo-lines-v1:sha256:3ff5e8b1cf0fd9f3607409dc391df5aad37f04aa65a6a0393176d70d78a704ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNGY2NTVhYjY2ZTJjNmFiMDY3YmMxMzMzMDQ1MWE1OTAwMTNhNjY0ZjA4OTdiNTFjYmY4YmI5YjQwYTExYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhYzM1ODNmNWY0NTI0MDQ4M2NhN2E3ZjY0NzZmM2FmNzdkMjY2NDA2NWZhMWU2NjRiNDVkYjUzYTliZGJiNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1ZGIyYTA3YzMxYjgxZTczYWU0MzRjYjNmYWY1ZWIzMDBkZjdkYjFiMDViMDEyZDZlZmZmNDBhMGM4MDY5MGUifQ"
         }
       ]
     },
@@ -70,15 +82,23 @@
     },
     {
       "id": "claim_7e944ac6d67f4954819d280112c841dd",
-      "statement": "The sixel renderer diffs ratatui buffers to re-emit only damaged images, repaints untouched cells of vanished or moved images, emits images after the last draw inside a DECSET 2026 synchronized update, and skips images touching the last screen row.",
+      "statement": "The sixel renderer diffs ratatui buffers to re-emit only damaged images, repaints via Backend::draw the cells of vanished or moved images that ratatui did not touch (skipping wide-character tails and skip cells), emits images only in frame_flush after the last draw inside a DECSET 2026 synchronized update, and drops at frame_end any placement not fitting fully on screen without touching the last row (Placed::fits) so foot never scrolls the screen after an image.",
       "evidence": [
         {
           "resource": "repo://src/sixel.rs#L1-L29",
           "version": "repo-lines-v1:sha256:6872da8587bf895dd09207b974f3a363ad5f6cb488dc38643ef3fb97a885a496:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1OWQ0NjA3YjAxYzBlMDhmYjhhYjYzNWVhOWI0YzM1ZDgwOTY2Yzc0NjgzMzc2NGNmNzQxYzExNGVmNWNmM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNTEyNWY2MmY3YjM5ZWZhMDdlZTg4YmVhYjgyZDA1YjcwYmZmOWUyMTdjMTM4MzUzYTQ5MDJjMzBjODk0MzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1OTdjYTg5Yjc1MGRlNDNjYjk3NjM2YzRiZjhjNTg2MjA0NThjMjY2YmVlOGJmMWY3OTg0YzI4NWNjOGEwZTkifQ"
         },
         {
-          "resource": "repo://src/sixel.rs#L45-L48",
-          "version": "repo-lines-v1:sha256:39485f5fedcc9f981455f0bdef9e59ba339f7f635e929d48aaea1ab9683df1e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU0MGQxNDU5OTJjYzU2OGI0MjM3OTlkMDRjMGVkNzE2YmUzZDMyNzVkZDI3MWY1YTRjMjNmYjhjMGFiNDkwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2VjNTRjODI2YzE2NDI5NjFmMTY5Yzg0MDU0YTVmYWFmYjE0NTlkMjZlMzkyNTFlZDE3OTNjYjNlM2JmOGZmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTBkMmM3NTk1YWIxOGE5MGQzZGE5ZGNhNGNiZTdiNzE0NDgxMTVhNTBlYmJkODQ2NmY1YmMxMjZkMGYzNzI3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmY4MjMyNTUwZmEzM2RkMDgxN2MyMjc5ZjdkYzEyYmNiMjc4OTc3N2E1OWM2ZmNlOTc4ODQxNmM3MjMwYjM3YyJ9"
+          "resource": "repo://src/sixel.rs#L204-L284",
+          "version": "repo-lines-v1:sha256:189e5746098b4a9fdf1fdc2181fb5741cadb045458eeca37b93a430c6620ef33:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxN2M4MWFkMjg3ODk0ODZkZmUyMjZjNTg5MzMwNDA1NDkwMDMxMmYxN2JmMzViMjBiZTU4Mzg2NGQ3NTBhN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2Zjk5N2Y1NDg5NTQ1NDE0MjA3MzY4MzBiY2I1NDM3NzQzMGVhOTkwMWQ1NTIxOTZhNjRlMWE3ZjEyMjVkMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5MDdmZTBmZjM5OGYxYzdkODU3YmFlNDJjMDYzYmRmYjE1ODIzMWZhZGQ1ZTVjYTU2Yjc4NzVmYTk1NDdkNmMifQ"
+        },
+        {
+          "resource": "repo://src/sixel.rs#L286-L321",
+          "version": "repo-lines-v1:sha256:9c159b6b13bfb7c6cd56499d2655d84c0444f01fea8c5430b4073a1dc8754394:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MjkyMjc2OWQ5YzI2Mzc0MjQ4YWEyODUwOThiMmEzNzJjMGEwYWI3OGI5NThjZDEzNmYwMzljMjI2NmJiOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3Zjg0MzY1ZDUzY2M1ZmIxYWUzYjg3N2QyNTBkOWM1ZjM0NGI2MjU0NDhjYjIyOWZkYTUxMGFlNzkzYjU2ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlN2M1NzFlODk4ZmU0YTlkNjM2MTZlYjEzZmUyYTIyMDFmNTFiMmQ0MzJkYzE3OTQyN2E5YjYwMWJkNzMxZjgifQ"
+        },
+        {
+          "resource": "repo://src/sixel.rs#L60-L77",
+          "version": "repo-lines-v1:sha256:aa4f9586b14a3fabc501298d8fe89f2a310942194a7dee231ed4a2ec4521f431:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNTI1ZWEyYWY4NDU2YTViOGM4MDA5N2ExYTAwMThkNDk4YzY2Y2FkOWIxYWVkZjA1ZWQzYmI1NjE5MDI5MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5MmFiYWIwMzIzYTFjNWNhNmU4OWFhNGJlNGU5NDVkOTIxZjhkN2E5NjdmMjkwYjQxZmUxNDI3MzM2MGE2OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhZTRkMGZhMjg5MjVhNGZlYTdkNTIzYzcxMjRhNmNhMmQzODNlZTNmYWQ2MjkxMzUzNWYxZmY1M2JjZGJlZWEifQ"
         }
       ]
     },
@@ -98,15 +118,15 @@
     },
     {
       "id": "claim_84db0e31170d46ac83d906a1f5d87cee",
-      "statement": "The main loop wraps each frame in sync_begin, draw, observe_frame, frame_begin, per-placement draw_png sized by square_fit, frame_end and frame_flush.",
+      "statement": "The main loop wraps each frame in sync_begin, terminal.draw, observe_frame(done.buffer), frame_begin, per-placement draw_png sized by square_fit, frame_end and frame_flush, and gfx dispatches every hook to the active protocol module so main.rs and term.rs only ever call gfx.",
       "evidence": [
         {
-          "resource": "repo://src/gfx.rs#L145-L216",
-          "version": "repo-lines-v1:sha256:1c4e0754fd0af84820976f0bef03c51ea5d24eaf3e6ac958d577ad13c08b6019:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ODNmMDgyOWE0MGE3MGQ2MjMyOWY4Y2M5MDViYThmZTcwNTM4MTkyOTdhMjg4ZjU5NjUzYTNkNjZlOWVjZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZGRlYTBjZDI5M2IzZjM0YTFlNDc2NzkxMGM0ZTc1ZWM0YzczYTE0YjczZTQ4YmI4YjI1ZjkwY2ZkZGNiNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4NjJjYzQ4YWIwMDFhNzE0ODA1ZmNlNjY0YTY5Y2VmMzI3Y2VlNTU3YmQ5N2Q3ZjFiNGViYjMyMjRmNmJmNzgifQ"
+          "resource": "repo://src/gfx.rs#L145-L225",
+          "version": "repo-lines-v1:sha256:847dcc7f2f313d82a0db723896082573c309856ad4dc79355c21a6977dd21558:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ODNmMDgyOWE0MGE3MGQ2MjMyOWY4Y2M5MDViYThmZTcwNTM4MTkyOTdhMjg4ZjU5NjUzYTNkNjZlOWVjZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZGRlYTBjZDI5M2IzZjM0YTFlNDc2NzkxMGM0ZTc1ZWM0YzczYTE0YjczZTQ4YmI4YjI1ZjkwY2ZkZGNiNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/main.rs#L133-L172",
-          "version": "repo-lines-v1:sha256:21f1bae0d478b10fb76efa685e75e15f9e75263c13716c5d800e98dd7956e7c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhZDgyOWU2YmE2YzI3ZmVkNTQ3ZWY4ZDEzZDU1NTcwMTFkMzc0NmQ0YzE5YTdmYjU3YWEyZWFlN2RmMzFmMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwNWI4NjA2Y2FhOWY2ZWVkYjhiMmM5NDRkZDg4ZTA4OTMwYjMwY2Q5NzZiMWY5M2UzZDE3YjQzYjdlYjM4ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1NDhkODI0NzVlZTVkNzg1OGUyZTNmMGE5ZGQxN2U4OWRkOTZlNWY2NmJjNDY0MDRiYmU2NjI5ODNmY2NiNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzMGFlMmFkMjg1YWZkYTA1MDk1ODg0NGE2NDViNzQ0MDNlZDUxZTBmNzUzZDRhMDdjODI1NDlkNTkzNzRmODEifQ"
+          "resource": "repo://src/main.rs#L133-L173",
+          "version": "repo-lines-v1:sha256:3c76136162042caff0d8b99722335f4479a7a115d87f8fcd8dd94617ade49e3d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhZDgyOWU2YmE2YzI3ZmVkNTQ3ZWY4ZDEzZDU1NTcwMTFkMzc0NmQ0YzE5YTdmYjU3YWEyZWFlN2RmMzFmMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ZjE4NjFiYmVjOGE0MjI4OGU1OWM4MDBkYjc4OWVlZDA3MTQ5NjVhMDY0YjJjMzM2OTU1MTQwNTQyMDdkZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1NDhkODI0NzVlZTVkNzg1OGUyZTNmMGE5ZGQxN2U4OWRkOTZlNWY2NmJjNDY0MDRiYmU2NjI5ODNmY2NiNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwNTQxNWVmOGQ2YzdiNjkzZTJmOWZhNWJkZjhlNjhjZGM4NmQ1OTAxZDljM2M4MTNmOWM1M2Q0ODFiYTc3YTkifQ"
         },
         {
           "resource": "repo://src/main.rs#L31-L40",
@@ -137,14 +157,14 @@
           "version": "repo-lines-v1:sha256:98e76e9005e5bdc46f7a3d6235a6a968044ed323b8338a6552fa601abb8049d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5N2Q1NWQwNWJiOGQ5OGYxZjgxZDE1YzE5NjMxNGMxODU1NWViYjNlNGUxYThjMTA1YWMxODZmODNkZDcxZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExYmU5MjBiZjE4NDljYzlkNWQ4NDc5NzhkMDY1NTMyYjNiMzY3OTEwMGQ1ZTE5YzY3MDkxOWQ0ZTE0ZWU1YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyMDkxMGQxYTdmOWNjYTBiMGQ2MWRkY2E1NzRjZDM5YTE4NzA3NGFiMTcwOTg3Mzk0MWM2MzA1NTM4NjM2YTUifQ"
         },
         {
-          "resource": "repo://src/lib.rs#L24-L30",
+          "resource": "repo://src/lib.rs#L26-L32",
           "version": "repo-lines-v1:sha256:1603a86a5ac616e1169a5cea6134caf738f45a740845c4e9869af3f717655b0b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY0ZWRlYTg0NDRkOGJiODVhZGU2OTYzMTBkMDE4YTg3YjRlZmE1NmJiNDdiYmViZWQ0Yzg1ODU1NWJhY2QyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTZmYjQyNzM2Y2MxNDg4Y2E1NTEzYTAzNTJlMTBlNTU0MDI3ZTUzNTViYzEwMzUxYWYyOTg4ODVkZjFlZTBlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDE5NzU1Mzc4MjAzODNjMjJjZDFlNDBkOWM2OTNjMTYwYjEzMzc5Zjk2NTRiOTA5YTA3YTNiNGFiZWZlZTUyYSJ9"
         }
       ]
     },
     {
       "id": "claim_c9e52b96ee0745fd9c0fc8ce76d42fe5",
-      "statement": "Sixel encoding opens the PNG (APNG contributes only its first frame), resizes it with Lanczos3 proportionally to fit cols*cell_w × rows*cell_h pixels, centers it on a transparent canvas so uncovered cells keep the terminal background, and quantises with icy_sixel; failed encodings are cached as None so they are not retried every frame.",
+      "statement": "Sixel encoding opens the PNG with the image crate (APNG contributes only its first frame), resizes it with Lanczos3 proportionally to fit cols*cell_w x rows*cell_h pixels, centers it on a transparent RGBA canvas so uncovered cells keep the terminal background (alpha < 128 = not drawn), and quantises with icy_sixel; failed encodings are cached as None so they are not retried every frame.",
       "evidence": [
         {
           "resource": "repo://src/sixel.rs#L106-L113",
@@ -159,6 +179,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-12T01:08:11.487Z"
+    "at": "2026-12-19T13:49:24.509Z"
   }
 }

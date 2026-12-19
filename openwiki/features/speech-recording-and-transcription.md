@@ -3,9 +3,6 @@ type: feature
 title: Voice recording and local transcription
 description: How Rondine records voice messages with ffmpeg/PipeWire into temp Ogg/Opus files and transcribes incoming voice notes entirely on-device through the separate GPL rondine-asr binary (tinyasr), with no network round-trip.
 tags: [voice-messages, recording, transcription, asr, tinyasr, ffmpeg, gui, subprocess]
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
 sources:
   - id: openwiki-source-77655b7d96e344f0b3bb218a
     resource: repo://asr/Cargo.toml
@@ -33,7 +30,10 @@ sources:
     resource: repo://src/sync.rs
   - id: openwiki-source-89402e3f86a3a076c01e7039
     resource: repo://src/worker.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-19T13:49:24.509Z" }
+verified:
+  - by: openwiki/0.7.2
+    at: 2026-12-19T13:49:24.509Z
 ---
 
 The speech subsystem has two independent halves that share one external
@@ -69,9 +69,18 @@ The mic is fed through a pipe, so the safety property is structural: if
 Rondine dies — even badly — the pipe breaks and ffmpeg stops capturing on
 its own. Reinforced in code, `Drop for Recording` kills and waits the child,
 joins both threads, and deletes the temp file unless `keep` was set (i.e.
-unless the recording was successfully finished). Cancelling via `Msg::RecCancel`
-or pressing Esc (the GUI `cancel()` chain takes `self.rec`) simply drops the
-`Recording`, and the drop does the cleanup.
+unless the recording was successfully finished).
+
+Because cleanup lives entirely in `Drop`, every way to abandon a recording
+is just "set or take `Gui.rec`": `Msg::RecCancel` (the trash button on the
+recorder strip), pressing Esc (`cancel()` takes `self.rec`), leaving the
+chat (`leave_chat()` — a half-recorded voice note must not land in another
+chat), starting a call or accepting an incoming one (`Msg::CallStart` and
+`Msg::CallAccept` clear `self.rec`, since the microphone is owned by a
+call). `Msg::RecStart` refuses in return: while the active call
+`uses_mic()`, starting a recording shows «microfono in uso nella chiamata»
+instead. The mic is thus never shared between a call and the recorder, and
+either side can safely discard the other's hold with no explicit teardown.
 
 ### Live level meter
 
@@ -91,14 +100,26 @@ microfono*. On success it flips `keep` to true and returns a `Voice` carrying
 the temp path, duration (≥ 1 s), wave, environment, chat, and optional
 reply target.
 
-`Msg::RecSend` in `src/gui/main.rs` runs `finish` on a plain thread (ffmpeg
-needs a moment to close the file) and, on success, wraps the result as
-`SendKind::Voice { path, seconds, wave }` inside a `Request::Send`. The
+The message handling that follows sits alongside the `Msg::Call*` handlers in
+`src/gui/main.rs`: `Msg::RecSend` takes `self.rec` and runs `finish` on a
+plain thread (ffmpeg needs a moment to close the file); its result comes back
+as `Msg::Recorded` — errors go straight to the status bar, and success is
+wrapped as `SendKind::Voice { path, seconds, wave }` inside a
+`Request::Send` (with `app.uploading` showing «messaggio vocale»). The
 backend worker (`src/backend/tg/worker.rs`) uploads via `send_voice` as an
 `audio/ogg` document with `voice: true`, a duration, and the wave packed
 (`wave_pack(wave_resample(wave, 100))`) — the same Telegram voice-message
 shape — then deletes the local temp file. So the recorder's output is an
 ordinary outgoing attachment: no special transport.
+
+Mic arbitration between call and recorder is two-sided: starting a call drops
+any in-flight recording, while `Msg::RecStart` bails out with «microfono in
+uso nella chiamata» when the live call `uses_mic()`; see
+[Voice and video calls](calls.md), which documents the same single-microphone
+constraint from the call side. Both features reuse one broader pattern too:
+GPL or crash-prone engines run as separate subprocesses connected by pipes —
+`rondine-asr` for transcription here, `rondine-tgcall` for Telegram calling
+over there.
 
 ## Transcribing a voice message on-device
 
@@ -221,6 +242,10 @@ cancelled or silent-input recording leaves no temp file behind.
 
 Key invariants to preserve when changing this subsystem:
 
+- The microphone has exactly one owner at a time: every call path that takes
+  the mic must drop `self.rec` (`Msg::CallStart`, `Msg::CallAccept`) and
+  `Msg::RecStart` must refuse while a live call `uses_mic()`; keep both ends
+  or two processes fight over the same PulseAudio source.
 - Never link tinyasr (or any GPL code) into the Rondine binary — the helper
   process boundary is a licensing and crash-isolation requirement
   (`CHIAMATE.md`, `asr/Cargo.toml`).

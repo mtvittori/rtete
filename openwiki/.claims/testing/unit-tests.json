@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:aa9747fb41eba49d503ab117ee5e2797f1e32ea58134113045f1a426f0bc9f07",
+  "pageVersion": "sha256:aa05a3a4fe3d1a579d18f0c8eb63e34e171bf62c60abc9533222c18f9114116e",
   "claims": [
     {
       "id": "claim_b48707755565493d9eef6f7b98d40201",
-      "statement": "WhatsApp store tests verify stable chat ids above Telegram ranges, status id consistency, 24-hour status pruning, @lid/phone merging, mention names replacing @number mentions, insert deduplication and reload, updates and dialog ordering.",
+      "statement": "WhatsApp store tests cover stable chat ids above Telegram ranges, status id consistency, 24-hour status pruning, contacts and dialogs merged across @lid/phone JIDs (links surviving save/reload), pins set on a @lid JID surviving linking and reopening, mention names replacing @number mentions, insert id assignment/dedup/reload in date order, update of message and preview, and dialog ordering and names.",
       "evidence": [
         {
-          "resource": "repo://src/backend/wa/store.rs#L761-L899",
-          "version": "repo-lines-v1:sha256:2fd0017eb23845a5291df3abbc0a45fbb91734877fb3178583b24c86c32da3ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5MmI1ZWRmNTk0OWNmZWE2NzgyMmNmNjkxMTMyMzYzZDY4ZDZmMWUxNjlmNWUwZDRmN2MxNGU1ZmExZTZkNGU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhZTQ5ZjBiYmZmMjUzNjA2Zjg5MTEwOGZhZTBkNjg3YmVkNTFjNzJiYzY1OWE0OGQ0MWVjZjMwOGU3ZTQ4ZTg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/backend/wa/store.rs#L781-L953",
+          "version": "repo-lines-v1:sha256:45e6fafea052823894bc2c2216fe90c66b3ca910025cbce3e63f87b27cbdf8ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTczLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyNWNmNWZjMjNmMmE2ZDIzYzNlYTUxZTcyZjVlODk2Yzc1NTVmYmFhMDVjZDViMWVhMTgyYmY5NjE4YThlODFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlZmUyMzkwN2YwNjg1NTE4NmMzZTY4OGRjZDNjYmJkYmE0ZmJlMzUyODg5NWMyMGExOTIxYjFkM2FiNzRlN2E1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
         }
       ]
     },
@@ -17,18 +17,8 @@
       "statement": "WhatsApp backend tests cover protobuf-to-stored-message mapping for text, replies and photos, exclusion of reactions as rows, and that the SQLite storage opens next to libsql.",
       "evidence": [
         {
-          "resource": "repo://src/backend/wa/mod.rs#L506-L578",
+          "resource": "repo://src/backend/wa/mod.rs#L524-L596",
           "version": "repo-lines-v1:sha256:8473e42b6ea54676cdb906d3e2c2b5ab6348e759675cbe927b2e2a7999283ea6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmOWUxMmJlNDNhM2E2NDA1NmE0NGE5MjM0ZjQ2YTBhYzgzZmVkMzQxZmE2MWYzYThlOTJjYTUwNGI4NTBlYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_e9699b5378c94b66badd06bb43717b68",
-      "statement": "Telegram backend tests cover ChatId/PeerId round trips, access-hash propagation and phone number normalisation.",
-      "evidence": [
-        {
-          "resource": "repo://src/backend/tg/mod.rs#L1847-L1912",
-          "version": "repo-lines-v1:sha256:256f7c1f912f4e2b5a233ab693ececba4d42905d4398debfdc4ef728cadd1010:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMDdjZjIxYWY4MDczYTNjZjJlMDhjMWYwZjZlZTNkYzJiZWJiYWYwYzY3Y2I1ZmY5MGIxMGMyZDljOWUyYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -37,7 +27,7 @@
       "statement": "The GUI settings save/load test redirects gui.conf by setting XDG_CONFIG_HOME to a temp directory (serialized behind an ENV_LOCK mutex because the variable is process-wide), round-trips style, themes, favorites, font, weight and text scale, verifies legacy tema = rtete values still load, and falls back to defaults for empty or non-numeric entries.",
       "evidence": [
         {
-          "resource": "repo://src/gui/settings.rs#L423-L478",
+          "resource": "repo://src/gui/settings.rs#L435-L490",
           "version": "repo-lines-v1:sha256:bf3dff794d40bd007b27cb75d51922aa893ed816e35bfc76329c05fd8ff75a6c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiOWRmOWY0YmZkMzEzY2FjZDUxYzU2ZDU5NmY0M2IyNDcxNDA3YWRhZDU0YTQwOWI5M2JlNTNkNTAyOTlkOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMjRkYWNhOWNhMDQ5ZGFlZDVjNzk2YTRmYWE4MDJiZTQzN2Q3MjI5OGEzMjg3M2Q4MzRjMDJjMTc5MTgyNTkifQ"
         }
       ]
@@ -61,10 +51,136 @@
           "version": "repo-lines-v1:sha256:cdb3c0542809c664f91a0f33e4b2e6ac2931451c324d4f78da1e168ad77afda6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyNWNmNWZjMjNmMmE2ZDIzYzNlYTUxZTcyZjVlODk2Yzc1NTVmYmFhMDVjZDViMWVhMTgyYmY5NjE4YThlODFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2NDRhYTM0ZGYzMjBiODY0Yjc5YmQyODJlOGU3NTM4YmNjOTNmMTAyNjNhMjMwMjQzNDc4MzdmZTE5NWQxYzdiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
         }
       ]
+    },
+    {
+      "id": "claim_b51770b0948d4c3793740b6847f0c4c3",
+      "statement": "The WhatsApp call manager's opus_tests module verifies decode_foreign end to end: Opus frames from a WaOpusEncoder::new_mlow_escape stream — the same MLOW-escape-then-plain-Opus fallback the call watcher applies to WaCallEvent::ForeignAudio from official apps — decode back into audible 960-sample PCM.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/wa/call.rs#L436-L458",
+          "version": "repo-lines-v1:sha256:6d46f2563c0b11b4bfeb8aad2eef2abdbfd666d28616e0cec65e879e12c648a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MDU5Mzc2OTk2NjFiZjQ3NDIyNDY5YTVhZTNkMjU5YWNkZDRmMzlhNTRiN2QyZmU5YzQwODkyZWU0NjcyYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhYjIwMjFlYmNlYWViY2JjMGM0N2FjYzUwNjhjMjYzNmY3YmYyZGZiZjA1YTNmNWQ0N2FjNzE0Y2Q1YzRkMjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3ODRiMWVkNGY5ZWMzOTgwZDU4ZjJiMDNmMDE2YWNmNzBmYTkwODg0MTAzYzY1NTA2NmI1ODU1Y2VkYTE0MDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3YTkxMmFhZjk5MDFlZDFjZDkwNGQzOWFjOTQ3ZmIwOTUzZDZhNDE0OGYxZGY1ZDZmZDA2N2M4NDFmMmM0OTYifQ"
+        },
+        {
+          "resource": "repo://src/backend/wa/call.rs#L583-L617",
+          "version": "repo-lines-v1:sha256:e9f09ca3b2fa84e3a06831849e5b03861e2a516cc41caf5cf0d5f4561a058772:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMmQ1M2Q3MTg1ZGM4MjkyZWI1YmU3Mzc5NGZlNWQwNThkOWFlOTI0MTc1MDVlNDk4OTIxOTkyZTBkYWYwZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNDVhNmY2NDVlNDQ5ZmY3ODQzNzM1ZTM0YjE2ZDgzODJhODUzYTM1Yjk3MzFlZjhjODBkYjgxMWE1MDE0ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_04f665d49d264240b26a09d5a6198ca4",
+      "statement": "The call_audio tests cover the s16le byte/sample conversion round trip, that synthesized ringtone cycles start audible and end in silence for both RingKind values, and a network-free loopback where an ffmpeg-generated sine plays the microphone role and CallAudio::from_commands carries 960-sample frames through the channels to a file sink; the loopback test is silently skipped when ffmpeg is absent.",
+      "evidence": [
+        {
+          "resource": "repo://src/call_audio.rs#L390-L462",
+          "version": "repo-lines-v1:sha256:d1ef617d2cf576a8f9a746e2df7f38ac8a96a83534d7b05bd0c5294a7521422f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/call_audio.rs#L60-L74",
+          "version": "repo-lines-v1:sha256:754e8235feb062efdeb4af8e497297cdd0162b38ba0e3daf41650b0dc24b74db:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNGUyZmQ5ODA2ZGM3ODQ0MTMyNDViZDRjNjE2OTE4M2FhZGRhYWEwMGI0NzE2Mzk5OWVkM2U0NDRlMTMyODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWUxYjAyZGJiYWY4NTg5NGRmNWNjZGRlZTE1ZGU4ZjJjN2NkNTkwNWYyNGIxZDBiNzU3ZDRiYjlkNmNkOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4Njc3NjlhY2MxYTFjZjkwMmJjZTk0MTViYTQzMGE4YTg4N2M0ZGQ4NDNhNWNmY2ExNDA5OGE1NWU0Y2QzNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkNDMxZWZlZWQzM2M1NGRlMGZjZTJjNGRmNzAzMDIzYmNjZGFjZDUxMzlkNjdlMWVlMGYyZmUzZDIxZjRhYmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_35226c7998744a9da6c6a28bede7b820",
+      "statement": "The call_video tests cover i420_to_rgba (white and pure red, rejecting odd plane sizes), AuSplitter cutting Annex-B access units at the type-9 delimiter even when input arrives in small pipe chunks, and a local encode/decode round trip where ffmpeg-encoded H.264 with aud=1 access units feed a real Decoder that produces a 64x64 RGBA frame cleared on drop; the ffmpeg-dependent test is skipped when ffmpeg or libx264 is unavailable.",
+      "evidence": [
+        {
+          "resource": "repo://src/call_video.rs#L331-L399",
+          "version": "repo-lines-v1:sha256:71bd66559dbe81dae7df50ec342a08cb370e70d206a97d3185f9f092967ba22c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_20e30c6ca287462e8a6021174608a217",
+      "statement": "The Telegram-side tests cover the JSON relay toward the rondine-tgcall subprocess (server() mapping WebRTC and reflector PhoneConnection values with base64 peer_tag and a turn flag only for WebRTC, proto() building PhoneCallProtocol) plus call_label/clock strings, while sync::handle_call is tested to drive App.call through Outgoing → Ringing → Active → Muted → Ended phases, never open a banner for missed-offline calls, and end ended-elsewhere calls with the 'answered on another device' reason.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/call.rs#L703-L742",
+          "version": "repo-lines-v1:sha256:ac8f741111c7a927ae2f8afc4a9fb0923583787bdfa359a39534be5fa77ddeb4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/mod.rs#L2006-L2021",
+          "version": "repo-lines-v1:sha256:61ec87d26bd8117e22834ba165a576dfc7c62fbaa524f6293d9ba74bb79dda8d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/sync.rs#L772-L831",
+          "version": "repo-lines-v1:sha256:02d6723b40454b3140cea85896e1dbb0fa007b0acd3d9d0511c379b602509ba4:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MjUwYmJiNmJmYzAwODU3YzRiMzAzMTcxNmE1ZmRjZGExMWZkYTQyNGI2YTE5ZWFlOTBhZmZjMTcxMzg3OGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8d9a09acde834f8c80e862e39e20f43e",
+      "statement": "Test modules are compiled only with their feature: backend::wa (including its call.rs Opus test), src/call_audio.rs and src/call_video.rs are tested only with --features whatsapp, and the GUI test modules only via the rondine-gui binary target with the gui feature; CHIAMATE.md records the full-suite command cargo test --features gui,whatsapp --no-fail-fast.",
+      "evidence": [
+        {
+          "resource": "repo://CHIAMATE.md#L173-L178",
+          "version": "repo-lines-v1:sha256:aec83e9207064c8a672589b9cbcbef318f63ea51ed19ebe5cce224529a8a6c43:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDJiN2UxZTBjYmRiMjE3Mjg2YzBlZGZmYjJiZjk0OGRmNzI3MTk5MjUxZTAzY2QyNjI5MDA0YmFjNTNhNDZlNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMDZjNTYxZDVjMzI3MzQzNjg1MjY4YTQ2YjMzOTFmMzk5OGVlZTg5MGQyYmU1MWYwZDIxY2M0YTUzYWU2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2MyMDkyMDE4NTc3YTJlZTY4Zjk2NjA3NGI5MmY1YzgyZjA0YzZmYTIwZGM2YTc0ZmI2NjlkOTI1MDdmMmIyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjE3N2JlZDdlZTYxZmYxOWY4N2UyYWNmMmI5MWQwZTlhN2ZmZWVkNTljZTg2OTY4YTRmOWYyNDVmNzQ1YmQ5ZSJ9"
+        },
+        {
+          "resource": "repo://Cargo.toml#L38-L53",
+          "version": "repo-lines-v1:sha256:9d7383762c391cb90295e8c70f3883fbfde5a6750f85c52b15138cf286e197ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZjZjMWM3M2U0Njg1YjZmNTU3OTJhZTUzOTI1NTNmZjc5ZDNjYzA2N2IwYjc0ZTA2ODY5OGY2YjJjNzZiODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxMGI4MTBiZGY5OTczMmQzNWYxOGU1YmYzYjUyMTkzZWNjOGFhNmNmNmEzYTQxYjc5YzJiMjdlMDQxZmU4MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwMGU3OWY0YjgzMGYwZDEzYThkNDExNzhhMGZjYmI5M2EzNzczYWRmM2UwZTdlNWJjODMwMTY0YWFjMTU5NmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNGYzOTllZTY3YmYwNmFmMDMxMDg4MzNiNTAzMjlkYzVhOTFjNWRhNWE1NjNlMDM4OGM1YzkzNTBmYmVkYzgifQ"
+        },
+        {
+          "resource": "repo://src/backend/mod.rs#L5-L9",
+          "version": "repo-lines-v1:sha256:efadaf6550be756575fd7e94086cf15b16ea23176b4b74b6bf62ab6f6ffa7aeb:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzJlOGZhN2I0Yzg2NjUxYzYwMDA2MDE3M2M1MWRiZTA0ZDUxYzQzZDA5MGFjNTJmMDVlY2M3NDQzZDAyNTdmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ4NDdmZDhjZmFmM2JjNGQ4Mjk1YzMxZjQ5NzcyNzY2NzVmNzIzYmQ1OTU1NGFkOTVkZjIzYWNhNTMwZTFlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcwOGJhODhjNGQ1NWJhODNkY2RlMTFkM2QyYjdhMTQ2NDVjODBjNjczODdiODc3NGRlNjRlMWQ2ZGUxNDQ4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib.rs#L6-L21",
+          "version": "repo-lines-v1:sha256:7d04ad6985b94321d3c7404434910089c03d46617676b88cda4d033664244314:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5N2JjZTBhNjY5ZDBkNzgwYzE5M2RlNzIwMjFhNmEwMzc0YzhhYmQ1MjQ5ZjQwZWJlNjBkNzM1ZTgyOGIxNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNzg4NDQzZDdmZGM0NzJjYjNlMTkyNGVhMjQzNGYyMTZmYmM1MTlhOGNhOTI3MmVlZjZiZmFhZjYxMmYyODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhNWFkMzYzZmMyMjllOWY2OTllOGRlNWViZTYyZGVkMzk2ZDI2MWZmNTdkMmIzNjc4ODZkOTMxZjg2YjdhMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5YjRkNzViMjMxYjJkZmMxN2NkZGRhODIxODY0YzJiZWQwNDVmODFlYmYwOWU2NDU4ZmIzNzlhNTZmY2ZhYzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_316baf49d29c440aacb7de698f69b22e",
+      "statement": "The rondine-tgcall Telegram call engine is a separate Cargo workspace (own Cargo.lock, LGPL-3.0) that is not part of the rondine crate's cargo test run; its io module carries one test for shrink_i420 downscaling a 640x480 I420 frame to 320x240, run by cargo test inside tgcall/ after the ntgcalls build script downloads its prebuilt static libraries.",
+      "evidence": [
+        {
+          "resource": "repo://tgcall/Cargo.toml#L1-L23",
+          "version": "repo-lines-v1:sha256:8511f88999f3aa2b839a1c4c9b4fe6d3a0683853c624ab1ad5d885cccb571017:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YzQ5NWMzOGQ4OGZmYTI3NmNkODk2ZWE5ZGU4MDg2ZTQyMmM2ZmQzNTIwMzA2NWI0MzZjNmQ5ODZlYzhmOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmOGZjYTZhODkzMGMyYWRmNDdjZDlkNGUzZjdhZjQ0ZjE2YTEwNWZkOThjNGM2ZTA4N2E4ZGYxYTdjOGU1ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tgcall/src/io.rs#L236-L251",
+          "version": "repo-lines-v1:sha256:a1f3e6de82509c4bed306a4a7bc5c896a523f005a0f58a8e3f5fb0c277ae424a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1OWVkNDMyN2VmODQ1MDFlYzViODU0ZTY3ZDU1Y2YzOWY1ZTdkOTFiMDZjZmNlNTA3NzBiMDMxZjA2NTk2YzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_991ea29bafaf4c71b6430c5c632c1c46",
+      "statement": "The i18n completeness test scans every .rs file under src/ except i18n.rs itself, so user-visible strings passed to tr(/trf!( anywhere in the code — including the call modules in backend/wa/call.rs and sync — must already have their locales/en.txt entry or cargo test fails.",
+      "evidence": [
+        {
+          "resource": "repo://src/i18n.rs#L190-L199",
+          "version": "repo-lines-v1:sha256:55f0a693c5d64ed72cbcf1c0fd29c12285d16e876f4598ad8003758731b4890a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZWE0NzdmYzhlOGU5M2QwMWFjOThhYjE5MTJjOTE5YzRiZmM2NzNlMGQyNmJhMGZhZGQzY2FkNTFlN2ZlNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNzY3NGExOWU2ZDE1NzkxZDA5MGQ5YmNlNjMwM2FmOGFjNTQ4YmUyYzNhNzYwM2VkNzE2ZTg2NGU2YTM2YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3NjVhM2MxMTZiYjVmOTJhZGI0NzlkZjNhNTA5MTllNzEwZGI4NjQ2MzQ0MDlhNjJiNDNhN2E5MDY5MDkyNjYifQ"
+        },
+        {
+          "resource": "repo://src/i18n.rs#L201-L227",
+          "version": "repo-lines-v1:sha256:813d46b1863ad690723c2f09f052f422a97fda521b89480e024b5b78f8a5bd25:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYjVlZGY1OTQ5Y2ZlYTY3ODIyY2Y2OTExMzIzNjNkNjhkNmYxZTE2OWY1ZTBkNGY3YzE0ZTVmYTFlNmQ0ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxZjM2MDNjNDUzY2E2N2I4OGQ1OWM4ZDcyNzcwMzNjNmZkYmYwMDYwNWI1Yzk3MTJjOTY1MDFiNjQ1NDBlYmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb87c741f45c4a72ac0d3ec52cd7ce32",
+      "statement": "loader.rs has a prune test (sfoltisce_prima_le_anteprime_rifacibili) showing that, over a size cap, prune_dir drops regenerable previews (a .png whose original file still exists) before old originals and orphan previews without an original.",
+      "evidence": [
+        {
+          "resource": "repo://src/loader.rs#L357-L384",
+          "version": "repo-lines-v1:sha256:045ed25d3c372f445a9a8b00136745f42979b1723803bbd7fedd755d43fc0c61:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_20fd4667feaa46c9988206a6cfe86784",
+      "statement": "gui/imgcache.rs has a test verifying decode downscales an oversized image to MAX_SIDE keeping aspect ratio, and that handle serves the first read as a disk Path handle and later reads from the in-memory RGBA cache.",
+      "evidence": [
+        {
+          "resource": "repo://src/gui/imgcache.rs#L207-L233",
+          "version": "repo-lines-v1:sha256:fb0189c45e2fbfbfa1a25fd067cdeb03e203487115759c3eff28d92b02868b22:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-12T01:08:11.487Z"
+    "at": "2026-12-19T13:49:24.509Z"
   }
 }

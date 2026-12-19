@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:28aaed00a1d4cfeac52f96704bb67624ff4054ed31b428b2bd3b6091d449f67a",
+  "pageVersion": "sha256:e1aedebb383eb78291232576d961944c8b7da90dc60898abe26eaf24f38b9ad5",
   "claims": [
     {
       "id": "claim_e5df8c3d7759474682b5a9de260ab489",
@@ -17,7 +17,7 @@
       "statement": "ChatId is the Telegram Bot-API dialog id for Telegram chats, other backends must pick ids outside Telegram ranges, and it is persisted so it must be stable across runs.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L34-L44",
+          "resource": "repo://src/backend/tg/mod.rs#L36-L46",
           "version": "repo-lines-v1:sha256:a048d99d72ef91695d37c2769433f251a06f18d1335a66d90139d53602eb123c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MTFkMWJiN2ZlNjJhZDIzNzBkOWI0ZTU1ZDU2YzliYzdmYjdlZTQzNGJkNGNjMWE4NGEzMjY3NjdmYjM0ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmZGNiMDU1ZTg5MzAzNTA1NTZkZjk2MThkZWRhNjZhMzJkMzBlNmI1NjY0MjY2ZWFjZTJjODcyYTVjN2JmY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYjFhNDk0OWM3MmQwYzFlNTliOGRjNmQ0NDM4OTg0MDlhMGQxMjQzMmE3NWI0MzRkZjQzZWYwZWUzZDk1YzEifQ"
         },
         {
@@ -31,7 +31,7 @@
       "statement": "WhatsApp chat ids are 2^41 plus an FNV-1a hash of the JID modulo 2^50, placing them above Telegram user ids.",
       "evidence": [
         {
-          "resource": "repo://src/backend/wa/store.rs#L26-L35",
+          "resource": "repo://src/backend/wa/store.rs#L31-L40",
           "version": "repo-lines-v1:sha256:484f94b74872e4f601d12a9c88a7bcc48a9d917b5e27058d34d2f33e943be221:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZjNiNzZhODE3NjgyNTc1NmMxZTE1NTFjOWRhM2RmNGFlNGJjMjk0MzMwYjE2Njk3N2EwNWMxYWIwOGQ0NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3YTIxMGM2MjViMjY3ZjEzZmZkNzY0MTU0Zjk3YjNiMWYwMzBjNTczNWNlMzZlMGMxNTZiNzAzMDZiZTIyNjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlZWIzOTgzZmI5NmFmOGE0ZjNhZWJlZjEzODNkNGExNjBlYjk3NjJiOGNkNDBiNDRkYzlmMWRiN2YwNDJlOGYifQ"
         }
       ]
@@ -41,7 +41,7 @@
       "statement": "MediaRef type-erases the backend media object behind Any together with a cache key, original extension and sticker emoji; only the originating backend can downcast and use it.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L54-L66",
+          "resource": "repo://src/backend/tg/mod.rs#L56-L68",
           "version": "repo-lines-v1:sha256:b6d9ec72dd8e4aedfd91b9bc71b652263cdbc9d9d93c677d91945c65e8c56f3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjNjIxYjU5MGNkMzI2NzcyZTk1YzFlMTM5ZDE5ZmQxNDZmYWM0ZmZkOTM3YWIwNjYxNDI1OGRhNmU2OTRkNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4OGM5NGFmOWVmYTdmY2U3OGNjMmIyZmIwYzU2YWU1ZTg4ZTc0YjdmYmRiNjE1NzVmYTRlMmY1MDJmN2YxNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzODJlOGJhY2M5MzdiN2M2ZmZlM2Y5ZDdiYjIyNjBiOWJiZTRjNmNhZTQzMjQ2M2E4NDMxMmQyMDFiZDcxZmUifQ"
         },
         {
@@ -52,15 +52,15 @@
     },
     {
       "id": "claim_5cfd96db18aa4105986844848e785326",
-      "statement": "Worker results carry Result<_, String> so errors travel on the response channel (including Response::Transcribed and Response::ChatActionDone), live server events arrive as Response::Live on the same channel, stream errors as Response::LiveErr, while Response::Clipboard carries a plain ClipboardHit from the UI-side clipboard thread.",
+      "statement": "Worker results carry Result<_, String> so errors travel on the response channel (including Response::Transcribed and Response::ChatActionDone), live server events arrive as Response::Live on the same channel, stream errors as Response::LiveErr, Response::Clipboard carries a plain ClipboardHit from the UI-side clipboard thread, and call state arrives as Response::Call(model::CallEvent) — events rather than a Result.",
       "evidence": [
         {
           "resource": "repo://src/clipboard.rs#L347-L361",
           "version": "repo-lines-v1:sha256:e876f60a1bea727c1aece94da18f7bb9d254c82796fd951d299b37f8a738bb1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjMDU2ZTQ3OWJiNTQ3OGNiZGIyZmM2ODhjYjlkYWEwYTRlZGMwYWQzZDdkNGM1MjJlMmNiYmMyYzk5NjkyZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2ZWMwMWEwODI1ZDA5MGMyYzZiYTY3YTU2OTU5MTliMjQwMjA1NzhlZmVjNTJkNTQyOTlmODRiMmFiNDUwMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
         },
         {
-          "resource": "repo://src/send.rs#L189-L283",
-          "version": "repo-lines-v1:sha256:5d422cbc7d7e5a3119ec0ed20a78fc0f29a2aa17102c29a93bf934f0ec2e5572:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMGVkMmU4MTgzNzlmYzZjYWRiN2MxNWMyZGY3NGIyYTNkM2I0ZjU3MWEyMWQxZmQwZTBmMGQ1ODU1MzQxZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3NmE1NDRjYzAyM2VkNDA1ZTNiOThiOGEzNTQwOTBmYWQxNmU5ZTE4ZDVlZTlmN2JhNmMzZTcwMDUzMDA5ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/send.rs#L226-L327",
+          "version": "repo-lines-v1:sha256:6029c9e9fe885161d746936cd2cd7c80969f38dea1e3dd44168d3a9c5cf35444:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMjBkMjA5ZTJmZWI4NTVjYTY2N2UyNjdmMjU3ZDE1ZWJlM2VmYjY3YjY0ZjA3NTY0NDIzMTY1YzdhZWQ4YWE1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzY2UzNjlmMDljYTlmNjgxY2M3YjFkYTFjOWQ3NTM2NmM2NDVhZDFiNThmZGNkMjk1OWE5Mzk0NTM3NDQ5YWEyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -73,15 +73,15 @@
           "version": "repo-lines-v1:sha256:19f6befe84a192e9e52074426e93bd64a74be33383eb191a6ab53ae030581452:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ODU3ZDBlZjI1ZDFmOGE5ODUzYjlmZGVhODkyZDE3ODY4OWFiMjQyZTIwMzVlZWVmMjA2YWFkMjdkYTAwNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3NmY4ZTBmYzE3OTc5NTQ5OTEwZjUyNmUzN2JlOWU5NmU0N2VkNjM3MGE1MzZiNTE3OGEwZjIyZTY2Y2Q0NTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3M2M1NzIyZDkxMmIwMGZmZTEyZDhiMjQ4OGMyZDVlMDc4MTdlODg2YTRjNzZjMGI5Y2EwMzA2M2YzMWE2YzIifQ"
         },
         {
-          "resource": "repo://src/backend/wa/mod.rs#L302-L313",
+          "resource": "repo://src/backend/wa/mod.rs#L318-L329",
           "version": "repo-lines-v1:sha256:d2bf32b4f46af735877ef89d1e076330d87f7769e29221eb7275ef2cddfa9c7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4NWQ2MjliMmI0NzFiMDBmZDllNDQ0MDhmOWY4MWE1NzVjYjAyNmM0YWNlZTE3NWUxMWFiZTBiYWQ5ZDQ5MTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhNDhkNjQ5N2FhODY4NjJiOTQyOTU2YWQ0NWUxZWI4NWZlYzkxYjVkMTQxNzA1Y2VhZjk0ZTcxMWNiNzJlM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwNGRjNTJhZTA0NWM4MjZjNWI2ZWUzZGRhZWU2MjU4OGMxNjllOWZmZTg5YmE3NGNiNTg4MDM2NWE4MjgyMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjMzc1MGNiMjllMDcwN2YyYzE4NmZiOTg5YWQ1NGEyODVmNTFhZjI3M2Q3NmE1YmIwZjNmMTI1MWExOTg0YWUifQ"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L251-L272",
+          "resource": "repo://src/backend/wa/worker.rs#L345-L366",
           "version": "repo-lines-v1:sha256:9437f3da6ea980f36a1fbf866c945abd9919938f98d3fdb8945ef8db2ae524a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3ZGY4MjA0MTc3YTA4NGY1Yjk5OTkxMzAwMDE4Yjc2MmU4YmE5NTVkNzlmNTJlZDFmZWVlMTQ3MjA0ZTUzZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5MTM1YWNjYjc5MzhhZDM5M2RkN2VhZjA2NTIzYzE3ZGViZmMxMGE0ZWZjYTBlZTQ3ZjU3MmEyMmY2NjA5OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMjNhZDQyZWIwMmU4MzMwMmUwYjFkNTEzZTBjYjhhNDNmMGI1ZmY0MTFjMDYxNWQ2ZjNkNGRmNTg1MjA1NjAifQ"
         },
         {
-          "resource": "repo://src/model.rs#L324-L332",
+          "resource": "repo://src/model.rs#L331-L339",
           "version": "repo-lines-v1:sha256:d826d888bd1c326f1c4326d987d356a73101f3e00ee02e12cff1193842edbfd3:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2UyOWQ5MDkwMmFhYTE1NzVjY2UzMTE2NDdhYzk2MWZhZTM1MDgzOTM4ZWYxYzQ1Yjk0ZTdlYTc5MDAzN2QzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWEzOTI4Y2I0OTU4NmEwMDM4YmQwZGQwODI4OGI0NDgwN2FkNzYyZTExOTdlMDJlNDExZTU0ZDhmMzY1OTA3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDkyNzdjYjQ4ZjIyOTg1ODdmZTAyODA1N2NhMjYyNTI1MjYxMzQ4YzA4ZDlhZWI3ZTA3YjQxYzFiYjNiYzU2MiJ9"
         },
         {
@@ -92,23 +92,23 @@
     },
     {
       "id": "claim_a19d5d3ed8484d6c987723ac05eb9366",
-      "statement": "Both backend dispatchers spawn one task per request and share concurrency limits: preview conversions at 2 (Telegram avatars reuse the conversion semaphore, WhatsApp avatars have a separate semaphore of 4), translations at 3 via worker::translate_job, and transcription at 1 via a global semaphore in worker::transcribe_job.",
+      "statement": "Both backend dispatchers spawn one task per request and share concurrency limits: preview conversions at 2 (Telegram avatars reuse the conversion semaphore, WhatsApp uses its own conversion semaphore of 4 plus a separate profile-picture semaphore of 4), translations at 3 via worker::translate_job, and transcription at 1 via a global semaphore in worker::transcribe_job.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/worker.rs#L105-L131",
-          "version": "repo-lines-v1:sha256:839470e8a2278b6b67d64c99a0cd7c646af138e7a72721a09a862e542eb5c604:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzZDk4ZDM5OTc3M2I0NGZiMDhmYzQ4NTdmZDA2NGIzMTkzNTZlYzAzZTI0MGQ0NWI0YmViMThmMmVjYTUzN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZWViNDc3OTNkMDE4NDIyYzNkMmUzNTA5NDA1OTE2ZmZmYmU2YjFlZjAxZDdhY2UyMDc3OTQ5MTJiZDY1MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NGIyYjhhMmRiZTgxYjZiODdlNGVlYWQ4MDc2N2QzZGY1NzJmYzFhYWRhMTQ0ZDc2NWQwNjMxZTI2OTE1OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyODZkZDkwYjg5YTA1NzA5ZjNlYjNiYTg5NWJkYWIzOTFmOGJmZDQxMWJhNGZjZmM2ZmNkZjczMThlYWVlYzcifQ"
+          "resource": "repo://src/backend/tg/worker.rs#L106-L134",
+          "version": "repo-lines-v1:sha256:9b3285ccb79b2679f962fef17bfdd221fff1403c521bbdfeb4b8b8a445faf24e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzZDk4ZDM5OTc3M2I0NGZiMDhmYzQ4NTdmZDA2NGIzMTkzNTZlYzAzZTI0MGQ0NWI0YmViMThmMmVjYTUzN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NGIyYjhhMmRiZTgxYjZiODdlNGVlYWQ4MDc2N2QzZGY1NzJmYzFhYWRhMTQ0ZDc2NWQwNjMxZTI2OTE1OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNGEyM2YwZWJhMDRiMTZlMGI1ZjI1MzU2NzVlMjEwNDFkYjg5MmEzNjI0OTA4NmZmOGViOWViNzA1YTI2YWQifQ"
         },
         {
-          "resource": "repo://src/backend/tg/worker.rs#L255-L263",
+          "resource": "repo://src/backend/tg/worker.rs#L257-L265",
           "version": "repo-lines-v1:sha256:651376ab4dd2bcde8ab674a5631c8129058ff29c0bae771398e63b2f5d7b5598:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjhhMTRhMTE5ODFhZWI5ZWJkMDYzMzFlNDQ4YjdhZGM1NjY3NGU1MTg3NDE1ZWQ5YTQ5NzBiNmQ0NTkyMWZkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDdlYzQxYTIxZjNiMzU4YTViNGVjZTliMTM2YjRhOWEwZWU0MmUwNDhiNGNkMzNiNWQzZjQyYzJjYWNmZjUxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmVlNmQ0NWU3Mjk3NjYxZmEzMjc3ZGJjYzIzNDhhZDk3OTcxMzJkYzZiY2I4NmNmZmY0NTk2ODJlMmM1NDNmYiJ9"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L486-L497",
-          "version": "repo-lines-v1:sha256:62f71f263148b5253c2d592b610e43d851d40b8233c6b7601311492ada316203:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZjNhNzliOGZkZTE4ZDhhMDk1YjdkNmNiMTNhNTgyYTc5ZjBiZTFiNjM0ODBkMmMwNjg5YmVhNjIwNTU4NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMzA0MWNhMzBiZTIxNzNlMTZlMmEyNzViYjFmYWNjZjZkMWZjMWZiYjg0NzcwN2QwNjc1YzJlYTUxOTQ4OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNTU4ZTlmY2FiNTk4ODk1YWEwNzg5NjU0OGJjOGZmYmUyM2UyODAwNTUzOGJiMmM5OGQ5MzVmN2ZiOTY2NDkifQ"
+          "resource": "repo://src/backend/wa/worker.rs#L580-L592",
+          "version": "repo-lines-v1:sha256:a8231e5d0c6c682be3a8e4d1901e900e87990343d122e333cb4a36a1fced10bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZjNhNzliOGZkZTE4ZDhhMDk1YjdkNmNiMTNhNTgyYTc5ZjBiZTFiNjM0ODBkMmMwNjg5YmVhNjIwNTU4NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMzA0MWNhMzBiZTIxNzNlMTZlMmEyNzViYjFmYWNjZjZkMWZjMWZiYjg0NzcwN2QwNjc1YzJlYTUxOTQ4OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNTU4ZTlmY2FiNTk4ODk1YWEwNzg5NjU0OGJjOGZmYmUyM2UyODAwNTUzOGJiMmM5OGQ5MzVmN2ZiOTY2NDkifQ"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L643-L649",
-          "version": "repo-lines-v1:sha256:e9f245c6ae125f6dfc2d913bc454a6b000b7eb9f3693f855de3fd25f2910f784:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjhhMTRhMTE5ODFhZWI5ZWJkMDYzMzFlNDQ4YjdhZGM1NjY3NGU1MTg3NDE1ZWQ5YTQ5NzBiNmQ0NTkyMWZkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjc3YTQ1ZTE3ZWFkYmQyNWFkZjkxNThjMWE5MWNmZDRiZTEzOWM4MDYxZDI3ZTgzY2YyMjBkZWNlODRiYTg4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTIwZGU4YTQzODE1ZDA5YzU1ZTdlMTY4OGZhN2VhZjBmNjNjMWY0ZWRjMjgwZmQ1ZTY0N2Q1NDMyZWI0NjMxNSJ9"
+          "resource": "repo://src/backend/wa/worker.rs#L702-L751",
+          "version": "repo-lines-v1:sha256:e5294c172386ab9ff341ac9eb0c2ac9ec316ee317b3ba68e7355921ab2b899e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NzQyNTA0MjA1MjgzYTNmODRkNDAwMjE5MzkxM2U4NDA0YjBlZmM4N2ViMWNkYjczZWJiNGIyMjQ1YWI5NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1Y2YyYmU5MTE5MzM4NTZiY2E4ZjdmODBkZTQ2OGNjMTg0ZDYzOWRlMTZiNWEyMWQwMDljZTNiMTY3YjU2MmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5ZTZlNThlODVkYmE3MzJhMDNiOGE0Yzk4NWNmMTZmZTE1N2E2OWQ4MjRhMTI0MGEyYmQwYWM3NmZkOGI5OGYifQ"
         },
         {
           "resource": "repo://src/worker.rs#L165-L217",
@@ -118,23 +118,27 @@
     },
     {
       "id": "claim_bb2d7b8ba178434b9bc4c3671b6aa91a",
-      "statement": "The WhatsApp dispatcher answers archive-backed requests (history, search, shared items, info, dialogs, sticker-set panels) inline in its loop without spawning a task, returns an 'unsupported' error via unsupported() for link resolution and invite joins, and a dedicated 'Telegram-only' error for channel comments.",
+      "statement": "The WhatsApp dispatcher answers archive-backed requests (history, search, shared items, info, dialogs, sticker-set panels) inline in its loop without spawning a task, returns an 'unsupported' error via unsupported() for link resolution and invite joins, and a dedicated 'Telegram-only' error for channel comments; call requests are dispatched to the WaCalls manager (a task, except the purely-local CallMute).",
       "evidence": [
         {
           "resource": "repo://src/backend/wa/worker.rs#L18-L21",
           "version": "repo-lines-v1:sha256:592a5530133d0e1feb3952820544d0dc8829ad37fee9c72d103cf38832fdc3d0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGJmZDVmYjViZTYyMGI1N2M2ZTllODBiZWM5OWMzOGQwMDljODJiZmNjOTc4MWEyYzcwNWFlZGNlOTNlZmI5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTcxZDhhNmJiOTg4NWJmOTg5MTc5NjExZDMxMjJjNzJmNWJkMmU2YmYxZjlmM2VkOGM5NjEzZGY5YzNlMDE1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmYwMWRmODYzOTkwZDJhOTQ5ZjI1NjhlYTQ3YTFhN2E5ZGFkM2M3NTYxYjQyY2YyMTkxYWE1M2RhZGJjMDBkMCJ9"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L429-L484",
-          "version": "repo-lines-v1:sha256:df302d6a01a7954d45dcdaeceff44688bba07479a1a7828c867f6ce5c13966a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMGE2ZTdjYTJkNmJmZTBmMmY4N2U4YWE4YWY4M2NjMGRiNmZjNTA3NGFlYTExOTVhZGRjODEzYTNiZjI0NDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4ZTNkN2E3N2Q1YWQ1ODI4YTI3NjUzYjhjYTI5YzFhNDMwNmViMTNkYTQzMmFiZmIxNGM1YmFhZTU5MGRmNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjY2M2NGM4ZDBkZjI5ZjE4NTEzZDEwNWEzMTcyYjhkZWJkMDRiZjY3MjNkYjAzNmY5YmMyNzdkY2JhNDYwYjIifQ"
+          "resource": "repo://src/backend/wa/worker.rs#L593-L701",
+          "version": "repo-lines-v1:sha256:6b8a1a98ffebe64ff04ae90016bf546d6c0cd94870bccb7831b44c007a477d63:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhYjhlNThlY2JkMzFiYzNiOTU5NTgwM2E4Y2FmYmVmZTNkMjQzYTQwNjg5ZDQwNGZlZDIwM2YyMGIwNGM4MzdlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYzY0NzljYzIzMDQ0MGZkNDFlODIyNDIxODY3OTY5ODU1OWQyODkzYmQ2N2I0MzgwYWZhYjgxMWIzOGE1NWFhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjMjVkMmQyM2ViOTg4OGMyOThmNGQ0N2E2MWFkZWIxNGRlNTk3NTdmNjFlZTMyOTlmNWU0MDhkMGNhMWJkYTIyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmMDZmNjgyZTEyZjA5YWFkMDA4ZTg5ZjgwNTI4ZjU0YTRkN2M2NGNjZjQyYjkyNTY2Mzg5NTU4MDUwYmFlMzk1In0"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L581-L606",
-          "version": "repo-lines-v1:sha256:4fc63f1eb9d583859b800b349c67a14c5d5e8e303b9d80270162619b23fda33a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkMDUxOGQ0YTM3NGQwZTc3NmNiMGRkMzM1YmIxMTk3OTI3Y2VjYTRmMGVlOGNjMjFmMWQwZGJiMmRkM2ZlNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkMTYwM2IzNjIyZDY4NzNhMWJiZGE2OTA0YmI1MTNiYjg0MmVhYTk4NThjZTEwMDQ0MzE0ZDY0OTI2MDgzYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwNmY2ODJlMTJmMDlhYWQwMDhlODlmODA1MjhmNTRhNGQ3YzY0Y2NmNDJiOTI1NjYzODk1NTgwNTBiYWUzOTUifQ"
+          "resource": "repo://src/backend/wa/worker.rs#L682-L684",
+          "version": "repo-lines-v1:sha256:c33857ce6ac013d281d1252442d011a5842338602dc22886c89bbbfcdd6fb456:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M3ZTI5NGIzYjE2MjcwNzFkZWMyYmFiOTBiYjkzOWYxMTA0OWEwOTkxY2U3NzdkMzE0YjQ2MjA1ODI0ODBjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmJlMGE0YWUzNzlmZGJkNDVjODI2MzMzOGNkNmNkOTI4MjMxOWE4M2MxMjQ0OTY3MDdjNTcyODE5MWRmOGFjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzg0OWE5NjQwODExNTU5OTVmZmU1Y2U2OTRmMDZlMmVmMzkwYWFjYTRhN2I3ZDI1OTU1N2VjMmE5NjhkZmFkMiJ9"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L636-L657",
-          "version": "repo-lines-v1:sha256:07f354ec5200c115e2779934b6e7571f275fd94618e3f9f00d60e849fa217915:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0NTQ5ZGRiNjg4YmY1MGIzMWRkNzJlNGVhNmVmOTdhZGIyMmMwNGYyNThiOGI3ZWQ5ZDdjZTVkOWRkNDE2ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiMTE4NDM2NjBlN2JhZjg0ZDI4ODYyMmU4Y2Q1MDllYmUwNjk0NjU5NmE4MWZhNWM2NzUzYWNhOGQ0ZmRkZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3OTJmYTVmMzA5MjhjMTQwZmViZDg2YjE1NWQyNjQzNTM1ZDA1ZWVhMjhlMzRlOGVhOWRmZDJkM2I4NWVjYmMifQ"
+          "resource": "repo://src/backend/wa/worker.rs#L757-L759",
+          "version": "repo-lines-v1:sha256:61c8e8ee96600c1071973e121ad9c85e70feeeb0bf4e0fc3d6b041dce6bfe40c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUxZTAyMzA5MjU3NDIxYTA4MzkxZTllMDU4ZTJmMmQxY2I2ZmEwZWE4NTg4M2JhYzVlODM2ZTJjZWFhYjc4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmYzMmUxOWVhMDRhYjhmYjBjZWI4OGMwYzNiNTNjOWVhYzM0YTM0YWNmMzBmZGZjYThjZmM5ZTM1YzdhYzM1MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTc5MmZhNWYzMDkyOGMxNDBmZWJkODZiMTU1ZDI2NDM1MzVkMDVlZWEyOGUzNGU4ZWE5ZGZkMmQzYjg1ZWNiYyJ9"
+        },
+        {
+          "resource": "repo://src/backend/wa/worker.rs#L849-L881",
+          "version": "repo-lines-v1:sha256:af3bb21f4c59dd46a624b92ec69a5eff86a270e9e7ea27b612d5a874a96e1916:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0OTJmZjY1MDQwMWRlMjFhODI4NzNlNDg0Y2M2YzJjMjQyMjI3OGE2OTFjMmViMGM1MWQ5ZWZhZDQ1Yzk5ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlOTA0ZDQzZTJhMDQ5N2M4YjNmMzA5ODMwYWNmMTE1MWExMDM3MGFmOGEzMWU1OWNjNjYyZjQ4NTFkZDZiMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzZmQ0YjVlOTk5MmQ5NzE3MDlhMTZjYTFlMjcyYTFkMTM3NTE3OGQxODI2OGUwNThhYjE0NDM5MjNhYjAwMjAifQ"
         }
       ]
     },
@@ -143,7 +147,7 @@
       "statement": "The Telegram dispatcher ignores Request::Star because Telegram has no starred messages; stars stay local.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/worker.rs#L305-L306",
+          "resource": "repo://src/backend/tg/worker.rs#L307-L308",
           "version": "repo-lines-v1:sha256:41c2fb17085c1d515c682234eabd82e7b13b34e980bf96203e7edb3bb3e73606:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWNjNzZiNWYxY2E5YjdkNjZjNzkyOTFjOTZiZWNiNTFmNWNjNThmODI0MWM3YmM1ODM1NWQ3YWFlNWI4NzE3ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdlZDczNTQ3NjJmMDQzNmM1YjBmZGQwZjg3MzJmZTU5MTBiNzkzZDZiNTNmODRkNzYzYjA4ODhjNWU0N2NhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmJmM2NiNjMxYmE2NDA0NzY0NDZmNTA1NzhiNmI2NjZmZTM3ZGNjNTUxNTQ3YWVmNWU2MWIxYzEyZTIwNWYwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDFmNmUyZTk5MTAxMzc4NzIzM2ZlYWEwNTUzNDA0ZmQ5NGY0MDgxNGVlMTBkNTc0NDhmMWM3MmIyYzQ3ZmQ2NiJ9"
         },
         {
@@ -157,19 +161,19 @@
       "statement": "Several Requests are fire-and-forget with no Response variant: the Telegram dispatcher drops MarkRead, Presence and Typing results so the input never waits for the network and ignores Request::Star entirely, while WhatsApp reports MarkRead and Star failures as Response::LiveErr instead of dedicated variants.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/worker.rs#L160-L183",
+          "resource": "repo://src/backend/tg/worker.rs#L162-L185",
           "version": "repo-lines-v1:sha256:318cf4b30d7fadc086188249259c8a7a5e7472fba405b49957ff5dfc5e4b01d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3MGQ3NGNjZWQ0MjkxNjk0YzU2YjU2MjhiZTZlN2M4ZjE3ZjhkODUzNzM4MjkwYjQ5ODg1MmJlNmVkMDZlNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1NGQ3NTMwNTc2NDY5OWIxNzkzODk5NDVhMWIwY2IzYjAzNzQwMjAyZGZiZjRlNDlkMzUwZWRiNDYxODE2MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlNmEzNDNkZGI5MzIzZDNmYWQ1NGJmN2FjZjAwMTU4MjkyNjIxMTMxMzI1NmJiMTc1MjBkM2Q5OWUwNmExMjAifQ"
         },
         {
-          "resource": "repo://src/backend/tg/worker.rs#L305-L306",
+          "resource": "repo://src/backend/tg/worker.rs#L307-L308",
           "version": "repo-lines-v1:sha256:41c2fb17085c1d515c682234eabd82e7b13b34e980bf96203e7edb3bb3e73606:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWNjNzZiNWYxY2E5YjdkNjZjNzkyOTFjOTZiZWNiNTFmNWNjNThmODI0MWM3YmM1ODM1NWQ3YWFlNWI4NzE3ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdlZDczNTQ3NjJmMDQzNmM1YjBmZGQwZjg3MzJmZTU5MTBiNzkzZDZiNTNmODRkNzYzYjA4ODhjNWU0N2NhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmJmM2NiNjMxYmE2NDA0NzY0NDZmNTA1NzhiNmI2NjZmZTM3ZGNjNTUxNTQ3YWVmNWU2MWIxYzEyZTIwNWYwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDFmNmUyZTk5MTAxMzc4NzIzM2ZlYWEwNTUzNDA0ZmQ5NGY0MDgxNGVlMTBkNTc0NDhmMWM3MmIyYzQ3ZmQ2NiJ9"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L546-L552",
+          "resource": "repo://src/backend/wa/worker.rs#L641-L647",
           "version": "repo-lines-v1:sha256:dd30529f98c2c89966ed0b75673bae42e86d664285c95aedb880ec175909690b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjcwZDc0Y2NlZDQyOTE2OTRjNTZiNTYyOGJlNmU3YzhmMTdmOGQ4NTM3MzgyOTBiNDk4ODUyYmU2ZWQwNmU0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGY3YTBlZmIyMWRlNzkwNTU4YjFmYzU2MzJjZDYwYzc2MjkwZjVmOTI5OWVmN2M1OGJlZjJlNGNhZTAwZmU1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWE0ZTAxZmFmMzAwYjM0MTVjMWM3ZTNiNzc4NTlkZjNlN2Q5NzIzMjVlMWNlMGI5YzYxMmE5YmQ5ZTZhM2QyOCJ9"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L710-L716",
+          "resource": "repo://src/backend/wa/worker.rs#L812-L818",
           "version": "repo-lines-v1:sha256:90062db9fc5534a6b6316b6f03020217a7667a5cffb2dea828fb278dee2f1fae:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Q5YTk3ZGNkZGVhZjE1ZjM1MDQyNmQwNmUzNGI1NGQwOTA4OWYyYjhhZWIyZDBlZWQ0OWIzOGYwMTI0ODM2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDNhODliNDI5MWQ1NDEzOTkzN2EyMGY4NTM3YjRmMTJlZTYwZTUwMTdmMTI5ZDVmMjBkZjNlM2ZiNDljZmM5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDNmZDRiNWU5OTkyZDk3MTcwOWExNmNhMWUyNzJhMWQxMzc1MTc4ZDE4MjY4ZTA1OGFiMTQ0MzkyM2FiMDAyMCJ9"
         }
       ]
@@ -179,7 +183,7 @@
       "statement": "Voice transcription is an end-to-end protocol flow: App::toggle_transcript sends Request::Transcribe only on first press and parks AsrState::Busy in app.transcripts; both dispatchers delegate to the shared worker::transcribe_job with a backend-specific download closure that locates the local rondine-asr program before downloading; the result returns as Response::Transcribed and sync::handle_response stores AsrState::Shown or removes the entry and shows the error.",
       "evidence": [
         {
-          "resource": "repo://src/app.rs#L663-L675",
+          "resource": "repo://src/app.rs#L688-L700",
           "version": "repo-lines-v1:sha256:89624060766ea1714ab366b439767190b932115b935ee14ef8122e487fcb5881:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlOWUwYmQyMWIyNmY0MDdjZWViODFjZTI1MWQ0ZjE1MGExNjY0NzU4NDRlNGFjODMwYmI3NDI2ZDE0MjE5M2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MzI2Mzg0ZTU0Zjk4YjJiYzE1ZTE2MDc5NzAwMWIzNjdlNDU5NDA1ODk4ZmUyZWY5ZGE3ODEyNTkwNGFjYWUifQ"
         },
         {
@@ -187,15 +191,15 @@
           "version": "repo-lines-v1:sha256:84e19f6236aa96be294a826cdb26a582f16e64a58137aab4ac873936db400591:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyNGM1OWY5YWE0OWE2ZmM5NWVkMzZiZTM3YTE0MmUwMDQ0NGRjYTQxOGJkNTA4MjU2MjFiNDdhZGQyNWNlMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiOTQ0MzgxYjE3MzU5MTAyOTkxZjU3Nzc0ZDlhMjVmODYxODFhOGI5YjdmNjljNDgwMWFiNDBiZDhhZmEyZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNTYwOGZhNjQ3YmQ0ODdlYzYxMzM0MWRmOGQ3ZDJiZTIzNTgxN2E5ZWNhODVjNTMxMGY5ZmY5NGNmMjUxNmUifQ"
         },
         {
-          "resource": "repo://src/backend/tg/worker.rs#L375-L379",
+          "resource": "repo://src/backend/tg/worker.rs#L377-L381",
           "version": "repo-lines-v1:sha256:0012c21f70c2b5d23fee8258abd59dd2b399b790846eee220f29ae9b18de42c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMxMzg1YzZiZTA0NzlmMzBjNTQwMDJiMDhhMWQ1N2UwYWY5YmYwMjNiNjMzNDBhYzQ2MzJiYzIyZmRmZGQ5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTNmNjNmMzdkYjVkZjQzMjZhNGY4M2JhNWJjNGQ5ODE0ZmU5NTQ4MjEwODgzODllM2I1ODU0MTFjYmJhZGRiMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDRkNzIxOTdlNjNjMTUzOTg2OWQ1ZWYzZmE1MjUyZGQxOGIxNTQxYmFlMDAzMmNlNzNjZGRmZTkzY2Q5NGFhMSJ9"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L621-L625",
+          "resource": "repo://src/backend/wa/worker.rs#L723-L727",
           "version": "repo-lines-v1:sha256:0e1b96aa0fdd88abbc64ee5d1b52208fefebb8e63db589b9c759bd62d2f038cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMxMzg1YzZiZTA0NzlmMzBjNTQwMDJiMDhhMWQ1N2UwYWY5YmYwMjNiNjMzNDBhYzQ2MzJiYzIyZmRmZGQ5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDY2MDlhNjk5Yzc4NDVmYWM0YzUzYjA1YTBhYTBjMmQzMjMyOWU4MjI5YjI4MjAwYTQxNWY3MDU4OWQ3ODA1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjE2Zjk3ZjU5MGVhMzRmODJkNmQzOTJkYjU4YmUzYTY2ZDJiNmQ4YTg3MDJkNzMxMzQ0OTk2OTkxZjU0MjE1NSJ9"
         },
         {
-          "resource": "repo://src/sync.rs#L484-L492",
+          "resource": "repo://src/sync.rs#L539-L547",
           "version": "repo-lines-v1:sha256:b1c4c5970e41f95d1aef4e6d3e14a593ca7536552cffd3afb8a3394686817c3a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTE3ZjY3ZTRkMTUzN2IyMTFjZWUxMDRhZDkxMDhiZjE2ZWRlYTJhYjNjOTBiM2ZlYjQyNDU1ZDUzOGU0YTExYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU2NzNhYmQ0NTdhOTdlZWExN2E2MDA2MmViMGZhZWE2YmRmMDk0ODY4Y2M2YjhmOGMwZWJkYTJmNjFlZDQyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTNmYmJlMjA0NWY0NTU4NjE2NWIzOGZmNzA1M2IwNmI1ZTFkOGIwMGE0NzJkMTBlZWYyOWQ3NDc5NjdmZjdiZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2QxNDBjNWY5ODM4ZjMxNDA3OWVmNzY1OTZhYjlkMmJmNjUyYjNlNWRlZDQyYmI4Y2M0MGM0OTU2ZTQ3MzY0NCJ9"
         },
         {
@@ -209,11 +213,11 @@
       "statement": "Shared backend-independent job bodies live in src/worker.rs (save_job with .part temp plus rename, Player with a generation counter on a watch channel so a newer playback kills the old child without posthumous responses, translate_job/translate_test_job, transcribe_job); each dispatcher supplies its own download closure so the helpers never touch grammers or whatsapp-rust.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/worker.rs#L359-L384",
+          "resource": "repo://src/backend/tg/worker.rs#L361-L386",
           "version": "repo-lines-v1:sha256:e203ed402fee6ed1c91091f078cf41a0902e60531d38529a07bdeceaf0ea3cbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmZjRmODI4OWU0YzVhM2JiNzc1YjE2YWU4NWQ1ZmFjMDQ0YTFkNjQ5NmZmZmVhOTY4ZWY5NDZlNWI2ZjE2NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjOTQ2MWUwYzQxMjFlNGJiYTYxYzkyMjA3ZDYyMjE4NGRjMjMzNWJiZTUyZTQzODU4MTgzNWEzYzdlZjhjNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzZmQ0YjVlOTk5MmQ5NzE3MDlhMTZjYTFlMjcyYTFkMTM3NTE3OGQxODI2OGUwNThhYjE0NDM5MjNhYjAwMjAifQ"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L615-L630",
+          "resource": "repo://src/backend/wa/worker.rs#L717-L732",
           "version": "repo-lines-v1:sha256:feba47c130837d2fd59d461bf7c46acdff29e513c7890de14b649a69f51c4315:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmZjRmODI4OWU0YzVhM2JiNzc1YjE2YWU4NWQ1ZmFjMDQ0YTFkNjQ5NmZmZmVhOTY4ZWY5NDZlNWI2ZjE2NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1NmE2ODc2MmU4ZGEyMjcyYjkwMzdkNTBhYjQ3OTRjYjIzY2Q2YjVkOTE4YTZiZWQwZGE4NGExMDQ5ZjY0YjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YzgzNGZkZWFjZjZkYjQwM2FiNTEwMWJlNDYwNTQzNGQwOWZjODZjYTMyNmVhMmMxN2EwZTIzZjI0MzY1MWYifQ"
         },
         {
@@ -231,19 +235,19 @@
       "statement": "The WhatsApp backend persists sent messages locally via keep_sent so SendDone::New reflects the archive rather than a server round-trip, fakes the Telegram sticker-set panel (Sets returns empty; SetDocs only serves recent local stickers) and reports a single 'this PC' session, with EndSession meaning device unlink plus wiping the saved archive.",
       "evidence": [
         {
-          "resource": "repo://src/backend/wa/worker.rs#L186-L191",
+          "resource": "repo://src/backend/wa/worker.rs#L280-L285",
           "version": "repo-lines-v1:sha256:d69195b2a7febcba679f2b77bc4ab2bc1adb9127d63edc0e7c23a31904bc1b5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgyOWQyMmNkYWZiZTEwNGYxYjg4M2VhNDBlNTViY2Y0MDJjNWZiNGNkYWNjYTQ1NTg5MjYwMzlmMmFkN2I5MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjQ0ODA1MDUyM2Y0NmYyOTNlYzljZWRlZDQxMWNlYzhmNGU0MGNiNzBlNjMwNjcxMGMwMGI4ODcyNTgwOWViZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjU2MjQxMjEwOTljNjVmZDM2OTMyYzViYjIzOTU2Nzk3MDA4ZTdkNTBmOGIwNmI1OTZkZWM1MDc5NjA0ZDlmNiJ9"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L216-L229",
+          "resource": "repo://src/backend/wa/worker.rs#L310-L323",
           "version": "repo-lines-v1:sha256:40365f59edab006560b1686b5fc59e3e726056596fe0d4d861a71107d0ab3e60:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZTQzNDFjYTkwYjVlMTJhYWExOTc5YTc3OGJhNmJlZTNmYjZiMzFhMzRkYzRmMTc1YWM5ODBkOWUzMDE3MmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhNzdlNzE2OTExN2Y1MjQwYzExMDVlOTQwNDU1NDdhYTc3MzlhNzc0YzUxOTAyNDUyZWM5NzJkNDJiM2Y4NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzNDViNDVhNzQyMzE2NGU0NWRhYTA0YzkwNjBkNWNhNTQ2ZjJmYWZiMGQ2MzljYzA0YzI4NGQ5YjVlOTdiNWYifQ"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L636-L642",
+          "resource": "repo://src/backend/wa/worker.rs#L738-L744",
           "version": "repo-lines-v1:sha256:0170a2fc1d4c62a6d29553d82760f0c1fdeb92ce9d2046c0662b7be0b1236f3f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ1NDlkZGI2ODhiZjUwYjMxZGQ3MmU0ZWE2ZWY5N2FkYjIyYzA0ZjI1OGI4YjdlZDlkN2NlNWQ5ZGQ0MTZlZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmIxMTg0MzY2MGU3YmFmODRkMjg4NjIyZThjZDUwOWViZTA2OTQ2NTk2YTgxZmE1YzY3NTNhY2E4ZDRmZGRmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTkzMDMzN2Y0NWY3M2M0MjUwMWJmNGM4M2Y4N2NiNDk3MTZjODU2NjI2NzAwYmVkOWViNDU3MmFhNjRiMDljZiJ9"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L686-L703",
+          "resource": "repo://src/backend/wa/worker.rs#L788-L805",
           "version": "repo-lines-v1:sha256:b248604e75fa0c0ceeb80c0b58cd626c5a480fefbd47000676ad1cef13b83be6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYTYxNjEwNjFkMzVlZTJkYTA1ODViMzQzMmU0ZWI1Yjg3MGE3ZDQ4MDc3MTRlZjQ4MWQ1MWExNGUwNjBmYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhYmYzNjc4MDVhM2Q5YjhhZjRmYjkxZDM5ZGU0MWNkMTJiMmRlOTE5ZTllYmJhNmQ1YzAzM2Q0ZDQxNWIxMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjNWMwZDc1NTEzNTkwYjVkNjhmY2NiODJhMDYzYzE4YzU0MmFlOGZlZDM5YmUwYTUxMTA2OTEyM2M4YWFjNDcifQ"
         }
       ]
@@ -251,6 +255,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-12T01:08:11.487Z"
+    "at": "2026-12-19T13:49:24.509Z"
   }
 }
