@@ -20,16 +20,20 @@ sources:
     resource: repo://src/loader.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
     resource: repo://src/main.rs
+  - id: openwiki-source-8b9177c16218108d4b93861c
+    resource: repo://src/send.rs
   - id: openwiki-source-21d982b4ac6f23138bba84b3
     resource: repo://src/styles.rs
+  - id: openwiki-source-5b1fad98f7b3082039d72750
+    resource: repo://src/sync.rs
   - id: openwiki-source-2ec5229a97d7e4100c05d317
     resource: repo://src/term.rs
   - id: openwiki-source-571998b1877b0f8daf274c97
     resource: repo://src/view.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-19T13:49:24.509Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
+    at: 2026-12-19T13:49:24.509Z
 ---
 
 # Terminal UI (ratatui)
@@ -55,7 +59,10 @@ State and backend responses use the shared library
 1. `paths::migrate_old_dirs()`; `i18n::set(i18n::detect())`.
 2. `gfx::startup_detect()` — graphics protocol and cell size, **before** the
    TUI owns stdin.
-3. `loader::prune_cache()` — default 32 MiB / 200 files.
+3. `loader::prune_cache()` — cache caps 512 MiB / at least 200 files (the
+   file cap grows with the byte cap, ~64 kB per file); evicts
+   regenerable PNGs first, originals last. The GUI instead calls
+   `prune_cache_to` with the size from its settings.
 4. One `Request` and one `Response` unbounded channel.
 5. Backend, still in normal terminal mode so prompts can use stdin:
    - default Telegram: load or prompt credentials, `connect_and_sign`
@@ -134,6 +141,14 @@ requested in the TUI loop (only the GUI calls `request_avatars`).
   the compose box; in search, newlines become spaces.
 
 Clipboard and link details: [Downloads, playback, clipboard and links](../features/media-actions-and-clipboard.md).
+
+**Calls**: the TUI does not surface calls. Neither `src/events.rs` nor
+`src/view.rs` references call types at all: there is no key binding that
+sends `Request::CallStart`/`CallAccept`/…, and nothing draws `app.call`.
+The shared core still delivers `Response::Call` into `App` (via
+`sync::handle_call`), so `App::call` state is maintained in the TUI too,
+but it is invisible: call control and the call UI are
+[GUI-only](gui.md).
 
 ## View (`view.rs`)
 
