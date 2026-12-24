@@ -362,6 +362,11 @@ pub struct Credentials {
 const CONFIG_FILE: &str = "credentials";
 
 /// Read credentials from disk; `None` the first time around.
+/// C'è già un accesso fatto su questo PC (credenziali e sessione)?
+pub fn has_session() -> bool {
+    load_credentials().is_some() && std::fs::metadata(data_dir().join(DB_FILE)).is_ok_and(|m| m.len() > 0)
+}
+
 pub fn load_credentials() -> Option<Credentials> {
     let raw = std::fs::read_to_string(config_dir().join(CONFIG_FILE)).ok()?;
     parse_creds(&raw)

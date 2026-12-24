@@ -198,3 +198,31 @@ audiolibro; un problema qui non dipende dalle chiamate.
 - [whatsapp-rust](https://github.com/oxidezap/whatsapp-rust)
 - [NTgCalls](https://github.com/pytgcalls/ntgcalls)
 - [Chiamate Telegram, protocollo](https://core.telegram.org/api/end-to-end/video-calls)
+
+## 13/12 sera — audio Telegram: il motore vuole Opus
+
+Banco di prova locale: due `rondine-tgcall` che si chiamano tra loro
+(script in scratchpad, `loop_test.py`), tono a 440 Hz da A, B salva quello
+che riceve.
+
+- L'audio dell'altro arriva sul posto **Playback/Microphone**, non
+  Playback/Speaker (in `p2p_call.cpp` le tracce di riproduzione sono
+  Microphone/Camera/Screen). Prima non arrivava niente.
+- NTgCalls 4.0.0-beta07 (le librerie precompilate, più nuove del sorgente
+  del tag) lavora in «passthrough»: `on_frames` consegna **pacchetti Opus**,
+  non PCM, e `send_external_frame` si
+  aspetta Opus. Il PCM grezzo veniva letto come Opus: rumore dall'altra
+  parte («si sente glitchato»).
+- Correzione: `io::OpusMic` comprime il microfono (20 ms, 32 kbit/s, FEC) e
+  manda `Codec::Opus`; l'altoparlante decodifica con libopus (crate `opus`).
+  Prova: tono pulito, 7,9 s ricevuti su 8, nessun salto.
+- Video (14/12): stesso discorso. In uscita la webcam passa da un secondo
+  ffmpeg (`video::H264Enc`: libx264 ultrafast/zerolatency, AUD per dividere
+  i fotogrammi, SPS/PPS su ogni chiave) e va al motore come `Codec::H264`
+  (il motore la ricodifica nel codec della chiamata, in prova H265). In
+  arrivo `video::RemoteDec` decodifica H264/H265 (Annex B) o VP8/VP9/AV1
+  (incapsulati in IVF) con ffmpeg → y4m 320 px → Rondine. Prova locale:
+  ~11 fotogrammi/s, immagine corretta.
+- Variabili per le prove (non servono in uso normale):
+  `RONDINE_TGCALL_MIC`/`_SPK` (comando al posto di pw-cat),
+  `RONDINE_TGCALL_MIC_SRC`/`_SPK_SRC` (`shell:`/`file:` sorgenti del motore).

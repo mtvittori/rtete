@@ -213,6 +213,34 @@ pub fn view(g: &Gui) -> Element<'_, Msg> {
             layers.into()
         })
         .into(),
+        // account già noto: la finestra di sempre con la lista «scheletro» e
+        // «Connessione…» in testata, come Telegram
+        Phase::Connecting(..) if skeleton_ok(g) => {
+            let layout = iced::widget::responsive(move |size| {
+                let compact = size.width < COMPACT_BELOW;
+                let mut panes = Row::new().spacing(PANEL_GAP);
+                if show_rail(g, compact) {
+                    panes = panes.push(rail(g));
+                }
+                panes = panes.push(skeleton_sidebar(g, compact)).push(container(chat(g)).width(Fill).height(Fill));
+                container(panes)
+                    .padding(PANEL_GAP)
+                    .width(Fill)
+                    .height(Fill)
+                    .style(style::fill(style::ground()))
+                    .into()
+            });
+            if g.parked.is_some() && !g.settings.env_rail {
+                let top = container(env_switcher(g, true))
+                    .width(Fill)
+                    .align_x(Center)
+                    .padding([14, 16])
+                    .style(style::fill(style::p().bg));
+                column![top, layout].into()
+            } else {
+                layout.into()
+            }
+        }
         phase => {
             let screen: Element<'_, Msg> = match phase {
                 Phase::Connecting(step, s) => loading(g, *step, s),
@@ -659,6 +687,125 @@ fn spinner<'a>(g: &Gui, size: f32) -> Element<'a, Msg> {
     wheel.into()
 }
 
+/// Si può mostrare la finestra «scheletro» invece della schermata di
+/// avvio? Solo con un account già usato su questo PC (altrimenti arriva
+/// l'accesso o il QR) e finché WhatsApp risponde.
+fn skeleton_ok(g: &Gui) -> bool {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    // si ricorda solo il sì: il file della sessione non sparisce da solo
+    static TG: AtomicBool = AtomicBool::new(false);
+    static WA: AtomicBool = AtomicBool::new(false);
+    let known = |flag: &AtomicBool, check: fn() -> bool| {
+        flag.load(Ordering::Relaxed) || {
+            let yes = check();
+            flag.store(yes, Ordering::Relaxed);
+            yes
+        }
+    };
+    match g.env {
+        Env::Telegram => known(&TG, rondine::backend::tg::has_session),
+        Env::WhatsApp => {
+            #[cfg(feature = "whatsapp")]
+            let has = known(&WA, rondine::backend::wa::has_session);
+            #[cfg(not(feature = "whatsapp"))]
+            let has = {
+                let _ = &WA;
+                false
+            };
+            // WhatsApp muto da 30 s: meglio la schermata che lo spiega
+            has && !g.wa_since.is_some_and(|t| t.elapsed().as_secs() >= 30)
+        }
+    }
+}
+
+/// Lo stato del collegamento da mostrare in testata: quello dell'avvio
+/// (passi 0-1 «Connessione», 2 «Aggiornamento») o quello in linea.
+pub fn net_state(g: &Gui) -> rondine::send::Net {
+    use rondine::send::Net;
+    let of = |phase: &Phase, app: &App| match phase {
+        Phase::Connecting(step, _) => {
+            if *step >= 2 {
+                Net::Updating
+            } else {
+                Net::Connecting
+            }
+        }
+        Phase::Ready => app.net,
+        _ => Net::Online,
+    };
+    let mine = of(&g.phase, &g.app);
+    let other = g.parked.as_ref().map(|k| of(&k.phase, &k.app));
+    let rank = |n: Net| match n {
+        Net::Online => 0,
+        Net::Updating => 1,
+        Net::Connecting => 2,
+    };
+    match (g.feed(), g.rail_env, other) {
+        (true, Some(e), Some(o)) if e != g.env => o,
+        (true, None, Some(o)) if rank(o) > rank(mine) => o,
+        _ => mine,
+    }
+}
+
+/// Il titolo della lista: il nome, o la rotellina con «Connessione…» /
+/// «Aggiornamento…» finché il servizio non è in linea.
+fn list_title<'a>(g: &Gui, title: &'a str) -> Element<'a, Msg> {
+    use rondine::send::Net;
+    let p = style::p();
+    match net_state(g) {
+        Net::Online => text(title).size(style::fs(20.0)).font(BOLD).width(Fill).into(),
+        n => row![
+            spinner(g, 16.0),
+            text(if n == Net::Connecting { tr("Connessione…") } else { tr("Aggiornamento…") })
+                .size(style::fs(17.0))
+                .font(BOLD)
+                .color(p.muted),
+        ]
+        .spacing(10)
+        .align_y(Center)
+        .width(Fill)
+        .into(),
+    }
+}
+
+/// La lista durante l'avvio: righe grigie che pulsano al posto delle chat.
+fn skeleton_sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
+    const NAME_W: [f32; 6] = [128.0, 92.0, 150.0, 110.0, 76.0, 136.0];
+    const LINE_W: [f32; 6] = [196.0, 160.0, 214.0, 132.0, 182.0, 150.0];
+    let p = style::p();
+    let t = g.now.duration_since(g.epoch).as_secs_f32();
+    // un'onda che scende lungo la lista
+    let shade = |i: usize| iced::Color { a: 0.06 + 0.07 * (0.5 + 0.5 * (t * 3.2 - i as f32 * 0.45).sin()), ..p.text };
+    let bar = |w: f32, h: f32, c: iced::Color| container(space()).width(w).height(h).style(style::rounded(c, h / 2.0));
+    let mut list = Column::new().spacing(2);
+    for i in 0..10 {
+        let c = shade(i);
+        let face = container(space())
+            .width(UNIGRAM_ITEM_AVATAR)
+            .height(UNIGRAM_ITEM_AVATAR)
+            .style(style::rounded(c, UNIGRAM_ITEM_AVATAR / 2.0));
+        if compact {
+            list = list.push(container(face).center_x(Fill).padding([6, 4]));
+            continue;
+        }
+        let lines = column![bar(NAME_W[i % 6], 12.0, c), bar(LINE_W[i % 6], 10.0, c)].spacing(10);
+        list = list.push(
+            container(row![face, lines].spacing(UNIGRAM_ITEM_GAP).align_y(Center)).padding([8, 10]).width(Fill),
+        );
+    }
+    let head: Element<'_, Msg> = if compact {
+        container(spinner(g, 18.0)).center_x(Fill).padding([16, 4]).into()
+    } else {
+        container(list_title(g, "")).height(36).padding([0, 6]).into()
+    };
+    let head = column![container(head).padding([10, 12]), h_divider()];
+    container(column![head, list.padding(list_pad())].height(Fill).clip(true))
+        .width(sidebar_width(compact))
+        .height(Fill)
+        .style(style::panel(p.sidebar))
+        .into()
+}
+
 /// Schermata di avvio: marchio, rotella e i tre passi (fatti, in corso,
 /// da fare) con la riga di stato che arriva dalla rete.
 fn loading<'a>(g: &Gui, step: u8, status: &'a str) -> Element<'a, Msg> {
@@ -1056,7 +1203,7 @@ fn unigram_sidebar_head<'a>(g: &'a Gui, pins: &[(Env, &'a App, &'a model::Dialog
         (true, Some(e)) => brand(e).1,
         _ => tr("Chat"),
     };
-    let mut top = row![text(title).size(style::fs(20.0)).font(BOLD).width(Fill)]
+    let mut top = row![list_title(g, title)]
         .spacing(4)
         .height(36)
         .align_y(Center);

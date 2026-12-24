@@ -741,6 +741,9 @@ impl Gui {
         let every = if matches!(self.phase, Phase::Connecting(..)) {
             // la rotella della schermata di avvio
             Some(80)
+        } else if ui::net_state(self) != rondine::send::Net::Online {
+            // la rotellina di «Connessione…» in testata
+            Some(80)
         } else if !self.app.typing.is_empty() || self.typing_sent.is_some() || self.app.read_mark_pending {
             Some(400)
         } else if self.rec.is_some() {

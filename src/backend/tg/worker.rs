@@ -97,7 +97,39 @@ pub async fn start(
 ) -> Result<(), String> {
     let calls = super::call::TgCalls::new(client.clone(), res_tx.clone());
     run_worker(client.clone(), req_rx, res_tx.clone(), Arc::clone(&calls));
+    watch_net(client.clone(), res_tx.clone());
     super::live::run(client, updates, res_tx, calls).await
+}
+
+/// Il polso della connessione: grammers si ricollega da solo ma non lo
+/// dice, quindi ogni tanto una richiesta leggera. Se non risponde la
+/// testata dice «Connessione…»; quando torna, «Aggiornamento…» finché la
+/// lista non è ricaricata.
+fn watch_net(client: Client, out: mpsc::UnboundedSender<Response>) {
+    use crate::send::Net;
+    use std::time::Duration;
+    tokio::spawn(async move {
+        let mut down = false;
+        loop {
+            tokio::time::sleep(Duration::from_secs(if down { 3 } else { 12 })).await;
+            if out.is_closed() {
+                return;
+            }
+            let ping = client.invoke(&tl::functions::updates::GetState {});
+            let ok = matches!(tokio::time::timeout(Duration::from_secs(8), ping).await, Ok(Ok(_)));
+            let next = match (ok, down) {
+                (false, false) => Some(Net::Connecting),
+                (true, true) => Some(Net::Updating),
+                _ => None,
+            };
+            if let Some(n) = next {
+                down = !ok;
+                if out.send(Response::Net(n)).is_err() {
+                    return;
+                }
+            }
+        }
+    });
 }
 
 /// Dispatcher: un task per job (i lavori di rete vanno in parallelo);

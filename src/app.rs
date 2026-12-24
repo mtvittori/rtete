@@ -184,6 +184,8 @@ pub struct App {
     pub pending_file: Option<std::path::PathBuf>,
     /// invio con upload in corso: nome mostrato finché non torna `Sent`.
     pub uploading: Option<String>,
+    /// collegamento col servizio (la testata mostra «Connessione…»)
+    pub net: crate::send::Net,
     /// pannello reazioni veloci aperto sul messaggio selezionato.
     pub react_open: bool,
     /// indice nella lista model::QUICK_REACTIONS.

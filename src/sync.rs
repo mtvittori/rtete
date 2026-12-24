@@ -173,6 +173,13 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
     match resp {
         Response::Live(live) => handle_live(app, live, req),
         Response::LiveErr(e) => app.status = trf!("rete: {}", e),
+        Response::Net(n) => {
+            // tornata la rete: si ricarica la lista, poi si è in linea
+            if n == crate::send::Net::Updating && app.net != n {
+                let _ = req.send(Request::Dialogs);
+            }
+            app.net = n;
+        }
         Response::Hist { peer, rows } => {
             let is_open = app.current_chat().map(|c| c.peer_id) == Some(peer);
             let Ok(rows) = rows else {
@@ -591,6 +598,9 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
         }
         Response::Dialogs(res) => match res {
             Ok(mut list) => {
+                if app.net == crate::send::Net::Updating {
+                    app.net = crate::send::Net::Online;
+                }
                 // il mio profilo (nome e foto in basso a sinistra) appena connessi
                 // prima volta: anche cartelle e notifiche predefinite
                 if app.profile_tries == 0 {

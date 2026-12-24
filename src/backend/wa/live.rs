@@ -13,6 +13,9 @@ use crate::i18n::tr;
 use crate::model::{ChatAction, ChatId, Live, Seen};
 use crate::send::Response;
 
+/// WhatsApp è caduto e non è ancora tornato.
+static WA_DOWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 /// Quello che serve a chi gestisce gli eventi: archivio, canale delle
 /// risposte e, fino alla prima connessione, l'avviso per `start`.
 #[derive(Clone)]
@@ -311,6 +314,11 @@ impl Shared {
     pub fn handle(&self, event: &Event, client: &Arc<Client>) {
         match event {
             Event::Connected(_) => {
+                // di nuovo in linea dopo una caduta: la lista si ricarica e
+                // la testata torna normale (al primo collegamento niente)
+                if WA_DOWN.swap(false, std::sync::atomic::Ordering::Relaxed) {
+                    let _ = self.0.out.send(Response::Net(crate::send::Net::Updating));
+                }
                 {
                     let mut store = self.store();
                     if let Ok(true) = store.prune_status(super::now_secs()) {
@@ -421,6 +429,8 @@ impl Shared {
                 self.0.calls.on_ended_elsewhere(ended);
             }
             Event::Disconnected(_) => {
+                WA_DOWN.store(true, std::sync::atomic::Ordering::Relaxed);
+                let _ = self.0.out.send(Response::Net(crate::send::Net::Connecting));
                 self.0.calls.on_disconnected();
             }
             _ => {}

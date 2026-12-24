@@ -9,7 +9,7 @@ use std::io::{Read, Write};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::{mpsc, Arc, Mutex};
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use ntgcalls::{AudioDescription, Codec, FrameData, MediaSource, VideoDescription, VideoRotation};
 
@@ -60,6 +60,14 @@ pub fn frame_data(codec: Codec, w: u32, h: u32) -> FrameData {
 }
 
 fn pw_cat(record: bool) -> Command {
+    // per le prove: un comando al posto di microfono/altoparlante (s16le
+    // 48 kHz mono su stdout o da stdin)
+    let var = if record { "RONDINE_TGCALL_MIC" } else { "RONDINE_TGCALL_SPK" };
+    if let Ok(cmd) = std::env::var(var) {
+        let mut c = Command::new("sh");
+        c.args(["-c", &cmd]);
+        return c;
+    }
     let mut c = Command::new("pw-cat");
     c.args([
         if record { "--record" } else { "--playback" },
@@ -111,6 +119,36 @@ pub fn start_mic(tx: tokio::sync::mpsc::UnboundedSender<Vec<u8>>) -> Result<Chil
     Ok(reader(child, CHUNK, tx, "tg-mic"))
 }
 
+/// Microfono → pacchetti Opus da 20 ms (48 kHz mono, voce).
+pub struct OpusMic {
+    enc: opus::Encoder,
+    buf: Vec<i16>,
+    out: Vec<u8>,
+}
+
+impl OpusMic {
+    pub const FRAME: usize = (RATE / 50) as usize;
+
+    pub fn new() -> Result<Self, opus::Error> {
+        let mut enc = opus::Encoder::new(RATE, opus::Channels::Mono, opus::Application::Voip)?;
+        enc.set_bitrate(opus::Bitrate::Bits(32_000))?;
+        enc.set_inband_fec(true)?;
+        enc.set_packet_loss_perc(5)?;
+        Ok(OpusMic { enc, buf: Vec::with_capacity(Self::FRAME * 2), out: vec![0; 1500] })
+    }
+
+    /// Accoda PCM s16le; quando c'è un pacchetto pronto lo restituisce.
+    pub fn push(&mut self, pcm: &[u8]) -> Option<Vec<u8>> {
+        self.buf.extend(pcm.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]])));
+        if self.buf.len() < Self::FRAME {
+            return None;
+        }
+        let n = self.enc.encode(&self.buf[..Self::FRAME], &mut self.out).ok();
+        self.buf.drain(..Self::FRAME);
+        n.map(|n| self.out[..n].to_vec())
+    }
+}
+
 /// Altoparlante: quello che arriva su `rx` va a PipeWire.
 pub fn start_speaker() -> Result<(Child, mpsc::SyncSender<Vec<u8>>), String> {
     let mut child = pw_cat(false)
@@ -123,8 +161,29 @@ pub fn start_speaker() -> Result<(Child, mpsc::SyncSender<Vec<u8>>), String> {
     // coda corta: meglio perdere un pezzo che accumulare ritardo
     let (tx, rx) = mpsc::sync_channel::<Vec<u8>>(30);
     let _ = std::thread::Builder::new().name("tg-spk".into()).spawn(move || {
-        while let Ok(b) = rx.recv() {
-            if input.write_all(&b).is_err() {
+        // il motore consegna l'audio dell'altro come pacchetti Opus, non PCM
+        let mut dec = match opus::Decoder::new(RATE, opus::Channels::Mono) {
+            Ok(d) => d,
+            Err(e) => {
+                eprintln!("tgcall: decoder Opus: {e}");
+                return;
+            }
+        };
+        let mut pcm = vec![0i16; 5760];
+        let mut errors = 0u32;
+        while let Ok(pkt) = rx.recv() {
+            let n = match dec.decode(&pkt, &mut pcm, false) {
+                Ok(n) => n,
+                Err(e) => {
+                    errors += 1;
+                    if errors == 1 || errors % 500 == 0 {
+                        eprintln!("tgcall: pacchetto Opus non valido ({} byte): {e} ({errors} errori)", pkt.len());
+                    }
+                    continue;
+                }
+            };
+            let bytes: Vec<u8> = pcm[..n].iter().flat_map(|v| v.to_le_bytes()).collect();
+            if input.write_all(&bytes).is_err() {
                 break;
             }
         }
@@ -194,9 +253,11 @@ pub fn shrink_i420(data: &[u8], w: u32, h: u32) -> Option<(u32, u32, Vec<u8>)> {
 #[derive(Default)]
 pub struct Sinks {
     pub speakers: Mutex<HashMap<i64, mpsc::SyncSender<Vec<u8>>>>,
-    pub last_video: Mutex<Option<Instant>>,
+    /// decodifica del video dell'altro, per utente
+    pub videos: Mutex<HashMap<i64, crate::video::RemoteDec>>,
     pub audio_in: AtomicU64,
     pub audio_logged: AtomicBool,
+    pub any_logged: AtomicBool,
 }
 
 /// I processi di una chiamata: si fermano con `stop`.
@@ -236,6 +297,28 @@ pub type Shared = Arc<Sinks>;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn opus_andata_e_ritorno() {
+        let mut mic = OpusMic::new().unwrap();
+        let mut dec = opus::Decoder::new(RATE, opus::Channels::Mono).unwrap();
+        let mut pcm_out = vec![0i16; 5760];
+        let mut tot = 0;
+        for i in 0..50 {
+            // 10 ms di tono a 440 Hz
+            let chunk: Vec<u8> = (0..480)
+                .flat_map(|k| {
+                    let t = (i * 480 + k) as f32 / RATE as f32;
+                    (((t * 440.0 * std::f32::consts::TAU).sin() * 8000.0) as i16).to_le_bytes()
+                })
+                .collect();
+            if let Some(p) = mic.push(&chunk) {
+                tot += dec.decode(&p, &mut pcm_out, false).unwrap();
+            }
+        }
+        // 50 pezzi da 10 ms = 25 pacchetti da 20 ms = 0,5 s
+        assert_eq!(tot, 24_000);
+    }
 
     #[test]
     fn rimpicciolisce_i420() {

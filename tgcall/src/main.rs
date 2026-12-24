@@ -11,13 +11,14 @@
 //! `rondine-tgcall --devices` elenca microfoni e altoparlanti visti.
 
 mod io;
+mod video;
 
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;
@@ -120,11 +121,20 @@ async fn serve() {
         let sinks = Arc::clone(&sinks);
         let tx = out_tx.clone();
         engine.on_frames(move |user, mode, device, frames| {
+            if !sinks.any_logged.swap(true, Ordering::Relaxed) {
+                let f = frames.first();
+                eprintln!(
+                    "tgcall: on_frames {mode:?} {device:?}, {} fotogrammi, {} byte, {:?}",
+                    frames.len(),
+                    f.map_or(0, |f| f.data.len()),
+                    f.map(|f| f.frame_data.codec)
+                );
+            }
             if !matches!(mode, StreamMode::Playback) {
                 return;
             }
             match device {
-                StreamDevice::Speaker => {
+                StreamDevice::Microphone | StreamDevice::Speaker => {
                     let n = sinks.audio_in.fetch_add(frames.len() as u64, Ordering::Relaxed);
                     if n == 0 {
                         if let Some(f) = frames.first() {
@@ -138,21 +148,27 @@ async fn serve() {
                     }
                 }
                 StreamDevice::Camera => {
-                    // al più ~15 al secondo verso Rondine
-                    {
-                        let Ok(mut last) = sinks.last_video.lock() else { return };
-                        if last.is_some_and(|t| t.elapsed() < Duration::from_millis(60)) {
-                            return;
+                    // arrivano codificati (H264/H265/VP8/VP9/AV1): li
+                    // decodifica ffmpeg, a Rondine al più ~15 al secondo
+                    if let Some(f) = frames.first() {
+                        if !sinks.audio_logged.swap(true, Ordering::Relaxed) {
+                            eprintln!(
+                                "tgcall: primo video ricevuto {}x{} codec {:?}, {} byte",
+                                f.frame_data.width, f.frame_data.height, f.frame_data.codec, f.data.len()
+                            );
                         }
-                        *last = Some(Instant::now());
                     }
-                    let Some(f) = frames.last() else { return };
-                    let (w, h) = (f.frame_data.width as u32, f.frame_data.height as u32);
-                    if !sinks.audio_logged.swap(true, Ordering::Relaxed) {
-                        eprintln!("tgcall: primo video ricevuto {w}x{h} codec {:?}, {} byte", f.frame_data.codec, f.data.len());
-                    }
-                    if let Some((nw, nh, px)) = io::shrink_i420(&f.data, w, h) {
-                        let _ = tx.send(json!({"ev": "video", "user": user, "slot": "remote", "w": nw, "h": nh, "i420": B64.encode(px)}));
+                    let Ok(mut m) = sinks.videos.lock() else { return };
+                    let dec = m.entry(user).or_insert_with(|| {
+                        let tx = tx.clone();
+                        video::RemoteDec::start(Duration::from_millis(60), move |(w, h, px)| {
+                            if let Some((nw, nh, px)) = io::shrink_i420(&px, w, h) {
+                                let _ = tx.send(json!({"ev": "video", "user": user, "slot": "remote", "w": nw, "h": nh, "i420": B64.encode(px)}));
+                            }
+                        })
+                    });
+                    for f in frames {
+                        dec.push(f.frame_data.codec, f.data);
                     }
                 }
                 _ => {}
@@ -248,8 +264,18 @@ fn pump_mic(engine: &Rc<NTgCalls>, user: i64) -> Result<std::process::Child, Str
     let engine = Rc::clone(engine);
     tokio::task::spawn_local(async move {
         let (mut sent, mut failed) = (0u64, 0u64);
-        while let Some(chunk) = rx.recv().await {
-            match engine.send_external_frame(user, StreamDevice::Microphone, &chunk, &io::frame_data(Codec::Pcm, 0, 0)).await {
+        // il motore (4.0.0-beta07) vuole pacchetti Opus già fatti: il PCM
+        // grezzo lo interpreta male e dall'altra parte arriva rumore
+        let mut enc = match io::OpusMic::new() {
+            Ok(x) => x,
+            Err(e) => {
+                eprintln!("tgcall: encoder Opus: {e}");
+                return;
+            }
+        };
+        while let Some(pcm) = rx.recv().await {
+            let Some(chunk) = enc.push(&pcm) else { continue };
+            match engine.send_external_frame(user, StreamDevice::Microphone, &chunk, &io::frame_data(Codec::Opus, 0, 0)).await {
                 Ok(()) => sent += 1,
                 Err(e) => {
                     failed += 1;
@@ -272,29 +298,46 @@ fn pump_mic(engine: &Rc<NTgCalls>, user: i64) -> Result<std::process::Child, Str
 fn pump_camera(engine: &Rc<NTgCalls>, ctx: &Rc<Ctx>, user: i64) -> Result<std::process::Child, String> {
     let (tx, mut rx) = mpsc::unbounded_channel::<Vec<u8>>();
     let child = io::start_camera(tx)?;
-    let engine = Rc::clone(engine);
+    // il motore vuole H264 già codificato: l'I420 lo scambia per H264 e
+    // dall'altra parte non arriva niente
+    let (enc_tx, mut enc_rx) = mpsc::unbounded_channel::<video::Encoded>();
+    let enc = video::H264Enc::start(enc_tx)?;
+    let sender = Rc::clone(engine);
+    tokio::task::spawn_local(async move {
+        let (mut sent, mut failed) = (0u64, 0u64);
+        while let Some(f) = enc_rx.recv().await {
+            let mut fd = io::frame_data(Codec::H264, io::CAM_W, io::CAM_H);
+            fd.keyframe = f.keyframe;
+            match sender.send_external_frame(user, StreamDevice::Camera, &f.data, &fd).await {
+                Ok(()) => sent += 1,
+                Err(e) => {
+                    failed += 1;
+                    if failed == 1 {
+                        eprintln!("tgcall: video → motore: {e}");
+                    }
+                }
+            }
+        }
+        eprintln!("tgcall: video codificato fermo, {sent} fotogrammi mandati, {failed} errori");
+    });
     let out = ctx.out.clone();
     tokio::task::spawn_local(async move {
         let mut n = 0u64;
         while let Some(frame) = rx.recv().await {
-            // in coda solo l'ultimo: se il motore rallenta non si accumula
+            // in coda solo l'ultimo: se ffmpeg rallenta non si accumula
             let mut frame = frame;
             while let Ok(newer) = rx.try_recv() {
                 frame = newer;
-            }
-            let fd = io::frame_data(Codec::I420, io::CAM_W, io::CAM_H);
-            if let Err(e) = engine.send_external_frame(user, StreamDevice::Camera, &frame, &fd).await {
-                if n == 0 {
-                    eprintln!("tgcall: webcam → motore: {e}");
-                }
             }
             if n % 3 == 0 {
                 if let Some((w, h, px)) = io::shrink_i420(&frame, io::CAM_W, io::CAM_H) {
                     let _ = out.send(json!({"ev": "video", "user": user, "slot": "local", "w": w, "h": h, "i420": B64.encode(px)}));
                 }
             }
+            enc.push(frame);
             n += 1;
         }
+        drop(enc);
         eprintln!("tgcall: webcam ferma, {n} fotogrammi");
     });
     Ok(child)
@@ -319,11 +362,41 @@ async fn run(engine: &Rc<NTgCalls>, ctx: &Rc<Ctx>, cmd: &Value) -> Result<Value,
             let u = user(cmd)?;
             engine.create_p2p_call(u).await.map_err(e)?;
             // microfono e altoparlante li gestiamo noi (pw-cat), come la webcam
-            let mic = MediaDescription { microphone: Some(io::audio_ext()), speaker: None, camera: None, screen: None };
+            // per le prove: RONDINE_TGCALL_MIC_SRC=file:/percorso (s16le 48 kHz mono)
+            let mic_src = std::env::var("RONDINE_TGCALL_MIC_SRC").ok();
+            let mic_desc = match mic_src.as_deref() {
+                Some(x) if x.starts_with("file:") => {
+                    ntgcalls::AudioDescription { media_source: ntgcalls::MediaSource::File, input: x[5..].into(), ..io::audio_ext() }
+                }
+                Some(x) if x.starts_with("shell:") => {
+                    ntgcalls::AudioDescription { media_source: ntgcalls::MediaSource::Shell, input: x[6..].into(), ..io::audio_ext() }
+                }
+                _ => io::audio_ext(),
+            };
+            let mic = MediaDescription { microphone: Some(mic_desc), speaker: None, camera: None, screen: None };
             engine.set_stream_sources(u, StreamMode::Capture, &mic).await.map_err(e)?;
+            // per le prove: RONDINE_TGCALL_SPK_SRC=file:/percorso | shell:comando | device
+            let speaker = match std::env::var("RONDINE_TGCALL_SPK_SRC").ok().as_deref() {
+                Some(x) if x.starts_with("file:") => {
+                    ntgcalls::AudioDescription { media_source: ntgcalls::MediaSource::File, input: x[5..].into(), ..io::audio_ext() }
+                }
+                Some(x) if x.starts_with("shell:") => {
+                    ntgcalls::AudioDescription { media_source: ntgcalls::MediaSource::Shell, input: x[6..].into(), ..io::audio_ext() }
+                }
+                Some("device") => ntgcalls::AudioDescription {
+                    media_source: ntgcalls::MediaSource::Device,
+                    input: device(false),
+                    ..io::audio_ext()
+                },
+                _ => io::audio_ext(),
+            };
+            eprintln!("tgcall: altoparlante {:?} {}", speaker.media_source, speaker.input);
+            // nelle chiamate private l'audio dell'altro arriva sul posto
+            // «microfono» della riproduzione (add_track(Playback, Microphone)
+            // in p2p_call.cpp), non su quello «altoparlante»
             let spk = MediaDescription {
-                microphone: None,
-                speaker: Some(io::audio_ext()),
+                microphone: Some(speaker),
+                speaker: None,
                 camera: Some(io::video_ext()),
                 screen: None,
             };
@@ -334,7 +407,9 @@ async fn run(engine: &Rc<NTgCalls>, ctx: &Rc<Ctx>, cmd: &Value) -> Result<Value,
             if let Ok(mut m) = ctx.sinks.speakers.lock() {
                 m.insert(u, spk_tx);
             }
-            callio.mic = Some(pump_mic(engine, u)?);
+            if mic_src.is_none() {
+                callio.mic = Some(pump_mic(engine, u)?);
+            }
             ctx.calls.borrow_mut().insert(u, callio);
             eprintln!("tgcall: audio esterno pronto (pw-cat, 48 kHz mono)");
             Ok(json!({}))
@@ -344,16 +419,19 @@ async fn run(engine: &Rc<NTgCalls>, ctx: &Rc<Ctx>, cmd: &Value) -> Result<Value,
             let on = cmd.get("on").and_then(Value::as_bool).unwrap_or(true);
             let camera = on.then(io::video_ext);
             let desc = MediaDescription { microphone: Some(io::audio_ext()), speaker: None, camera, screen: None };
+            if !on {
+                if let Some(c) = ctx.calls.borrow_mut().get_mut(&u) {
+                    c.stop_camera();
+                }
+            }
+            engine.set_stream_sources(u, StreamMode::Capture, &desc).await.map_err(e)?;
             if on {
                 let child = pump_camera(engine, ctx, u)?;
                 if let Some(c) = ctx.calls.borrow_mut().get_mut(&u) {
                     c.stop_camera();
                     c.cam = Some(child);
                 }
-            } else if let Some(c) = ctx.calls.borrow_mut().get_mut(&u) {
-                c.stop_camera();
             }
-            engine.set_stream_sources(u, StreamMode::Capture, &desc).await.map_err(e)?;
             Ok(json!({}))
         }
         "init_exchange" => {
@@ -413,6 +491,9 @@ async fn run(engine: &Rc<NTgCalls>, ctx: &Rc<Ctx>, cmd: &Value) -> Result<Value,
         "stop" => {
             let u = user(cmd)?;
             if let Ok(mut m) = ctx.sinks.speakers.lock() {
+                m.remove(&u);
+            }
+            if let Ok(mut m) = ctx.sinks.videos.lock() {
                 m.remove(&u);
             }
             ctx.calls.borrow_mut().remove(&u);

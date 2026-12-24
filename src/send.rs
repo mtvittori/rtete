@@ -218,12 +218,24 @@ pub enum Request {
     CallVideo(bool),
 }
 
+/// Lo stato del collegamento, come la testata di Telegram: «Connessione…»
+/// finché la rete non risponde, «Aggiornamento…» mentre si recupera.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Net {
+    #[default]
+    Online,
+    Connecting,
+    Updating,
+}
+
 /// Risposte dei worker: un solo canale verso il ciclo; ogni variante ha
 /// il suo aggiornamento di stato (le voci della vecchia LoopEvent restano).
 // Come SendKind: i payload viaggiano interi, il boxing aggiungerebbe solo
 // allocazioni.
 #[allow(clippy::large_enum_variant)]
 pub enum Response {
+    /// il collegamento è caduto o tornato
+    Net(Net),
     Hist {
         peer: ChatId,
         rows: Result<Vec<HistoryRow>, String>,
