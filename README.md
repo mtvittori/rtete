@@ -59,6 +59,8 @@ target/release/rondine-gui
 L'accesso (numero, codice, 2FA) si fa una volta con `rondine` nel
 terminale: la GUI riusa credenziali e sessione salvate. Click su un
 messaggio per le azioni (reazioni, rispondi, modifica, copia, elimina),
+doppio click per rispondere, e passandoci sopra col mouse compare accanto
+il pulsantino da cui escono le reazioni;
 📎 incolla un'immagine dagli appunti, 😊 apre gli sticker, Esc annulla.
 Click sul nome in alto (o ⓘ) apre la scheda della chat: bio, username,
 membri, media/file/link/musica/vocali condivisi, blocco dell'utente ed

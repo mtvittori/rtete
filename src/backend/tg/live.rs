@@ -10,11 +10,15 @@ use super::{dialog_from_message, reactions_from, row_from_message, seen_from_raw
 use crate::model::{ChatAction, DialogInfo, Live};
 use crate::send::Response;
 
-/// La voce di lista della chat del messaggio, solo se il peer è già nel
-/// pacchetto dell'update (niente rete: un messaggio da una chat mai vista
-/// senza peer fa rileggere la lista dialoghi all'app).
+/// La voce di lista di chi scrive in privato, solo se il peer è già nel
+/// pacchetto dell'update (niente rete). Gruppi e canali mai: Telegram manda
+/// gli update anche dei gruppi di discussione dei canali, dove non si è
+/// entrati, e il pacchetto non dice se la chat è silenziata. Per quelli
+/// l'app rilegge la lista, che contiene solo le chat proprie.
 async fn cached_dialog(client: &Client, m: &grammers_client::message::Message) -> Option<DialogInfo> {
-    m.peer()?;
+    if !matches!(m.peer()?, grammers_client::peer::Peer::User(_)) {
+        return None;
+    }
     dialog_from_message(client, m).await
 }
 

@@ -48,6 +48,19 @@ fn typing(app: &mut App, chat: ChatId, who: Option<ChatId>, what: Option<&'stati
     app.typing.insert(chat, (until, label));
 }
 
+/// Una chat fuori lista ha scritto: conviene rileggere la lista? Sì la prima
+/// volta; se poi non c'è ancora non è nostra (il gruppo dei commenti di un
+/// canale), e non si rilegge a ogni suo messaggio.
+fn ask_list_for(app: &mut App, chat: ChatId) -> bool {
+    const AGAIN: std::time::Duration = std::time::Duration::from_secs(30 * 60);
+    let now = std::time::Instant::now();
+    if app.outsiders.get(&chat).is_some_and(|t| now.duration_since(*t) < AGAIN) {
+        return false;
+    }
+    app.outsiders.insert(chat, now);
+    true
+}
+
 /// il nome del dialogo (come in sidebar) quando il mittente non è
 /// risolvibile dall'update (mappa peers mancante nel backend).
 fn dialog_or(app: &App, pid: ChatId, fallback: String) -> String {
@@ -67,7 +80,9 @@ pub fn handle_live(app: &mut App, live: Live, req: &mpsc::UnboundedSender<Reques
         Live::NewMessage { chat: peer_id, mut row, dialog } => {
             let outgoing = row.outgoing;
             let known = app.contacts.iter().any(|d| model::same_peer(d.peer_id, peer_id));
-            if !known && dialog.is_none() {
+            if known {
+                app.outsiders.remove(&peer_id);
+            } else if dialog.is_none() && ask_list_for(app, peer_id) {
                 // chat mai vista e senza voce pronta: si rilegge la lista
                 let _ = req.send(Request::Dialogs);
             }
@@ -350,6 +365,9 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
                 let pid = dialog.peer_id;
                 if !app.contacts.iter().any(|d| model::same_peer(d.peer_id, pid)) {
                     let pinned_len = app.contacts.iter().take_while(|c| c.pinned).count();
+                    if dialog.is_group {
+                        app.guests.insert(dialog.peer_id);
+                    }
                     app.contacts.insert(pinned_len, dialog);
                 }
                 app.link_open = Some((pid, post));
@@ -616,6 +634,14 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
                     app.profile_tries += 1;
                     let _ = req.send(Request::Profile);
                 }
+                // chi è in lista è una chat nostra; quella aperta da un link
+                // non c'è, ma resta finché la si guarda
+                app.guests.retain(|g| !list.iter().any(|d| model::same_peer(d.peer_id, *g)));
+                let open = app.open.filter(|o| app.guests.contains(o));
+                app.guests.retain(|g| Some(*g) == open);
+                if let Some(d) = open.and_then(|o| app.contacts.iter().find(|d| d.peer_id == o)) {
+                    list.push(d.clone());
+                }
                 crate::app::pinned_first(&mut list);
                 let sel = app.contacts.get(app.contact_cursor).map(|c| c.peer_id);
                 app.contacts = list;
@@ -777,6 +803,43 @@ fn name_of(app: &App, peer: model::ChatId) -> String {
         .find(|d| model::same_peer(d.peer_id, peer))
         .map(|d| d.name.clone())
         .unwrap_or_else(|| tr("sconosciuto").into())
+}
+
+#[cfg(test)]
+mod list_tests {
+    use super::*;
+
+    fn message(chat: ChatId) -> Live {
+        let row = model::HistoryRow {
+            id: 1,
+            outgoing: false,
+            from: "Anna".into(),
+            kind: model::RowKind::Text("ciao".into()),
+            reactions: Vec::new(),
+            date: 1,
+            reply_to: None,
+            reply_quote: None,
+            fwd: None,
+            edited: false,
+            comments: None,
+        };
+        Live::NewMessage { chat, row, dialog: None }
+    }
+
+    /// Il gruppo dei commenti di un canale scrive di continuo: non entra in
+    /// lista e la lista si rilegge una volta sola.
+    #[test]
+    fn gruppo_dei_commenti_non_diventa_una_chat() {
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        let mut app = App::default();
+        let group = ChatId(-1001234567890);
+        for _ in 0..5 {
+            handle_live(&mut app, message(group), &tx);
+        }
+        assert!(app.contacts.is_empty());
+        assert!(matches!(rx.try_recv(), Ok(Request::Dialogs)));
+        assert!(rx.try_recv().is_err(), "la lista si rilegge una volta sola");
+    }
 }
 
 #[cfg(test)]

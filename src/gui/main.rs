@@ -10,6 +10,7 @@ mod imgcache;
 mod marks;
 mod net;
 mod notify;
+mod popover;
 mod rec;
 mod settings;
 mod style;
@@ -40,6 +41,8 @@ pub const LOGIN_FIELD: &str = "login";
 /// Passi per unità della scala (1/20): il fattore si arrotonda a questo multiplo
 const SCALE_STEPS: f32 = 20.0;
 /// quanto resta evidenziato il messaggio raggiunto dalla citazione
+/// entro quanto due click sono un doppio click (la soglia di iced)
+const DOUBLE_CLICK: std::time::Duration = std::time::Duration::from_millis(300);
 const FLASH: std::time::Duration = std::time::Duration::from_millis(1500);
 
 #[derive(Debug, Clone)]
@@ -64,7 +67,16 @@ pub enum Msg {
     Jump(i32),
     /// bounds del messaggio e della cronologia, per centrare il salto
     Jumped(i32, Option<iced::widget::selector::Target>, Option<iced::widget::selector::Target>),
+    /// click su un messaggio: la barra azioni si apre appena è chiaro che
+    /// non è un doppio click (aprendosi sposta la cronologia)
     Select(i32),
+    SelectNow(i32, u64),
+    /// il mouse entra ed esce dalla riga di un messaggio
+    HoverMsg(i32),
+    LeaveMsg(i32),
+    /// le reazioni che escono dal pulsantino accanto al messaggio
+    StripOpen(i32),
+    StripClose(i32),
     Reply(i32),
     Edit(i32),
     AskDelete(i32),
@@ -417,6 +429,11 @@ pub struct Gui {
     jump: Option<i32>,
     /// messaggio appena raggiunto, evidenziato per un attimo
     pub flash: Option<(i32, std::time::Instant)>,
+    /// messaggio sotto il mouse, e quello con le reazioni aperte
+    pub hover_msg: Option<i32>,
+    pub strip: Option<i32>,
+    /// conta i click sui messaggi: un `SelectNow` vecchio non vale più
+    click_seq: u64,
     pub epoch: std::time::Instant,
     /// finestra a fuoco: la chat aperta non notifica
     focused: bool,
@@ -610,6 +627,9 @@ fn boot() -> Gui {
         now: std::time::Instant::now(),
         jump: None,
         flash: None,
+        hover_msg: None,
+        strip: None,
+        click_seq: 0,
         anims: Default::default(),
         anim_visible: Default::default(),
         anim_busy: Default::default(),
@@ -766,6 +786,11 @@ impl Gui {
             subs.push(iced::time::every(std::time::Duration::from_millis(ms)).map(|_| Msg::Tick));
         }
         Subscription::batch(subs)
+    }
+
+    /// il click corrente: con questo un `SelectNow` vale subito
+    pub fn click_seq(&self) -> u64 {
+        self.click_seq
     }
 
     fn req(&self) -> Option<tokio::sync::mpsc::UnboundedSender<Request>> {
@@ -1038,12 +1063,45 @@ impl Gui {
                 self.flash = Some((id, self.now));
                 return operation::scroll_to(HISTORY, scrollable::AbsoluteOffset { x: None, y: Some(from_bottom) });
             }
+            Msg::HoverMsg(id) => {
+                self.hover_msg = Some(id);
+                if self.strip != Some(id) {
+                    self.strip = None;
+                }
+                return Task::none();
+            }
+            Msg::LeaveMsg(id) => {
+                if self.hover_msg == Some(id) {
+                    self.hover_msg = None;
+                }
+                return Task::none();
+            }
+            Msg::StripOpen(id) => {
+                self.strip = Some(id);
+                return Task::none();
+            }
+            Msg::StripClose(id) => {
+                if self.strip == Some(id) {
+                    self.strip = None;
+                }
+                return Task::none();
+            }
             Msg::Select(id) => {
+                self.click_seq += 1;
+                let seq = self.click_seq;
+                return Task::perform(async { tokio::time::sleep(DOUBLE_CLICK).await }, move |()| Msg::SelectNow(id, seq));
+            }
+            Msg::SelectNow(_, seq) if seq != self.click_seq => return Task::none(),
+            Msg::SelectNow(id, _) => {
+                // un click sinistro in attesa non deve richiudere la barra
+                self.click_seq += 1;
                 self.app.msg_cursor = if self.app.msg_cursor == Some(id) { None } else { Some(id) };
                 self.app.disarm_delete();
                 Task::none()
             }
             Msg::Reply(id) => {
+                // il primo click del doppio non apre più la barra azioni
+                self.click_seq += 1;
                 self.app.replying = Some(id);
                 self.app.editing = None;
                 self.app.msg_cursor = None;
@@ -1105,8 +1163,10 @@ impl Gui {
                         emoticon: (!mine_already).then(|| emoticon.to_string()),
                     });
                     // optimistic_react lavora sul cursore di selezione
-                    self.app.msg_cursor = Some(id);
+                    let cursor = self.app.msg_cursor.replace(id);
                     self.app.optimistic_react(emoticon);
+                    self.app.msg_cursor = cursor;
+                    self.strip = None;
                 }
                 Task::none()
             }
@@ -2752,7 +2812,7 @@ impl Gui {
     /// quella aperta mentre la finestra è a fuoco.
     fn notify(&self, peer: ChatId, from: String) {
         // gli stati non suonano, come nell'app
-        if !self.settings.notify || peer == model::WA_STATUS || (self.focused && !self.background && self.app.open == Some(peer)) {
+        if !self.settings.notify || peer == model::WA_STATUS || self.app.guests.contains(&peer) || (self.focused && !self.background && self.app.open == Some(peer)) {
             return;
         }
         let Some(d) = self.app.contacts.iter().find(|d| model::same_peer(d.peer_id, peer)) else {
@@ -2810,6 +2870,9 @@ impl Gui {
             }
         }
         self.leave_chat();
+        self.click_seq += 1;
+        self.hover_msg = None;
+        self.strip = None;
         self.app.open = Some(pid);
         // i sensori della chat vecchia spariscono senza avvisare
         self.anim_visible.clear();

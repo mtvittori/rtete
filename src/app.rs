@@ -265,6 +265,12 @@ pub struct App {
     pub folders: Vec<model::Folder>,
     /// notifiche predefinite di Telegram per tipo di chat
     pub notify_defaults: Option<model::NotifyDefaults>,
+    /// chat fuori lista che hanno scritto (di solito i gruppi dei commenti
+    /// dei canali) e quando per loro si è riletta la lista
+    pub outsiders: HashMap<ChatId, std::time::Instant>,
+    /// gruppi e canali aperti da un link, forse senza esserne membri: in
+    /// lista finché si guardano, ma non notificano
+    pub guests: HashSet<ChatId>,
     pub quit: bool,
 }
 

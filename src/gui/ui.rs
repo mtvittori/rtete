@@ -93,6 +93,9 @@ const UNIGRAM_AUTHOR_GAP: f32 = 8.0;
 const UNIGRAM_SERIES_SECS: i64 = 300;
 /// bolla: larghezza massima e spazio interno
 const UNIGRAM_BUBBLE_W: f32 = 440.0;
+/// il pulsantino delle reazioni accanto alla bolla, e quanto ne dista
+const REACT_BTN: f32 = 26.0;
+const REACT_GAP: f32 = 6.0;
 const UNIGRAM_BUBBLE_PAD: iced::Padding = iced::Padding {
     top: 7.0,
     right: 12.0,
@@ -2074,12 +2077,27 @@ fn message<'a>(
             .style(style::bubble(r.outgoing, selected || flashing, first, last))
             .into()
     };
-    // click: azioni; doppio click: risposta al volo
+    // click: azioni; doppio click: risposta al volo; destro: azioni subito
     let bubble = mouse_area(bubble)
         .on_press(Msg::Select(r.id))
+        .on_right_press(Msg::SelectNow(r.id, g.click_seq()))
         .on_double_click(Msg::Reply(r.id));
     let align = if r.outgoing { Alignment::End } else { Alignment::Start };
-    let mut col = column![bubble].align_x(align).width(Fill);
+    // accanto alla bolla c'è sempre il posto per il pulsantino delle
+    // reazioni: quando compare non si muove niente
+    let side = REACT_BTN + REACT_GAP;
+    let room = if r.outgoing { iced::Padding::ZERO.left(side) } else { iced::Padding::ZERO.right(side) };
+    let corner = if r.outgoing { Alignment::Start } else { Alignment::End };
+    let line = iced::widget::stack![
+        container(bubble).padding(room),
+        container(react_button(g, r)).width(Fill).height(Fill).align_x(corner).align_y(Alignment::End),
+    ];
+    // tutta la riga, come Telegram Desktop: anche lo spazio vuoto risponde
+    let line = mouse_area(container(line).width(Fill).align_x(align))
+        .on_enter(Msg::HoverMsg(r.id))
+        .on_exit(Msg::LeaveMsg(r.id))
+        .on_double_click(Msg::Reply(r.id));
+    let mut col = column![line].align_x(align).width(Fill);
     if selected {
         // la barra si apre scendendo
         let h = g.bar.interpolate(0.0, 160.0, g.now);
@@ -2088,6 +2106,39 @@ fn message<'a>(
         );
     }
     col.into()
+}
+
+/// Il pulsantino che compare accanto al messaggio sotto il mouse; passandoci
+/// sopra escono le reazioni, come in Telegram Desktop.
+fn react_button<'a>(g: &Gui, r: &HistoryRow) -> Element<'a, Msg> {
+    let id = r.id;
+    let open = g.strip == Some(id);
+    if !open && g.hover_msg != Some(id) {
+        return space().width(REACT_BTN).height(REACT_BTN).into();
+    }
+    let p = style::p();
+    let face = text(model::QUICK_REACTIONS[0]).size(13).line_height(GLYPH_LINE_HEIGHT);
+    let btn = mouse_area(container(face).center(REACT_BTN).style(style::card(p.sidebar)))
+        .on_enter(Msg::StripOpen(id))
+        .on_press(Msg::StripOpen(id))
+        .interaction(iced::mouse::Interaction::Pointer);
+    let strip = open.then(|| {
+        let all = model::QUICK_REACTIONS.iter().map(|e| {
+            let mine = r.reactions.iter().any(|it| it.mine && it.emoticon == *e);
+            button(text(*e).size(18).line_height(GLYPH_LINE_HEIGHT))
+                .on_press(Msg::React(id, e))
+                .padding([3, 6])
+                .style(style::flat(mine))
+                .into()
+        });
+        mouse_area(container(Row::with_children(all).spacing(2)).padding(4).style(style::card(p.sidebar)))
+            .on_exit(Msg::StripClose(id))
+            // la rotella chiude: sotto si può tornare a scorrere
+            .on_scroll(move |_| Msg::StripClose(id))
+            .interaction(iced::mouse::Interaction::Idle)
+            .into()
+    });
+    crate::popover::popover(btn, strip, r.outgoing)
 }
 
 /// la riga di citazione sopra una risposta
