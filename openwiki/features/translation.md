@@ -1,7 +1,7 @@
 ---
 type: feature
 title: Message translation
-description: How Rondine translates chat messages with DeepL or an OpenAI-compatible service (Groq, OpenRouter, Ollama) — configuration file, test sentence, manual toggle versus per-chat automatic translation, worker dispatch and rate limiting.
+description: How Rondine translates chat messages with DeepL or an OpenAI-compatible service (Groq, OpenRouter, Ollama) — configuration file translate.conf (0600), manual translation (GUI 🌐 / TUI Ctrl-G), per-chat auto-translate of incoming messages queued in App.tr_queue, and the Test button.
 tags: [translation, deepl, openai, groq, ollama, ureq, auto-translate]
 sources:
   - id: openwiki-source-9fec9d1af408501c9c455161
@@ -14,26 +14,28 @@ sources:
     resource: repo://src/events.rs
   - id: openwiki-source-f985e52353b94464277d2b2d
     resource: repo://src/gui/main.rs
+  - id: openwiki-source-514af1f9d4353b80cbbf634c
+    resource: repo://src/paths.rs
   - id: openwiki-source-5b1fad98f7b3082039d72750
     resource: repo://src/sync.rs
   - id: openwiki-source-88bf525ee1897df0d3f5c2db
     resource: repo://src/translate.rs
   - id: openwiki-source-89402e3f86a3a076c01e7039
     resource: repo://src/worker.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-26T14:39:32.325Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
+    at: 2026-12-26T14:39:32.325Z
 ---
 
 # Message translation
 
-Rondine can translate incoming message text with an external network service.
+Rondine can translate message text with an external network service.
 This is independent from the UI's own languages (see
 [Interface languages](i18n.md)): a French interface does not imply French
 translations, it only supplies the default target language when none is chosen.
-Message text leaves the machine only when a translation is actually requested
-(README "Traduzione dei messaggi").
+Message texts are only sent to the configured service when a translation is
+actually requested.
 
 Translation should not be confused with **voice transcription**: ASR speech-to-text
 also appears next to message actions, but it runs entirely on-device through the
@@ -54,12 +56,14 @@ Both toggles live in `App` (`translations` vs `transcripts`) and share the same
 | `target` (ISO code, `None` = UI language) | `lingua = auto\|<code>` | auto |
 | `auto` (chat ids translated automatically) | `auto = id,id,…` | empty |
 
-The file is `<config>/rondine/translate.conf`, saved with `private_file`
-(0600) inside a 0700 directory because it contains API keys (see
-[On-disk storage and paths](../concepts/storage-and-paths.md)). Both the TUI
-and GUI read it with `Config::load()` at startup; only the GUI edits it
-(*Settings → Translation*: provider, keys, presets, target language, "Test"),
-calling `save_translate()` after every change. TUI users edit the file by hand.
+The file is `<config>/rondine/translate.conf`, written through `private_file`
+(0600 on Unix) inside a directory forced to 0700 by `ensure_private_dir`,
+because it contains API keys (see [On-disk storage and paths](../concepts/storage-and-paths.md)).
+Both the TUI and GUI read it with `Config::load()` at startup; only the GUI edits
+it (*Settings → Translation*: provider, keys, presets, target language, "Test"),
+calling `save_translate()` after every change. `save_translate()` also clears
+any stale `tr_test` result before saving, and writes the whole file through
+`Config::save()`. TUI users edit the file by hand.
 
 `PRESETS` offers three OpenAI-compatible endpoints: Groq, OpenRouter and a local
 Ollama (`http://localhost:11434/v1`). `TARGETS` lists twelve target languages.
@@ -97,28 +101,27 @@ target case-insensitively, letting the caller detect "already your language".
 
 ## Request flow
 
-<!-- openwiki: mermaid parse failed and this diagram was converted to a text fence so it does not break rendering. Fix the diagram source and restore the mermaid fence. Parser error: Parse error on line 20: ...e, status error;<br/>if auto -> set_auto Expecting 'NEWLINE', ',', '()', 'SOLID_OPEN_ARROW', 'DOTTED_OPEN_ARROW', 'SOLID_ARROW', 'SOLID_ARROW_TOP', 'SOLID_ARROW_BOTTOM', 'STICK_ARROW_TOP', 'STICK_ARROW_BOTTOM', 'SOLID_ARROW_TOP_DOTTED', 'SOLID_ARROW_BOTTOM_DOTTED', 'STICK_ARROW_TOP_DOTTED', 'STICK_ARROW_BOTTOM_DOTTED', 'SOLID_ARROW_TOP_REVERSE', 'SOLID_ARROW_BOTTOM_REVER -->
-```text
+```mermaid
 sequenceDiagram
-    participant U as UI (TUI Ctrl-G / GUI 🌐)
+    participant U as UI (TUI Ctrl-G or GUI globe button)
     participant A as App state
     participant W as backend worker
     participant S as sync handle_response
 
     U->>A: toggle_translation(peer, id)
-    Note over A: GUI auto toggle -> set_auto +<br/>auto_translate(peer, 20)
-    Note over A: history load / live NewMessage<br/>queue (peer, id, auto=true)
+    Note over A: GUI auto toggle sets auto then calls auto_translate for last 20
+    Note over A: history load and live NewMessage queue entries with auto true
     A->>A: flush_translations drains tr_queue
-    Note over A: not ready -> clear queue,<br/>status "configure translation"
-    A->>W: Request::Translate for each queued text row
-    W->>W: Semaphore(3) permit, spawn_blocking translate
-    W-->>S: Response::Translated { peer, id, auto, target, res }
+    Note over A: not ready means clear queue and status configure translation
+    A->>W: Request Translate for each queued text row
+    W->>W: Semaphore of 3 permits then spawn_blocking translate
+    W-->>S: Response Translated with peer, id, auto, target, res
     alt already in target language
-        S->>A: TrState::Same (status note only if manual)
+        S->>A: TrState Same, status note only if manual
     else ok
-        S->>A: TrState::Shown
+        S->>A: TrState Shown
     else error
-        S->>A: remove state, status error;<br/>if auto -> set_auto(peer, false)
+        S->>A: remove state and status error, auto off on failure
     end
 ```
 
@@ -129,12 +132,25 @@ dispatch through `worker::translate_job`, and result handling in
 - Only non-empty text rows are translated (`App::row_text`). In the TUI,
   `Ctrl-G` picks the cursor-selected text message or the last received one;
   pressing again hides the translation (`Shown` ↔ `Hidden` without a new
-  request), while `Busy` presses are ignored.
-- Opening an auto chat or turning auto on queues the last
+  request), while `Busy` presses are ignored. The TUI also warns up front that
+  translation must be configured when `Config::ready()` is false. In the GUI,
+  the 🌐/"Traduci"/"Originale" action on a message row sends `Msg::Translate`,
+  which calls the same `App::toggle_translation`.
+- Opening an auto chat queues the last
   `AUTO_TRANSLATE_LAST = 20` incoming, non-empty text messages that have no
-  translation state yet (`App::auto_translate`); afterwards, new incoming
-  messages in auto chats with a loaded history are pushed straight into
-  `tr_queue` by `sync::handle_live`.
+  translation state yet: `sync::handle_response` calls `App::auto_translate`
+  whenever a `Response::Hist` arrives, and the GUI's *Auto-translate* toggle
+  calls it immediately after switching a chat on. Afterwards, live delivery
+  keeps feeding the queue: in `sync::handle_live`, each incoming (non-outgoing)
+  `Live::NewMessage` for a chat whose auto flag is set **and** whose history is
+  already loaded (`app.histories.contains_key(&peer_id)`) is pushed directly
+  onto `App.tr_queue` as `(peer_id, row.id, true)` — no matter whether its
+  chat window is open, so background chats accumulate translations too.
+- The queue is dispatched from both front ends by draining `tr_queue`: the GUI
+  calls `App::flush_translations` in `after_change`, the TUI once per frame.
+  Each entry becomes `Request::Translate { peer, id, text, cfg, auto }` with
+  the message marked `TrState::Busy` first; entries already `Busy` or without
+  translatable text are skipped.
 - Each backend keeps its own `Semaphore(3)` (`tr_permits`, created in both
   `backend/tg/worker.rs` and `backend/wa/worker.rs`): at most three translations
   run concurrently, so bursts of auto-queued messages stay inside service rate

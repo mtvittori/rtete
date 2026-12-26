@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d709372d9d619143ec851b512ff78b6e7f2411f5743045e0eab688b25ff43728",
+  "pageVersion": "sha256:a9283957defa7e62e74d52c0cecdc2e07bdec47154d8ab49e98ccb8b91fbfaf5",
   "claims": [
     {
       "id": "claim_4b154f2cef264145a5f2f20bbf9a5137",
-      "statement": "Telegram API credentials are stored as one line '<api_id> <api_hash>' in <config>/rondine/credentials, created inside a 0700 directory with a file opened 0600 from creation.",
+      "statement": "Telegram API credentials are stored as one line '<api_id> <api_hash>' in <config>/rondine/credentials, created inside a 0700 directory (ensure_private_dir) with a file opened through paths::private_file so it is born 0600 on Unix.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L277-L329",
-          "version": "repo-lines-v1:sha256:0eb5e7b77743b381902e2a38e97350415d59dedf513dbe1385eaf8fb50c702f3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MWE1NjRiODA1NzVmNjQ0ZDUzZThlNDYyZjRkMzhhNjdlYzEzY2I5Nzg2OGMwYWNkNmYyNzcxNjZmN2I0YmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmOTlmY2JhYTAzNDIzZGFhZDczZTQxNmY2NDBmODQwYWZlZGI2OWRlNWM4M2Q1MDJhMTE5OTg4NmVmMDQwNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlMGIzODU3MjZmOTNkZmU3YTIyMzc2MzNlNDkxZjAyNGUzYWNhNzgxNDNiMDM0OGQxMDI5OTJlOWNlNWNmZjUifQ"
+          "resource": "repo://src/backend/tg/mod.rs#L402-L414",
+          "version": "repo-lines-v1:sha256:d05c7e23b83a976c6fc79563fe89eb9c76059054527886a9fa7708223442b090:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NWIxZWMwNGZjYWM0OTViZTA2N2NlOWJkNTE0NmI5ZTBkNjU4NWY2NTJjZDgyMzlkNmIyM2MzOGZjMjIzM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0NzVmMGZkMTVjYzZlNjMyZjJlMjljZjFlYjU2YzkyNDMyZDY5MjdmZjIwNzFmMTRhMTQ0ODg2M2IzZDRjY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlMGIzODU3MjZmOTNkZmU3YTIyMzc2MzNlNDkxZjAyNGUzYWNhNzgxNDNiMDM0OGQxMDI5OTJlOWNlNWNmZjUifQ"
         },
         {
           "resource": "repo://src/paths.rs#L145-L169",
@@ -21,7 +21,7 @@
       "statement": "The sqlite session file rondine.db is pre-created 0600 before sqlite opens it and existing files are chmod-ed to 0600 on Unix, because it contains authorization keys.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L394-L432",
+          "resource": "repo://src/backend/tg/mod.rs#L479-L517",
           "version": "repo-lines-v1:sha256:cc0c55e2b270bbca1c07b7fe97cb527d9e48d7547094cf9704405f49245e840a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjNzk1ZDc2YWVjODM3ZjhiNjNmNDkyZDg5YjRjYWRjOGMwZWM3MmM5NTFlYmUyYmViZjc1ZGUyYzNmMDM2ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmNmI2NzA0NTBmYjZhYWVmNjEyMTJhOTM4NjUyMmYzYTFlY2Q1ODU2YTg5YjU2MDlhZjQzNmU0YjU2ZmE1NGYifQ"
         }
       ]
@@ -31,7 +31,7 @@
       "statement": "TUI connection retries up to 5 attempts with exponential waits capped at 16 s, only for network-wobble errors, not for wrong credentials or codes.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L434-L500",
+          "resource": "repo://src/backend/tg/mod.rs#L519-L585",
           "version": "repo-lines-v1:sha256:0b19594b4b63ffa889f60e49d6f3a4fac59ab6750856f3dd5e367f2a15e2d45a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNGY2MDNiZTBhN2ZlZDdhNDc3MjI3ZDg4ZjQ2NmIyNDY1MDYzOTVlZTdmODI0YTM1YzgxMmM4MDgyZDg4NjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwYjcwNjc5NjNiN2U5N2Y1YmY0ZDA3YTkzYjE5MDMxNTJiNzU0MmQzYzIxNmI2MDNhZjVmOTJmZGNkNWM1NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0YzI2MGQ3ZWFlNDRkNmM0MjJlZjQ3MTUwNjBkMmVkMTdmN2UxOTBhZjBhZmQwNjk5OWQ3ZTExZjZkNzU2ZmEifQ"
         }
       ]
@@ -41,11 +41,11 @@
       "statement": "GUI sign-in uses sign_in_steps, which re-asks each step (phone, code, 2FA password) with an error message instead of aborting, receiving answers over an mpsc channel.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L331-L392",
+          "resource": "repo://src/backend/tg/mod.rs#L416-L477",
           "version": "repo-lines-v1:sha256:79503064f1b933ce71c70ad22b23b0c6f1d9fdbb694fb63aa2aeb0ff719971ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjZGY4NzI1OTE2ZmNkMjA0OWI1OTM0ZDU2Y2QzMzc3Y2EwNjQxYTM0OTdhYTVmOTgwNzE3OWQxOWRjZTEzN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiNzE0ZDcxZGJkZjM3MmI1YTIzYmIyMzEwZmM1M2QwNWZiMGViM2MzODdlYmM0ZDRkNzlhM2FmOWFmNzI5YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhMWZmZDEzMjg2MDhiMjVlZWQ1YjU4ZTgyNTNjNzU2ZDA1N2M1YTdhNjRjMDI5NzcyOWE0MzA0MTk3MTI1NWYifQ"
         },
         {
-          "resource": "repo://src/gui/net.rs#L247-L312",
+          "resource": "repo://src/gui/net.rs#L262-L327",
           "version": "repo-lines-v1:sha256:c7dfde5020f0ca1b6a1628a2d293b32b18443730a207d02618a49cc7e8062f0f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZDljY2Q1NWVkZjUyZDRmOTI3ZjZiZDgxNzk5MmU2ZTRlYjIxZTczM2Q5MWU5Mjg1NjhjNWIzZjNhMGYxMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ZWM1MDEwNTJmYmE3ODc0YWJlMWJmY2UwZDQ3ZjdkNGMzYjA4ZTA2NWM4YTBmNjVjMjE0YmMzN2I1NjkwNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExZGQ2NGE3MGE2ZjkwY2JiZDAwMWJiYmRmMjlkMTUxMGIyMjhlOWEzNTQ1OWYwNTBlMTFjY2YwN2U3M2ZiMTMifQ"
         }
       ]
@@ -55,7 +55,7 @@
       "statement": "Bare 10-digit phone numbers starting with 3 are normalised to +39 (Italian mobile); other numbers only get a + prefix, so foreign numbers need their country code.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L502-L522",
+          "resource": "repo://src/backend/tg/mod.rs#L587-L607",
           "version": "repo-lines-v1:sha256:e71c5609500ae9f487961cace382dfab51de9f4f34804f55b0b8069cbe5c6703:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1YjAzMTNjMDNiNGRiZDRhZjA2ODYwZTI1NDI4YTYyYmM0YjQ2MTk4Y2JlNWNkZTA0MDkwNTVlNjQxMTA5NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3YTc0MTIyNGM0ZTk0ZDJhNzQ4MmNjNzhhNTE5MWZkODllZjAxOWY4ZDY4ZjFiZmE2MWM1ZWQ4ZjcyOTZiNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwNWIwNTE2MDBlZjk0NTAwZDBhOTZiM2YwZjE1NGE2ZjgwOTYzOTY0Mjg0NGY2ODVjNTUyNTZhOTBjMjE5NWMifQ"
         }
       ]
@@ -65,60 +65,36 @@
       "statement": "The terminal 2FA password is read without echo through rpassword.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L563-L583",
+          "resource": "repo://src/backend/tg/mod.rs#L648-L668",
           "version": "repo-lines-v1:sha256:923cbdb803196dc83b4da913968bc52c1f87e728319830e2607841efb4327bef:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4YmI4YzVkODc4MGE2NzFjOTVmNGYyMGE2N2Y2NWE4OWZlZGMxOTExNTJkNGE4OGVjNmYxMDVmNjM5OGVkYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczMjJhZmUwMGIxZmRlY2ZiMWY5N2U2NjI3MWE0MTA3MThjMGE3MWM0MTkxZmQxY2Q0MDg3M2E4OTI1YmVhNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwYTc5MDVlODg2NzUyNjJiZjlmZTg2MTc1Mjc1NTRmNjI5OTJiODc1NGQ3NjIzYzc0ZjM5NzllODQ5Yjg3ZGUifQ"
         }
       ]
     },
     {
       "id": "claim_8de9eb36000b40d18a2245ef7620c2c3",
-      "statement": "In the Telegram dispatcher, preview conversions and avatar downloads share one 2-permit semaphore; each Conv task also downloads the mp4 first via wants_gif_file when the GIF-with-mp4 is missing from cache.",
+      "statement": "In the Telegram dispatcher, preview conversions and avatar downloads share one 2-permit semaphore; each Conv task first downloads the mp4 via fetch_raw when wants_gif_file reports a small Animated GIF whose mp4 is missing from cache.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L244-L250",
-          "version": "repo-lines-v1:sha256:8c922f1643bf51ee57b66b7a511dd7532a5b92b019c17082faa66727ca44d359:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmNjMWIyNDAzZTZhNTdkZWYzODE2OGVkMTE2NmQ1MmQ2ZjJjMTk3NzJmYjEzMGU3MTQwMmM0Y2YzZGRiZmUwMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTk2ZjhjYjA4M2ZhODAwYTRkY2QyOTY5NzIyZDdiOTI2ODZhZGQ5ZWJlMzY1NTQ5MmZhNjcyYjFhN2NlZDI0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjdkYzAxMjBlMmJhNDZmMzFlM2RjN2M5NTBkOGY3YWI3MDJmMDNmNzIzZDYyOTRlMmU1MTA4ZDYzZTllOWY3YiJ9"
+          "resource": "repo://src/backend/tg/mod.rs#L312-L330",
+          "version": "repo-lines-v1:sha256:55ab09733db3c2eb444efc8c1646abce69767c8c6e52ac6215a2c468d9cc6384:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MWMxYmNjYzQ3MmE1NTVlNmU0NWY2NTAwZjAyMGM5MmJlMzc3YmU5NDQ4ZjZkNGExYWJiMGI3N2RiMmI3OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ZGMwMTIwZTJiYTQ2ZjMxZTNkYzdjOTUwZDhmN2FiNzAyZjAzZjcyM2Q2Mjk0ZTJlNTEwOGQ2M2U5ZTlmN2IifQ"
         },
         {
-          "resource": "repo://src/backend/tg/worker.rs#L110-L131",
-          "version": "repo-lines-v1:sha256:8d59b28115de739966d9de7614f84f9d22f0df645d024e2810bd8207cc2a19ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NWY2MWNkNTgxMWIzNmU3Njc3YTlhNDY5NDI0NGU3YWYwYmMyYmUyYmU4ZWMwY2E1MjNiYjkzMGZjMjJmYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZWViNDc3OTNkMDE4NDIyYzNkMmUzNTA5NDA1OTE2ZmZmYmU2YjFlZjAxZDdhY2UyMDc3OTQ5MTJiZDY1MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0Yjk0NzQ0MGEzM2U0YTVlZTY1NzdjNmUzZmU3OTRkOWYwZTY5YmZjYmZhOWYyOTUxNTVhYWFmNGJjMDI5ZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyODZkZDkwYjg5YTA1NzA5ZjNlYjNiYTg5NWJkYWIzOTFmOGJmZDQxMWJhNGZjZmM2ZmNkZjczMThlYWVlYzcifQ"
-        },
-        {
-          "resource": "repo://src/backend/tg/worker.rs#L255-L263",
-          "version": "repo-lines-v1:sha256:651376ab4dd2bcde8ab674a5631c8129058ff29c0bae771398e63b2f5d7b5598:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjhhMTRhMTE5ODFhZWI5ZWJkMDYzMzFlNDQ4YjdhZGM1NjY3NGU1MTg3NDE1ZWQ5YTQ5NzBiNmQ0NTkyMWZkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDdlYzQxYTIxZjNiMzU4YTViNGVjZTliMTM2YjRhOWEwZWU0MmUwNDhiNGNkMzNiNWQzZjQyYzJjYWNmZjUxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmVlNmQ0NWU3Mjk3NjYxZmEzMjc3ZGJjYzIzNDhhZDk3OTcxMzJkYzZiY2I4NmNmZmY0NTk2ODJlMmM1NDNmYiJ9"
-        }
-      ]
-    },
-    {
-      "id": "claim_33139757b5ae4357bddfc09fb711647a",
-      "statement": "Telegram media cache keys are the hex MD5 of the server media id (media_key/media_id); fetch_raw downloads the original once via loader::cache_raw, except GIF-with-mp4 documents which download the full mp4, and other videos which download only the largest thumbnail as JPEG.",
-      "evidence": [
-        {
-          "resource": "repo://src/backend/tg/mod.rs#L1679-L1733",
-          "version": "repo-lines-v1:sha256:bf9bfeeccb420368a54643e5b1667b230780f060dd62d1d2bf7d3e89a55ace57:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNGY5MzIxZjU3NmI3NzMwZjUyZDQwYzk2OGIwZTIyZmJmNmIyZTdlYTljNDczYjI3MzdhZDA0ZDQ3ODc4MWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwZmM2ZTJlNjU0OTBkMDYxYjdlYmU4NzBmZTJiYTEyZmQxNmViODRiNzM0MjVlOGEwMTQ5OWU4YWJlZTY0Y2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5MDI4NmVkMjg3YmNkYWU0MTM5YjFkMmZkNmYwNjRjOGY4MzYwNTdjZmY1OGNjMGU2MTg5NTBhYmM3ZGFlYWEifQ"
-        },
-        {
-          "resource": "repo://src/backend/tg/mod.rs#L1735-L1749",
-          "version": "repo-lines-v1:sha256:b580334720919f0e867f1c15650211f561f3dacb9000d926be169c0cc8a7a35c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlNmU1NDAzMmZhOTc4NjZmZGI1MzZhNDc0MGE5MTFlNmRkODA2MTQ0ZmExODU0YTc0OWFhZjZjNjFkYzZjY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmYmRkMmNkNTdkZWI4NmI4ODE5YjYyZmQ3MjU5YzE3OGQ0MmUyNzE2ZTk3ODZkODMxMTlmMzcwOWU3MmRiNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ZDQzNzVlNjM0YjY1MmVlOTM1N2MwNTBjZWIxZDFjOGZiMjU4MGYwZTcyMWQ3YWNkN2MxYTM1NTYyODgzNjEifQ"
+          "resource": "repo://src/backend/tg/worker.rs#L138-L166",
+          "version": "repo-lines-v1:sha256:9b3285ccb79b2679f962fef17bfdd221fff1403c521bbdfeb4b8b8a445faf24e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzZDk4ZDM5OTc3M2I0NGZiMDhmYzQ4NTdmZDA2NGIzMTkzNTZlYzAzZTI0MGQ0NWI0YmViMThmMmVjYTUzN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NGIyYjhhMmRiZTgxYjZiODdlNGVlYWQ4MDc2N2QzZGY1NzJmYzFhYWRhMTQ0ZDc2NWQwNjMxZTI2OTE1OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNGEyM2YwZWJhMDRiMTZlMGI1ZjI1MzU2NzVlMjEwNDFkYjg5MmEzNjI0OTA4NmZmOGViOWViNzA1YTI2YWQifQ"
         }
       ]
     },
     {
       "id": "claim_f351a964ec744540942ccf8fc43c75d5",
-      "statement": "Live updates are streamed without catch-up and translated into neutral Live events sent as Response::Live; stream errors become Response::LiveErr and the task stops when the channel closes.",
+      "statement": "live::run streams grammers updates with catch_up: false; raw updatePhoneCall/updatePhoneCallSignalingData updates are diverted to TgCalls::on_update instead of becoming Live events, everything else is translated into neutral Live events sent as Response::Live; stream errors become Response::LiveErr and the task ends when the response channel closes.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/live.rs#L139-L166",
-          "version": "repo-lines-v1:sha256:a1f579e3b37882b9f986217abd299dcf87a8cff7bb0127b48cf9bb03dcb80c74:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ZmQwNjVlYmFiYTAyYjkwZWRjYTU3ZmFiYzM4Mzk3OGI3OGRjN2Q5MjliYWY3NWI0ZjMyY2Y0MTRkNTFkYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_c01279e315e34dfcadefe307840083ce",
-      "statement": "Message deletions carry a chat id only when Telegram reports a channel; otherwise the Deleted event has no chat.",
-      "evidence": [
+          "resource": "repo://src/backend/tg/call.rs#L435-L455",
+          "version": "repo-lines-v1:sha256:fb84c93b6248c1af20fb262437e3ba551b2d9a10042010921dd6b1688f2766c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTE3MzQ3YWJkZmExMmZlZDhiYmRmNTZiMmM2ZjgxNTVhYzc2OGU2MTNmMDU5MjZmM2FhNWUyMTEwNWU3MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3ZDVkNTc3ODM2OTIwMWM0NDc3NWViOWIwNWZiYzEzMzY2ODVmOTdlMzZkYjc2YmRlMDRlZGIzMDAxNmE4OTIifQ"
+        },
         {
-          "resource": "repo://src/backend/tg/live.rs#L40-L48",
-          "version": "repo-lines-v1:sha256:3e112205fdaf5498688e29ac66681cd94179e7a4dba12cd0dcb1206e32f09658:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdmNTBjOTE0NjYyMDE1NWEzN2ZjYjdhNzMwODEwZjg1ZGExYWMzYTZjNjhmMjgzNmFhY2U3MmE0MGIyZDYxMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmU0MTkzZTIyZGVmODRmYTBhNDk3NmY3Yjg3MjUxYjE5MGY0ZDkwZmFhNGJmYzUzNzMwZjdlMTg2MjY3Mjg5ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTFlZDhmODI3ZTRhMzc4ZjdjYjZmZDRiMjc4NGYwNTk0N2M0ZWQzZGNlOTMwZDg2Yjk4ZWZmNDJmY2ViZTVkNiJ9"
+          "resource": "repo://src/backend/tg/live.rs#L143-L177",
+          "version": "repo-lines-v1:sha256:9f4ed97c395fa7abc63d20eee0e373e910c4a539870b3aceace1da5a0fdf2e36:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ZmQwNjVlYmFiYTAyYjkwZWRjYTU3ZmFiYzM4Mzk3OGI3OGRjN2Q5MjliYWY3NWI0ZjMyY2Y0MTRkNTFkYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4OTc3MWZlMWI2NjI4ODc1YWEyM2U3ZGJlNGFhNzE0NjFkMDBjZGZiNjZkZGYxMWI5ZDgyMGFjNTg5N2ZkZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     },
@@ -127,11 +103,11 @@
       "statement": "Muting a chat sets mute_until to i32::MAX, archiving moves it to folder 1, and deleting a private chat loops messages.deleteHistory until the offset is zero.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L1377-L1429",
+          "resource": "repo://src/backend/tg/mod.rs#L1471-L1523",
           "version": "repo-lines-v1:sha256:15f0f132b5458db32ba0ed384c5c7810011fe7cf7b98ae34f3eabbd050573571:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlYzJmNzEwODYzOWE4YWFmOGIyYTE5ZmNkYWE5Y2E1ZDk4Mzk2NTVmMzRiMGJkMWM4MGYzOGVkOTVmMzEwMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1NTM1ZDBhNmFhMWU5ZWE3M2Q5Y2I5NjUwODY4MjM2ZGExNTFhMTlhMDNiYjMzZWViMjQ4NDM3ZmNiOTNkZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwODdkNDA3NzZlNDBmYzgwYjc2MDg3ZmFhOTI4MWZmMzAzNTU0OWRhNmJjNGU3ZjIxNjNlMzhlNGJkNzQ3MGYifQ"
         },
         {
-          "resource": "repo://src/backend/tg/mod.rs#L1446-L1494",
+          "resource": "repo://src/backend/tg/mod.rs#L1540-L1588",
           "version": "repo-lines-v1:sha256:bcac154bba9d29d78141c1f9f49a852c24e9bd6d4c2cc05b5751b8814d5316c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNDAzNGZkZmZlNDZkZThmOWFiMGE5YmUzNTE1Mjg4N2I5OGE2NDYzMzJhNWIxZDU5MzZjYWMxYWY2ZTUzOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzNWMzOGU0YzY1NjcyZDgyMGY5ZTczZTZjY2RhMDkwNjc0NWM2NzBhYmM4MDU2MWE5NWQwMzc0ZDEwZWVjMzkifQ"
         }
       ]
@@ -141,14 +117,166 @@
       "statement": "The self user, which has no numeric Bot-API id, is mapped to the sentinel ChatId 1<<40.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L34-L44",
+          "resource": "repo://src/backend/tg/mod.rs#L36-L46",
           "version": "repo-lines-v1:sha256:a048d99d72ef91695d37c2769433f251a06f18d1335a66d90139d53602eb123c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MTFkMWJiN2ZlNjJhZDIzNzBkOWI0ZTU1ZDU2YzliYzdmYjdlZTQzNGJkNGNjMWE4NGEzMjY3NjdmYjM0ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmZGNiMDU1ZTg5MzAzNTA1NTZkZjk2MThkZWRhNjZhMzJkMzBlNmI1NjY0MjY2ZWFjZTJjODcyYTVjN2JmY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYjFhNDk0OWM3MmQwYzFlNTliOGRjNmQ0NDM4OTg0MDlhMGQxMjQzMmE3NWI0MzRkZjQzZWYwZWUzZDk1YzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1e3a66d18084ba09085fa94e5953aff",
+      "statement": "Telegram media cache keys are the hex MD5 of the server media id (media_key/media_id); fetch_raw downloads the original once via loader::cache_raw, except animated-GIF documents at most GIF_MAX_BYTES (8 MiB) which download the full mp4, and other videos which download only the largest thumbnail as JPEG.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/mod.rs#L1775-L1833",
+          "version": "repo-lines-v1:sha256:10c16f3ef04de5fabbeb0e3dafe009c2b5effb16e5b44475ae609e7ccb4eee43:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MmQwYjU3ODgzYjVjOTBiNDJiMzg5OGFhZjhkYzZhNzI2NDJlMDU4ODg4OWJiMmM1NjIwOTRhYTVkNWY1M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkZjU4OTJmYTcwMTViOWExYTQ1NzEzYWY3OWFmYjQ3YjU4OTRhYTRkNTdkOGM0YjZiNWFlOTYwMTY1ZWEzYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3ODY0ZTkwODlkODBiMTQ0ZjEwODIzMDA0ZjMyMjY3MzFhZGViZmM5MzQxNjlmMjQ1MDRjMGRkN2VmZDUxMDUifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/mod.rs#L312-L322",
+          "version": "repo-lines-v1:sha256:3d21a904a3590af2963e197ec9868142a9debbfa364d8d4320e5d39c7c2e528a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MWMxYmNjYzQ3MmE1NTVlNmU0NWY2NTAwZjAyMGM5MmJlMzc3YmU5NDQ4ZjZkNGExYWJiMGI3N2RiMmI3OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExNWQ1ZDJjOGRjNDAxYzhjMWI5NGZmZTJlYTQwY2VlZTQ5NTAzYjc1ZWM3MDIxYzY5Mzk3N2IzZjYyNDQxNTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d43112e2e2f448e9b85e43ea26a4946",
+      "statement": "The live Deleted event carries the deleted message ids plus the chat id only when the deletion update names a channel, because channel message ids collide with personal-chat ids.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/live.rs#L44-L52",
+          "version": "repo-lines-v1:sha256:3e112205fdaf5498688e29ac66681cd94179e7a4dba12cd0dcb1206e32f09658:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdmNTBjOTE0NjYyMDE1NWEzN2ZjYjdhNzMwODEwZjg1ZGExYWMzYTZjNjhmMjgzNmFhY2U3MmE0MGIyZDYxMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmU0MTkzZTIyZGVmODRmYTBhNDk3NmY3Yjg3MjUxYjE5MGY0ZDkwZmFhNGJmYzUzNzMwZjdlMTg2MjY3Mjg5ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTFlZDhmODI3ZTRhMzc4ZjdjYjZmZDRiMjc4NGYwNTk0N2M0ZWQzZGNlOTMwZDg2Yjk4ZWZmNDJmY2ViZTVkNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c62969521e8346569a581299d56e7d04",
+      "statement": "worker::start spawns the request dispatcher, a connection heartbeat (watch_net) and the live update stream sharing one response channel; watch_net pings updates.getState every 12 s (3 s while down, 8 s timeout) and reports Response::Net(Connecting/Updating) only on state transitions.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/worker.rs#L92-L133",
+          "version": "repo-lines-v1:sha256:04602a522be0b1c2f689aea46e0b0eba56d359e757d9e667d95d1327a1a026fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0MjgwMGNiNTc0Nzg5ZWVlMjhlOTk5NTExOWQxNGNiZjQxNzM3YmY4ZDU4ZmFmNWRhNDJlMjhlZDQwNTkxODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MWE3NDhkZTU1NGM2MmYyYjdkMTFkYmMxZjNiYWE2ZDQ5NTViNzZhODExYjhhNzI5MjkzNzU3ZWRiZmRlMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmZTY4NjQyNWMyMzc3NWI5YjYyY2I4ZmY3NmNlZWU5ZTE4MTU0MDMzNGQ3MDJhNmM4ODdkNjY3MzgwNmUyYjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_719149102e5b4b1da2ec478a8403f0b9",
+      "statement": "TgCalls keeps exactly one optional Call behind a Mutex shared by the request dispatcher and the update stream; start_call rejects non-user peers and refuses to start while a call is in flight, an incoming phoneCallRequested while another call exists is discarded server-side with reason Busy, and acknowledging incoming calls uses phone.receivedCall.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/call.rs#L178-L214",
+          "version": "repo-lines-v1:sha256:10a65f6ea42aa0e3796301648be74e59496c3f22aef1da2ce224dbd088244440:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlMzBjOTNkOTlkNDRjMWI1N2FmYTQxM2VkOWU4MDc4MGMxMWUzMjEzYmU1NDYwNDQ0ZTg3YmE2MWNiZWY1MzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5MTM3ZGU5YWI0YmFjNzZlYTUzNjBhZTEyNjg5ZGY4Y2U5MGUxYmI2MzdkNjZiZGU4YjNiM2M3NzNhZTgxNDcifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/call.rs#L262-L276",
+          "version": "repo-lines-v1:sha256:c415ec9146296aa8e73963b36682d133d47f2be9fcc0f68f78b2908470fc76e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxYmQ5YzlkZDQ4OGM5N2FkYmFlNzAyZTA3YTlkMmE0YTc0ZTFmYzI3MTM1N2Y4NTQxODk0OTI1MzBjMjkxMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhM2NkMGQ1ZTU0MTE4ODNlYzI3NjUyMWM0OTRlNTg3YmI1MGFlMzlkMThjYzhiNjllYjZjYzAxNjMwYWY0Y2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1N2I5ZGNjNDkzM2I1ZmM0ODEzNTA0MGFhMDFmY2YzYTEzMzdlNTVjZjcxNmFjZjQyNzk4MDNkZWZhNTFkZGEifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/call.rs#L457-L501",
+          "version": "repo-lines-v1:sha256:aa98cb8985f99dc6ba4bdeaed8ee1687753a154e4a3c227dca3d5a7814233402:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNzU3NmY1YzA1YTliNWIxZjM5ZjQ1MjYxMDY5ODdlYTNlNmZjOWE0ZWU5NzQ5MGM1ZjAwMDBiY2FjOWZlOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3YTExNDhkYTBlMmZmMWRiY2FjYzlmOTg5N2ZkMjU5YTc5YmM4YTk4YjY0Y2IyNDU4YzI0MjgxNzI4NzRkOTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e65c5a60c6f45bfa1b5bb20db45a0d8",
+      "statement": "A Telegram call's audio, DH encryption and WebRTC transport run in the separate rondine-tgcall side-car process; tg/call.rs locates it beside the current executable or in PATH (crate::worker::which), communicates over JSON lines with per-command ids and a 20 s reply timeout, kills the child on drop, logs its stderr to <data>/calls.log, and fails calls with an 'engine not installed' error when it is missing.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/call.rs#L1-L137",
+          "version": "repo-lines-v1:sha256:5bf057e77d977c7ad231a4b6e7d83e5dcbe0deff4c38dcf362b487e2184509ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NTY2ODhhYzM4ZjE2OGE1MjQwMzhkMDU5OTg2MDZkYTk3NzhhMzU0NDRkZTljMWRhODJlMDBkMzBmZjk5NmVhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkM2I5YWNlZTMwNzgwNzU1OTdkNjNkMDcxZWI1NjM4NWRkZDk4MDc0NDU0ZTdjNWM2ODVjMjlmYjdlMDMwZWJiIn0"
+        },
+        {
+          "resource": "repo://src/backend/tg/call.rs#L139-L143",
+          "version": "repo-lines-v1:sha256:174810f70d7d6cf249d2967d54d205c76bef655932655633bc65af7540ad5c8f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ5MTkzYjdmY2Q4YTA4YjdkZjA0Zjc4ZTUyOWExNDVkNWE5OTYzODYwYmQzZTcyNGRmZmZiMTRlNTE0NWRmNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZThiZDJhNTUxYzRiOTc4YzZmYjhhYjI2YjQ4ZTNiZTk2NTQwNGRmNWE1MmY5NzJhM2I2ODFiMjc1MTM4NzY3NCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_49b0c8d4a4654d31a629eab8e01b3731",
+      "statement": "Call DH signaling follows getDhConfig then engine op protocol/create/init_exchange yielding g_a_hash (caller) or g_b (callee): the caller sends requestCall(g_a_hash), exchanges the accepted g_b for g_a plus fingerprint used in confirmCall; the callee sends acceptCall(g_b), and on the final phoneCall update runs exchange_keys then op connect with the TL connection list encoded per-server.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/call.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:16718106dd4def7a7c6e76ad5984436f7e263379503b3620e8389720f5c1a26e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NjY4OGFjMzhmMTY4YTUyNDAzOGQwNTk5ODYwNmRhOTc3OGEzNTQ0NGRlOWMxZGE4MmUwMGQzMGZmOTk2ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NjY2MzZmMzQ2N2E1NTAyYjNhYzQ2YjhmNmExODA3MjlkYzRkMGU0NGU4Nzg4MTc2ZmUyZjBlMzI5MDgwN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3Njk5NGRiNjBlYzJiZGZlYjlhOTZjNmQzODZmODEyZjBmOTVlYjU0OGVlMzE3ZDE4Zjg4ZGEwNzc0YzBiNDIifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/call.rs#L234-L358",
+          "version": "repo-lines-v1:sha256:9d5c4dea680bd400eda67968d97105d6ad4b88e90c1fba231267afa6efe0c3bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTBhNDhmYmE2ZDA0NDRkZWVhMjRhZmY4YTExYzI4N2Y2N2EzN2E0YjQ1OTY1ZDVlZjEwMDkzYzhmMjRhNmM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1MDcxYzZlOTIyZDY0ZTNjMmQxMmQxYjQwMDg0YzMxY2M0ZTc4MDdmYjQyZTdmNzIyOWNjODg2MDVlN2ZjOGI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhNWYwOWI0ZTkyZWQ1Y2VjZjMxNDQ2YjFmNDNiMTY0YzdkMTAwMWRiZWFmYzczYTA4OTUwYjMzMjZjYzY1NjQyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ZTM4ZGU3MTVjY2M1ODI3MTMyZjg2MTcyY2IwZGIwZWMxZTkyNTgzODVhM2Y2ODJjODVhMzdkZmIwMjA4MDIwIn0"
+        },
+        {
+          "resource": "repo://src/backend/tg/call.rs#L514-L622",
+          "version": "repo-lines-v1:sha256:2ce93668db6d28bb7e458ede9b2632c6c5b92fddacff05d514e42f0777c63f6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5YjMxY2VjMDRlY2Q2MGFhOTVkNzg1OGM1ZTcxY2U4YmViZDNiNzE0OTE4NGVjNGMxNTYzMDU4NWZjMjE0NzI1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3MjA5NmRiY2NkYzRlY2ZmMjg3YmI3NjRjMjBjMDZlYWZmYThmNmI3MzE1NTM1ZjkwOTVmZWFkMzM2NDY3ZmY3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkYTZiZTQ3NTIyZjc0YTE4YmJjMmI5ODQxZWUzM2E4MzA4NWQwZGUzZTFiNzc1ZjQxMTZmNmU3MjJhN2UwYTRkIn0"
+        },
+        {
+          "resource": "repo://src/backend/tg/call.rs#L689-L701",
+          "version": "repo-lines-v1:sha256:0a1fe767e858ac4b016adf4862354498ab78fcdb5bbabdc196b4c933618c7129:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0OWZlNzkxNmVkM2MzYmM4ZjNmYTY0MjIyYjIwM2VhYWEwNDUyZTU2MTAzMDRlMDg4Y2EyZDI0NjI2ZGIwNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_78735b44833844abb931b0e9567d6f38",
+      "statement": "Call teardown always pairs phone.discardCall with the engine's op stop, mapping the discard reason by stage (Missed for unanswered outgoing, Busy while ringing or rejecting, Hangup otherwise, Disconnect on engine failure or exit), and signaling data is relayed both ways between engine and server via sendSignalingData and updatePhoneCallSignalingData.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/call.rs#L361-L433",
+          "version": "repo-lines-v1:sha256:db7d577a3b3fd010f072eba04f2f226339db3d73464387cc078472c8274b33d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5M2E4ODZiNDBiZThmMzRkYzlkYjY2OGE5ZDJmMmQ2ZDE4OWUxMmMzOTkyYjY0YWE4OWY2NDk1NGE5YTA0OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MmVlNTdlNDFhOGMyMGFlMDE2NGRmMjYxNDM5ZGNjNDk5ZDM1MjA4MzQxNTE1MTZkMDQ3ZThkZWFlOGE0NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2OTAxNjA0YWJjYzA4MjkzZmJlYjJkZDRiNjMwMWM3Y2I1ODYxNTQwZWFjNzZkZjQ2NmFlZTAzYWI3YmYzM2EifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/call.rs#L440-L455",
+          "version": "repo-lines-v1:sha256:06094c09ccd839c8797862b10acd73926fc41c931818bfa03651613198234fa7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwODI1ZjlmYWU1NzEyZTY2NzUxN2I0OWNiMzcxY2YwNTRmOWM5OWIxM2E1NWEzNGQ5YWQyZmNiMDk2NjY1NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjMTE0ZjI0ZjliZWExYTJiNTc3MGU1NWFhMzEyNTYzYjVkYjE2YjJlYTE5ODI4NDJkZTA2NGZjZmUwZmE3MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3ZDVkNTc3ODM2OTIwMWM0NDc3NWViOWIwNWZiYzEzMzY2ODVmOTdlMzZkYjc2YmRlMDRlZGIzMDAxNmE4OTIifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/call.rs#L624-L686",
+          "version": "repo-lines-v1:sha256:a16d6f76609720f8e56af60acf62eb96af34d0d760f031cb50b01d0d2eea8429:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkOGZiNTc1Mjg0ZDA5MTVlM2VmYjMyMTU3NzQ5OWNiYTY0NzZjZDhhZDM5OGNhYzZhYmNhY2UwMTJiNTVkZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhMDk4NmUyZjczNmU4NDZjODY5ZTk3MDYwZGNkZTU4ZWNmMjBhMzg3ZjY3Y2Y3MjIxMDBmYTdmMzIxZTNiY2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b6a17c7aba9a430a863286d61dd0972d",
+      "statement": "settings.rs exposes eleven privacy keys and reduces each rule set with classify to base all/contacts/none plus an exceptions flag; set_privacy preserves existing exceptions and rebuilds the rule list with denies, then allows, then the new base rule last, dropping allow-extras under base 'all' and disallow-extras under base 'none'.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/settings.rs#L12-L138",
+          "version": "repo-lines-v1:sha256:3d77ce6ba8a1b188c59752070c2e17e5e377a79e5cb91edd5267390b1009e4a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NWQ0ZGZmY2MwNmYzMDlmODQ4YWUwZmU4YWQxMTE5YTUwOGJhODgzNzIzYThlMDdjN2M3MjM3MDE3MzEwMTdkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2YzM0N2M4NDFmMTUwODA1YjA2ODViZGRiOTdjYTU5YTFhN2JkMTI3Mzk3MTYzNTM0NWU1MzNlNmQ0NTAxODczIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxY2YzZjRjYjBjZTdjYmJhYjZiYjA0Y2U1YTZkYTljY2YzZWI4Yjc1ZDU5OWRkMzIwMTk1Nzc1NDQxZjUxYzJmIn0"
+        },
+        {
+          "resource": "repo://src/backend/tg/settings.rs#L416-L450",
+          "version": "repo-lines-v1:sha256:d4d421edd2888066cb19016f23ec39dd811461e34c11509813b3f1352776798d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYjVlZGY1OTQ5Y2ZlYTY3ODIyY2Y2OTExMzIzNjNkNjhkNmYxZTE2OWY1ZTBkNGY3YzE0ZTVmYTFlNmQ0ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NzRiNzM4N2U0ZGFlZDI0Y2MzODg1OTIzMzAxMWZlMDhiMDE5YjQzMDQzY2Y0OTljOWUwYzY4MWZlNDMwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyNWZjYThhMjhmZjBlOTNhYWZjNGRhZmQxNDRlZGM5MzhjMDYyZTIwYjMxYzU3YWQ0MWE0MjA4Y2Y1NTdlNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1ZTAzNmYwNTBjNjE1OGZiODI4MzJlOWExMGYwZDVkM2RlYzFhNmM1ODIwOTQ4MmZhYjY3ZjlkOTEzMDdjZTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a2735d1fb43940618e99d06d749c29f3",
+      "statement": "settings::load aggregates the whole account settings page into one TgSettings response, tolerating individual section failures but propagating the first real error when no privacy key could be read; blocked peers are resolved into BlockedPeer rows sorted case-insensitively, folders come from messages.getDialogFilters skipping the built-in filter, and writes arrive as Request::TgSet mapped one-for-one to setters answering Response::TgSet.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/settings.rs#L194-L310",
+          "version": "repo-lines-v1:sha256:ab064e56332c82d8b8aa6864955b38cc2a47a3db26fff26cfa19127b59756241:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNDkyMjhmYTcwZTMxMzA4MTZmMDA1MGI5ZWRhMzEyOTAwODM2NjczNzA5YjNjOWMwMjMzYjdjYjNhYTNkZWMyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNWY2ZjQ2NmU1OWNmYzMwNzAzYzQ1ZjcyYWY2NWRlNTRhYzM2M2QzNTRjYzFhMzMzMDM1MGFjZDQ1MjQzNGM0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmZGVhNzU0ZWEzMDAxMzkyODc3ZjdhMjNlNWM5OTBmZjk0Mzc3NTE1ZjdlZmMzMmFiYWRlOGIyNjFlNGE0ZTQwIn0"
+        },
+        {
+          "resource": "repo://src/backend/tg/settings.rs#L371-L409",
+          "version": "repo-lines-v1:sha256:991d4af21ae518956db950069614696635e26b58bd172f13568f578190cd89aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ZjYzMWYxOTM4Yjk0NGY4MjE5MWRiMjc5NWEzMTJlMjVkMTM2OWE4MzUxNTUzNGE5ZGY5NjI0YzU4N2ExNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjYjI3OWRmYjcwNDE5MTEwYTdjMGYwZDdhMmU0ZjIyMTA0ZDc3ZmEyNzZjYmZiOGI0ZjhmOWRhYjZlZmEwMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/worker.rs#L444-L475",
+          "version": "repo-lines-v1:sha256:5018984e6510811eb4fa75f69daa09e94a6c5b92c8e62a3902ff28348d7ccdba:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5YjllOWI2ZjdlN2EzMGFmMzE1YTczYjA3NThmOTY3ZmFlNWY4ZWE3NTY2NWJiY2MyODM4OGNlYjA3N2JmYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMzljNjBiYzA2M2QyOGVhM2MzMDgxNTlmOTExZWVjM2VhYTcwYTQzZWYyODNiMjRkZDQzZTJhYTNkMWZkZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2NDI4ZWNjNTYxODc0ZjNhZWNkZjZkZjU3NDk4YTM3YmUwNGRhMDllN2I4YThmMWJjNmRkZTMzYjMxODdlMTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8e5701cb688442cbf086c105452e20f",
+      "statement": "HistoryRow reactions come from collect_reactions on the raw message, which delegates to reactions_from: only standard emoji reaction counts (ReactionCount::Count + Reaction::Emoji) are kept, custom reactions without entities are dropped today.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/mod.rs#L255-L255",
+          "version": "repo-lines-v1:sha256:5a43da5afcde42366154ff41989d31dd7ed889d45154120b029806d74b1d7596:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE0M2RhNWFmY2RlNDIzNjYxNTRmZjQxOTg5ZDMxZGQ3ZWQ4ODlkNDUxNTQxMjBiMDI5ODA2ZDc0YjFkNzU5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE0M2RhNWFmY2RlNDIzNjYxNTRmZjQxOTg5ZDMxZGQ3ZWQ4ODlkNDUxNTQxMjBiMDI5ODA2ZDc0YjFkNzU5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNhZjgxZGJmNTQyYjIzMWU1NjBjZWIyZTAwZWZjNjZmMDk4ODhhMmNlZDg3ZTVlNDU5ODAwYjdhNDE2NDk0ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTIzYWZlN2I5YTEzNzA3YTI5OTQ4YTFjYTk2MTRlMDk5ZjU2MThmOTNkMTAyNDhjM2IzZDYwMjQ1MGEwZDQwOCJ9"
+        },
+        {
+          "resource": "repo://src/backend/tg/mod.rs#L280-L310",
+          "version": "repo-lines-v1:sha256:c2beea7806606921e3549841b4c3bd461570bc111b6253f8116f9d5b8d7adf97:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmZTE3YjUzM2EwZGMyMmY3ZDUwYjc4ZTEzMGU3MmMzZjQzYTM5YzdkYTQwMTZjNTRmOGQ1OWMwZWEzNzlhMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5N2JjMWMyYmM4YTYzMGM4OTAxMTcyZTFkMjU5MGY4OTNiOWZlMDczOGFhZGU1N2UyZmRlZGVhZDhiN2YwYjgifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-12T01:08:11.487Z"
+    "at": "2026-12-26T14:39:32.325Z"
   }
 }

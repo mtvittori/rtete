@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b588455de9d6e3ea56d0c95f565644036fba713842297fdef6fee5dbe411c8a8",
+  "pageVersion": "sha256:20443754b9ae6f7a12fe4b97cac49e2cab561350e538908523e78e2573e34630",
   "claims": [
     {
       "id": "claim_3d5b22a831ab4f2c94eb593ef370d1bb",
       "statement": "The gui feature enables iced and rfd and is required by the rondine-gui binary; the whatsapp feature enables whatsapp-rust, its SQLite storage without bundled SQLite, serde and qrcode.",
       "evidence": [
         {
-          "resource": "repo://Cargo.toml#L37-L39",
+          "resource": "repo://Cargo.toml#L38-L40",
           "version": "repo-lines-v1:sha256:129cc2c9161ded0d2bc917d9c60bc910c18d7e439d2894b86f7d799e3b0247a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZmNmMxYzczZTQ2ODViNmY1NTc5MmFlNTM5MjU1M2ZmNzlkM2NjMDY3YjBiNzRlMDY4Njk4ZjZiMmM3NmI4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2IxMjk2MTE2ZGFkMDAzNmZmMTFjMmY3OTBlYTBhZjg3NzkyN2ExMmExNWFjNmJjODMwYWZlMWJhMjJkN2ZjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzAwZTc5ZjRiODMwZjBkMTNhOGQ0MTE3OGEwZmNiYjkzYTM3NzNhZGYzZTBlN2U1YmM4MzAxNjRhYWMxNTk2YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGU3ZDRkNGI3ZWI4NDRhMzM3NGVhY2FmMzgyN2Q4ODgyZjMxOGU2MDA5ZDhkYjgwN2Y3ZGZkYzM1NWNkOWM4OCJ9"
         }
       ]
@@ -17,7 +17,7 @@
       "statement": "arboard is a dependency only on non-Linux targets; Linux uses wl-clipboard command-line tools.",
       "evidence": [
         {
-          "resource": "repo://Cargo.toml#L33-L35",
+          "resource": "repo://Cargo.toml#L34-L36",
           "version": "repo-lines-v1:sha256:86c866c728d0560c593a77f9ef0eaaa288087b1ea2d042e74a30362307c0c547:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzNjNTU3ZWQwZjY4OGUyZjdlZWMwMWRkZDQxNzk1MGI4NTJhZTgzNTczMGVmM2E3YTk3MTQ1ZDA3MjYwODI5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2RhZWI4ZmM3YzI3ZmE5MDhjNmE3YTlmYjMxNmE0YmZiNTNhM2RlN2NjMWY0NWM0NWNmNWFkZDY2N2Q1ZDM3MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2U4ZmI2Y2U0MGFmYjdkYTY2N2RkZDM4NWVlMjRlNDgwZjczZjZjN2VkYzIyZjk5NDQ3YWY1ZWNhZmNhZjI1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmZlODZlYjZkZmFhODY5NzJmMTUyNmE2ZmVkMzM2NGU1ZGI2NzU5YTgyOWFjMjhkY2I4NzUzYWUwNDk5MjBhNiJ9"
         },
         {
@@ -31,7 +31,7 @@
       "statement": "The release profile uses opt-level 2, LTO, one codegen unit, stripping and panic=abort.",
       "evidence": [
         {
-          "resource": "repo://Cargo.toml#L54-L59",
+          "resource": "repo://Cargo.toml#L55-L60",
           "version": "repo-lines-v1:sha256:f0b80355cab19f5acd244190e373d51cb32a85c6ff903819cf10992738dcfd8e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYxYjk5MGFkOGY0Mjg0YzM1NGNkOGY5YjZiMWIwZDAxNTY1MDJhYmIwOGFiMjlhYjUwODI0OTRkN2EwNzYwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzUwMTVhOTA3ZDgzNzZiYzNjYzEwM2ZiMmIwZDM4NDVhMTc1MDA4M2E3YmMzMDZkZjQ2ZmQwYjY5YjNmNzhiYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWIwZDgwMWM3MDdjNDBjNDMzN2FkNDRkNDc5ZTBmY2UxODViZjRlMjgxMjdiZDM1ZTQ5MDY5NGU0YmY4OGMwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
@@ -61,7 +61,7 @@
       "statement": "Runtime RONDINE_* variables include PLAYER, SCALE, CELL_W, CELL_H, FORCE_KITTY, FORCE_SIXEL, B64 and WA_PHONE, each also accepted with the RTETE_ prefix.",
       "evidence": [
         {
-          "resource": "repo://src/backend/wa/mod.rs#L435-L440",
+          "resource": "repo://src/backend/wa/mod.rs#L451-L456",
           "version": "repo-lines-v1:sha256:0a99b57df8315bcd54cee5946731defff5a1eed4643d54b2e5f4c811ca639d4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQyODAwY2I1NzQ3ODllZWUyOGU5OTk1MTE5ZDE0Y2JmNDE3MzdiZjhkNThmYWY1ZGE0MmUyOGVkNDA1OTE4MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTgwNzY5ZThhNjI3Zjg1YmQyYzNkNTUxOTcyMTNiNDFkYTE1ODM1OTQxZDlmNjVmMTk4YTY0M2VlZDVmMmQwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjc5NjAzMzcyNmIxY2IxZjNkODJkNTkwNzIzYWQ5YmQzODQ0NTliZGYxNTBjNmNlNDBmMzk0YTNmMWQwYzYyNyJ9"
         },
         {
@@ -77,7 +77,7 @@
           "version": "repo-lines-v1:sha256:4e4b3112d986f253e8539a99c7cd0ab39118833b2c3361bc7dd2c533d1b0ddd0:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM0ZjY1NWFiNjZlMmM2YWIwNjdiYzEzMzMwNDUxYTU5MDAxM2E2NjRmMDg5N2I1MWNiZjhiYjliNDBhMTFhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg0NWExMzg0M2UxOGJkZmNkNzczYzZkMDcyZTk0Nzg5MWY0NWE5ZjViODAzNmU1YjFkOGFmMzhlMzcyNjUwYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FjMzU4M2Y1ZjQ1MjQwNDgzY2E3YTdmNjQ3NmYzYWY3N2QyNjY0MDY1ZmExZTY2NGI0NWRiNTNhOWJkYmI2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGY5NTIyYWFiOWM4ODI1MGEzMDBlYzg0NDA5MGE5ZjQ3ZTRlNzM3NTM3YzgyNTkyZjUzNjAxMzBmMWEyNjc2ZSJ9"
         },
         {
-          "resource": "repo://src/lib.rs#L24-L30",
+          "resource": "repo://src/lib.rs#L26-L32",
           "version": "repo-lines-v1:sha256:1603a86a5ac616e1169a5cea6134caf738f45a740845c4e9869af3f717655b0b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY0ZWRlYTg0NDRkOGJiODVhZGU2OTYzMTBkMDE4YTg3YjRlZmE1NmJiNDdiYmViZWQ0Yzg1ODU1NWJhY2QyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTZmYjQyNzM2Y2MxNDg4Y2E1NTEzYTAzNTJlMTBlNTU0MDI3ZTUzNTViYzEwMzUxYWYyOTg4ODVkZjFlZTBlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDE5NzU1Mzc4MjAzODNjMjJjZDFlNDBkOWM2OTNjMTYwYjEzMzc5Zjk2NTRiOTA5YTA3YTNiNGFiZWZlZTUyYSJ9"
         },
         {
@@ -115,7 +115,7 @@
       "statement": "asr/ is a separate Cargo workspace (`rondine-asr`, GPL-3.0-or-later) kept outside the main package because tinyasr is GPL-3.0: linking it would put GPL code inside the Rondine binary, which CHIAMATE.md forbids without discussion (and names NTgCalls, LGPL-3.0, as the calls crate whose license matters if calls are ever added). A separate process also frees the model's memory at end of job and prevents an ASR crash from closing Rondine.",
       "evidence": [
         {
-          "resource": "repo://CHIAMATE.md#L26-L28",
+          "resource": "repo://CHIAMATE.md#L74-L76",
           "version": "repo-lines-v1:sha256:6df0615ed165acc175c5cd41e4c9cbbe90af9e3d119396304b92248ecdb1a233:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYwOWM2NDk5MmMyN2YxY2FjOTIxMWY0MDBmY2RkOTI3ZDIwYWM4N2Q4NzIzNzliZDc0N2NlM2Y4NTI5ZTJkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGI0ZjMyMWNlMWFkMmJkZjZiY2MxMzMxYzhhNjljMmI4OTU1NDZiYTU0OTA0ZGZjMTBlNzczNzFkNzBjYTg0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWFmOTBjNzM3MmZlZTc3ODg5NmQ5YzhlNmFmNzRiYTI2YmYyOTU3NTQ4YjUxZWI0OTJlMTBhYjM4NzBmMjg0ZiJ9"
         },
         {
@@ -165,14 +165,98 @@
           "version": "repo-lines-v1:sha256:434391f4fbcd5f2b95f92bc2bc2263b3a2eb2a37cf8e2b8500426924ada52610:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZTFlNzUxYjJkNTFjMWE3OGIxYmRmZWIyZDI1NzQwMzIyYjI3M2EwNDcyYjNhYWYyMTI3NTNhZjk5NDViMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NTgwZGFkNmM3YWJkMTVmMzAyZDdkN2JiNDEzY2VkNTY3NGE5YzU2ZWJhMDVmNTE4YmI4MWJjOGM3ZDBmZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxNTZkMTQyNGNiMzRjN2ZlYjE1MjQ1YjliNWYzZGM0NzQyOWJmYTcxZWZiOGM3NDgzOWIyMjI5ZTI1YmU4YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMDM1MmVkMDQzYWUzYmI4ZTQ3OGJlNWIzNTIzZjBlNzEyMGNiYzNlNzM1MGJmNmM3NTkxMTlkMjc3OGVjM2IifQ"
         },
         {
-          "resource": "repo://src/loader.rs#L165-L179",
+          "resource": "repo://src/loader.rs#L193-L207",
           "version": "repo-lines-v1:sha256:335465d14d605eb04f314fc6c88a041ac777f0970733d741f02a081f3d5c69fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNzA1MjJhZDk4NzkyYjZiNzYxNzkwNzcyYWNkZGE3N2M3M2RlZjZlNGY3NWFmYzQwMDUyN2M0YzliYzYwMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZTlkYWU1NDA4YzZhYWZjM2IzMGFjNzUwMGFjY2QzOTIxYTVhZmM4MjMyZWI3OWI2ZDY0MWNjOTBlODRmOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiZmM1ODg4YjA2MTYwYzQ2NzI1ZDYyYWUxMzc2NWM3YzUwZTE1NmFkYjU2ZmZhMDM5MjQ1MTAzODk5M2FmNWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_59da383d18094acdb834789705c315e4",
+      "statement": "The whatsapp feature now also enables whatsapp-rust's call codecs voip-mlow and voip-libopus, which make WhatsApp voice/video calls work; these features pull webrtc-dtls, webrtc-sctp and related crates that are not in the cargo cache, so the first build with the whatsapp feature must run without --offline (afterwards --offline works until a dependency is added).",
+      "evidence": [
+        {
+          "resource": "repo://Cargo.toml#L25-L40",
+          "version": "repo-lines-v1:sha256:d9ea87194a046be301c7fce09e92e38f7d80be86f8592885bd86fbc0a422a7b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4N2U2ZWVhZjI4OGVkOTI5NzM0MjI0MDI4ZmE2YzY2NTFkMTQxNzcxOGJjNWY4NGU4NDY5MmE0M2Y4ZTEyOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMTI5NjExNmRhZDAwMzZmZjExYzJmNzkwZWEwYWY4Nzc5MjdhMTJhMTVhYzZiYzgzMGFmZTFiYTIyZDdmY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyOGU2ZDg1YjRlOWRmNDRjYjNhZWIyZWMyMzk1MzkwYzIwNjAyZGIxMDM0ZmM3NTQ3YTQzZWMxMmM3NTU0NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlN2Q0ZDRiN2ViODQ0YTMzNzRlYWNhZjM4MjdkODg4MmYzMThlNjAwOWQ4ZGI4MDdmN2RmZGMzNTVjZDljODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b145efca43234054a87617d7c8db8edd",
+      "statement": "misc/build.sh is the everyday build entrypoint: by default it builds rondine-gui with the fast profile (--tui builds rondine with --features whatsapp instead), supports --release/--fast/--check/--install/--clean/--clean-only/--purge (flags combine), uses mold as linker when available, cleans other profiles' target dirs and incremental/deps older than 2 days with --clean, and with --install does an atomic install into ~/.local/bin (copy to .new then rename; previous binary kept as .bak plus a per-day .bak-AAAAMMGG).",
+      "evidence": [
+        {
+          "resource": "repo://misc/build.sh#L1-L101",
+          "version": "repo-lines-v1:sha256:e6c37b1d24bc762cd6f6e5cdbbef7a769f1c7afe1f9a259ff677af59748a5dd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZDk1ZmMwNGE4MGM5NTJmNDljZTQxODg2MjdjNTNiMGZiZThjNDQwNDFiOTUyZDU5MmFjZDFkZTk5ODYxNDY2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzNzY5ZDIzN2NkNDIwYjlkMzhiOTgxYTBhNGY2NzcwMTkwYTRhODNkY2ExZmU1NmM0ZjViYTFlMmNiYzBlZjc2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1566ef3f7d534487be1c154259447f8e",
+      "statement": "The fast profile inherits release but disables LTO entirely (lto = false), sets codegen-units = 256 with incremental = true, and keeps symbols (strip = false); a [profile.fast.package.\"*\"] override builds dependencies with codegen-units = 16 and no incremental compilation so they stay close to release quality.",
+      "evidence": [
+        {
+          "resource": "repo://Cargo.toml#L62-L73",
+          "version": "repo-lines-v1:sha256:a75f172669547b153308325e51db2a9cb9997a6967a40cb76597ba7b6d838a5a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZmNhMTJlMzQyYjdiMDhiNzc3MzlhOTE2NDY5OGU2ODljNmFhYWNiMzkzNjliYWRiZGRhOGNkMzVmM2Q1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwZDU1NzQ2M2VkMzVhYTI4Y2YzZWVhM2Y0MjA2MjU0NDFlMzc5ODdkY2ExZGNiOThjZDMxOWMzNDczMzFmYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NGM4ZWIyN2NhMWFjNWUyZWY3MzUzNDI3ODk2NDZjZGEzNWZkMzhmYTAzMWRhOTI0MDFlMzAzNmZkN2RiMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e7c7e52b21a1426ab614639a3c396857",
+      "statement": "Builds are long: the full GUI release build takes about 4-7 minutes and CHIAMATE.md advises launching builds in the background; the recommended test command is `cargo test --features gui,whatsapp --no-fail-fast`, recorded at 62/63 passing with the one failure (ogni_testo_ha_la_traduzione_inglese, unused emoji group titles missing from locales/en.txt) pre-existing.",
+      "evidence": [
+        {
+          "resource": "repo://CHIAMATE.md#L173-L184",
+          "version": "repo-lines-v1:sha256:d9a8dcf69ac0aa669a0269de68ffad4f5d32f5ad54b9c2e68e4306cee13d8e64:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYjdlMWUwY2JkYjIxNzI4NmMwZWRmZmIyYmY5NDhkZjcyNzE5OTI1MWUwM2NkMjYyOTAwNGJhYzUzYTQ2ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMDdjNDdmZDRkNTUyYjgxNjcwNmIyNTRjYzI3ZDhkNTdjMGE3NjE1NGFkYmI1YmUwOWQ1YjdmMzA2NDIwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMjA5MjAxODU3N2EyZWU2OGY5NjYwNzRiOTJmNWM4MmYwNGM2ZmEyMGRjNmE3NGZiNjY5ZDkyNTA3ZjJiMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0NGU3YzBhNmEzMWYyYWY0ZjYzNTJjYjlmMTg4YjRjMGE2ZGZiY2NlNjFjOWJjZjBiYmRiMDlhN2QyZTczNzgifQ"
+        },
+        {
+          "resource": "repo://misc/build.sh#L81-L85",
+          "version": "repo-lines-v1:sha256:bfceb9e3a5d0786ce31831eb2674e4261707ba840ac6fa52edc3b7036fe9bea4:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDIyYWJlM2RhYWRkYzU0MGI3Njg5OTk2ZDBhZGNhNzdkNGUxYzM5Njg2NTkyMTFjZDNkMTlmNWMxMjdlODhiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzFkY2YyOGJjOGFiYTE5OWQ2OGI4MmJlNjQyZjgxYTE0NjYyY2NjYmE1MzUxZjlhOGViYjg1MzkzYjQ4ZDM0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTkwZGQ0OGFkNGVlNjc2NDc1ZGVkMmY0YmQ2NzIzZGRkMWM4OWZhODdlODZkZmRmZmMyZjI0Mzc5YTk1ZTk4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmUwM2JmZDA3OTdkYjExM2Y4ZTYyYzJkMDliNTQ1NDk5MDhlZWYzNTk1NzFmMjVmYTI3NjlhNWE5YmRjNWRlNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0abdcf0175c149bfada32a7406ec091b",
+      "statement": "tgcall/ is a separate Cargo workspace (`rondine-tgcall`, LGPL-3.0-only) that is the media engine for Telegram calls: it is a separate process because NTgCalls is LGPL-3.0 and brings C++ WebRTC static symbols that could clash with Rondine's, and a crash must not close Rondine; Rondine does only MTProto signalling and talks to it over JSON lines on stdin/stdout. tgcall/install.sh builds with cargo build --release and installs atomically into ~/.local/bin (write rondine-tgcall.new then rename over the target); the ntgcalls 4.0.0-beta07 build script downloads ~32 MB of prebuilt static libraries from GitHub, so the first build needs network access and the user must be warned before building; src/backend/tg/call.rs finds the binary beside Rondine or on PATH, reporting \"motore delle chiamate Telegram non installato (tgcall/install.sh)\" otherwise.",
+      "evidence": [
+        {
+          "resource": "repo://CHIAMATE.md#L141-L154",
+          "version": "repo-lines-v1:sha256:769fa4a5e1deb122da2d150a311f028ad69dcf6a97e6cd9eb23237963ee40209:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmYjE5MWMxYzUzZWIzNTJiZjdlMTBjODZlNDE4OGFlOWJiNzQ5YzY0MGRkYzA4MWNlOWZiMjFlODM1MzYxYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlYTZhOGYwYjBlYTIzOGQwYmM3NDYwNTE5ZWFmNTE5OGZhNjMzYzQxMzJiZWQ4NzUwOWUxOGFiMWU0OTljNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0MTU3NDdiZWQ4ZDI3YjhmOGVlNjBkNmM3NWQxZTFlYTI0YTliMDA1NDkxNTM1OTZhZjZjODNjYWM4MzliNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5YjA1OGRlY2MwNjQ2ODc1ZTQ2MGVkZTYzNWVlNjVlNGViMWZkYjljN2IzNTFkNDY5MTQ5YjcwNTYyMmEzNjgifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/call.rs#L37-L74",
+          "version": "repo-lines-v1:sha256:20647a41d70aa83c680dfc46e397e8c8fe156600a484198170337ff3d0763338:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYjM0YTljYmVjM2NiNGQ5YTAxMTFmN2Q4YjhjNmNkZjczNTFiMTY5YWZiM2M1MWQ4NjVkZDcxMTIwNTJiMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MWIwN2M3ZWE0M2ZmMWM5YjA0NTU4Yjg5NzU0MzUzZTdjODY2M2FlZGRhMThlYjcxZTI3MTRkNmQ5YmU5ZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMGU2NDFiNWM5MjUzNjY4OWU3NThlN2E1M2I2NWM0ZmM3MDU5ODJmZmRiZGMxODcxZDAwY2YxMzQ5NzBmODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4N2VlMGJkYTg1ZjA0NzI0ZDk2YWYyM2Y0MzNmMjQ0YWI5YjEzNDdlY2IyZjhhNzBjYjg0MDMwZDNjNTI1M2EifQ"
+        },
+        {
+          "resource": "repo://tgcall/Cargo.toml#L1-L24",
+          "version": "repo-lines-v1:sha256:6fafee5bdc00914d1e2449b2418248fa8f58e4966a9a088c379f912059856296:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YzQ5NWMzOGQ4OGZmYTI3NmNkODk2ZWE5ZGU4MDg2ZTQyMmM2ZmQzNTIwMzA2NWI0MzZjNmQ5ODZlYzhmOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmOGZjYTZhODkzMGMyYWRmNDdjZDlkNGUzZjdhZjQ0ZjE2YTEwNWZkOThjNGM2ZTA4N2E4ZGYxYTdjOGU1ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tgcall/install.sh#L1-L9",
+          "version": "repo-lines-v1:sha256:48fd3a3be8bf37d29fc438776b78d4a8087dbb8bafdf555c723fc1ae0243bac5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgwNzZkM2QyOGQyMWUwMjAxMmIyMGVhZjdkYmY3NTQwOWE2Mjc3MTM0NDM5MDI1ZjI4MmUzNjhlMzMwNWFiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQyZDBjZmRjZjMyNzBiOWQ4MjZhNGVmMjdkZTI5ZjA4MTdiOWUxMzVhZDQ2MmZhZThkZmViMTBmMTJkMWU1OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bddac0c17a8243cbbddd044e92c076c5",
+      "statement": "rondine-tgcall supports test-only environment overrides: RONDINE_TGCALL_MIC/RONDINE_TGCALL_SPK replace the pw-cat device commands, and RONDINE_TGCALL_MIC_SRC/RONDINE_TGCALL_SPK_SRC feed the engine from fixed file:/shell: sources instead of live devices; they are not needed in normal use.",
+      "evidence": [
+        {
+          "resource": "repo://CHIAMATE.md#L226-L228",
+          "version": "repo-lines-v1:sha256:8a2425f9760874d8d552bead7023cad6b0ec8449b7db1a187b0fc2d503aacef6:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA4YjBlY2ZhOGRiMTFmZTg5ZmMwYTY3YzY3ODBlYWFmNjA0NjkzMDVlOTFkMTA5YmFlMzM0NmZjMmI1M2M2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQxZTRlYmY3MTM2ZDFlOWU4NmJhZGMzNGEyYTYzMjExYTI2NTZjMTUxNzQzODNjZDcxODQ2MDE5OWQzZmEzMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODE0MTcwMzdkMjM5MzFjMjRhYTUzYzFjMWRlZWQwZjJlNjEzZWM4OTYyNzc0N2NiYTQ0NmNiMTE5ZDAxYzc3YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tgcall/src/io.rs#L65-L65",
+          "version": "repo-lines-v1:sha256:1298741136e21b53be27c2fb608c0464932f52104b52f89507f8ff3b3daa15f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI5ODc0MTEzNmUyMWI1M2JlMjdjMmZiNjA4YzA0NjQ5MzJmNTIxMDRiNTJmODk1MDdmOGZmM2IzZGFhMTVmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI5ODc0MTEzNmUyMWI1M2JlMjdjMmZiNjA4YzA0NjQ5MzJmNTIxMDRiNTJmODk1MDdmOGZmM2IzZGFhMTVmNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWZiNzkwNjBmNTgwNzAyNzlkYjcwNDZiODA0OGEyN2MxMGM0MzlkNWVlOWIxYjJiYjQwM2QyMDZjYTBlOWJlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTljZGE2YmFmZmUyNDlkZjhjNWM5MjM1OGQ4NmIwYTJlZDQ4YmJmZTk3M2JjNDg5MTIzZjdhOTVkZmRiZTNmNyJ9"
+        },
+        {
+          "resource": "repo://tgcall/src/main.rs#L365-L379",
+          "version": "repo-lines-v1:sha256:63c5426d55eee4a87ba5bc8d8b772c55d36257760844ccbcc76a708e066094ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwODNmNmVhM2MxMTAxNTZjMGY1N2E1NzY2YTNjMjE1MzgwNGQ2MjgwNDUzNDFlYjU3ODZjMDMzZWI2OGJiNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0YjY2MDgxZDQ3ZjcxNDI3NjkyZWJiNGQ1OTdhOWQyZTU2ODA3MTJiZjhhZDc2MDk5NDBjM2M4N2M2MGNhY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1M2JiYTI0YTFkOTdmN2Q5MDhhZDRiYjQ2MGM5NTM0NThmYzEyMzY3ZmRmNjJlMzE0NGEyNTVmZDg0YjdjMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkZTA4NzlkMzc4MTU5YzZiZDk5NWJlMzQzNmZmYjEwYjk2OTk4MThkOTlhODAzYWE5MGYzYmRjMTBmNmVkZmYifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-12T01:08:11.487Z"
+    "at": "2026-12-26T14:39:32.325Z"
   }
 }

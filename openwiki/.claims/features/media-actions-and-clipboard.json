@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:de260e8e2719fc4b384f3c624bae4e0c7f467aac23d98e124298d6353df0a4ef",
+  "pageVersion": "sha256:13f17ea2778721a559e57abd25888a3d243c9461ea347ac651f8dacda2eb698f",
   "claims": [
     {
       "id": "claim_ba7621578ab9400fb0a17038011a62b0",
@@ -31,7 +31,7 @@
       "statement": "On Linux the clipboard uses wl-copy (text on stdin to avoid option parsing) and wl-paste; on other systems it uses arboard, which cannot read files copied from a file manager.",
       "evidence": [
         {
-          "resource": "repo://Cargo.toml#L33-L35",
+          "resource": "repo://Cargo.toml#L34-L36",
           "version": "repo-lines-v1:sha256:86c866c728d0560c593a77f9ef0eaaa288087b1ea2d042e74a30362307c0c547:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzNjNTU3ZWQwZjY4OGUyZjdlZWMwMWRkZDQxNzk1MGI4NTJhZTgzNTczMGVmM2E3YTk3MTQ1ZDA3MjYwODI5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2RhZWI4ZmM3YzI3ZmE5MDhjNmE3YTlmYjMxNmE0YmZiNTNhM2RlN2NjMWY0NWM0NWNmNWFkZDY2N2Q1ZDM3MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2U4ZmI2Y2U0MGFmYjdkYTY2N2RkZDM4NWVlMjRlNDgwZjczZjZjN2VkYzIyZjk5NDQ3YWY1ZWNhZmNhZjI1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmZlODZlYjZkZmFhODY5NzJmMTUyNmE2ZmVkMzM2NGU1ZGI2NzU5YTgyOWFjMjhkY2I4NzUzYWUwNDk5MjBhNiJ9"
         },
         {
@@ -77,7 +77,7 @@
       "statement": "Pasted text keeps newlines in the compose box capped to the remaining character limit and turns newlines into spaces (max 200 chars) in search.",
       "evidence": [
         {
-          "resource": "repo://src/app.rs#L262-L270",
+          "resource": "repo://src/app.rs#L295-L303",
           "version": "repo-lines-v1:sha256:f46dc86fcd156ad0da3ab5467abb4c164352c0bde2e4daa32ff89b2b3beca7eb:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg4MzVhMzhiMmRlNTQwMDE5Zjg2MDI0NTIzNDM4YzJkNGI1NTE5MTVhMDZjNzYyNzhjMTI0N2FmOTIyOTVlOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2E2ZDc5YTNmOGRmZjU5MGQyYmQwMzQ2Mjc3ZWE4MTY5MjUwZTIwYWZmOWNmNGM1MGJjNzYwMjUxOTU3NDQ2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjNiZWNjMDNmY2FiYzQwOTg3NzQ0YTBmMGNlMTg5N2M1ZjRmNjI4YmM5YjA4MjZmMTFiYzI0YWM3NjM0OTYyZiJ9"
         },
         {
@@ -109,7 +109,7 @@
       "statement": "Private-link channel ids map to Bot-API chat ids -(10^12 + id), matching the Telegram backend's ids.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L1852-L1867",
+          "resource": "repo://src/backend/tg/mod.rs#L1949-L1964",
           "version": "repo-lines-v1:sha256:80e2a334476e85094b6a85885cc04403cc90228acdf3a306ff5aecbe1b56e165:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYjVlZGY1OTQ5Y2ZlYTY3ODIyY2Y2OTExMzIzNjNkNjhkNmYxZTE2OWY1ZTBkNGY3YzE0ZTVmYTFlNmQ0ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhZmY1ZDhiOTYxMzU4NGE2NjAxMWY4NTk2YjYzZjYwYTA1MzVjMDgzZmU4NDM4ZjgwODE1MWNlZTQ4Y2ZkOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyNTk4MTIxZGJjYzJhMjQwMmEyM2RkM2MyMDhhNDk1YzdkZTM2YjI0NTk5MTE3OTFjZTNjNWZlOTc1ZmYxOGYifQ"
         },
         {
@@ -130,11 +130,11 @@
     },
     {
       "id": "claim_8234ed586d4945aca82638f34f31d7ba",
-      "statement": "Telegram link resolution returns a ready dialog for usernames, an invite preview with title and members for unjoined invites, and joins via ImportChatInvite; private links to unknown chats fail.",
+      "statement": "Telegram link resolution (resolve_link) returns a ready LinkHit::Chat dialog for usernames, and for invite hashes calls messages.checkChatInvite where Already and Peek both become LinkHit::Already while a pending invite becomes LinkHit::Invite with title and member count; private links always fail with \"chat privata: non è fra le tue\". Joining goes through join_invite/messages.ImportChatInvite.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L1772-L1845",
-          "version": "repo-lines-v1:sha256:4ea37063507f1cf1332344f01791165864240b4c01580298a2b66f48f5f5a1e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZjU4NzZmOGYwYjJlZmQ1MjU3MTJhNWUyZTY0OWMyYTc5YmVkZGVhZWI4NTQ5NDkwOTkzMGQ4ZmQ4MjQyMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjZjdiMGQ1ZGQyNTI5YWZlOGU2YTYwZWE0NmRkMzQ4ZmM0OWZiYzcwNGRjZjAwMmMyZDJjY2I0MWFlMTBkZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
+          "resource": "repo://src/backend/tg/mod.rs#L1866-L1925",
+          "version": "repo-lines-v1:sha256:53581edb04768fc7d43e66c8ec852843753e53538330e04c15cad63d9b3eb784:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZjU4NzZmOGYwYjJlZmQ1MjU3MTJhNWUyZTY0OWMyYTc5YmVkZGVhZWI4NTQ5NDkwOTkzMGQ4ZmQ4MjQyMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjZjdiMGQ1ZGQyNTI5YWZlOGU2YTYwZWE0NmRkMzQ4ZmM0OWZiYzcwNGRjZjAwMmMyZDJjY2I0MWFlMTBkZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5YzNjYjY3YTFkZjMxNDgxNzNiMGMxOWVkNzViZDkwYjE2ZWU2OTdmOGNkZmVkMzI4OTVkNDE5YzE5ODhiZjMifQ"
         }
       ]
     },
@@ -143,7 +143,7 @@
       "statement": "Starring a message stores the chat, id, date, author and a copy of the text locally and saves the list on every change.",
       "evidence": [
         {
-          "resource": "repo://src/app.rs#L733-L756",
+          "resource": "repo://src/app.rs#L766-L789",
           "version": "repo-lines-v1:sha256:8add58c12506a9fa0e9f6e5128e84cb9acdd2969979cdadf4519407b642c04cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2ZGQ4NTE1MTUwMWNhZmU1M2YwNzMxZTlkNTg4YWU3YjY5MzhkNjY1MmVkYTlhOTkwZjUyZjZmODg5NjZiNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1ZmVhZGFhMjJmYmY0NDU5ZDFkNDAwOTMyZTM5M2ViNzY4ZGZiMmZhYTcwZGYxMTcyYzExZWYxMmNmM2ZhOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1NGJhMDMyMDUxYTZjNDA5Y2YwZmZlNjhiODc0MDljMzE4Zjk3MTg2ZTEzODc5YWU0YzdhMjhlYzZjMjE4YzUifQ"
         },
         {
@@ -157,11 +157,11 @@
       "statement": "worker::transcribe_job handles Request::Transcribe in both backends by spawning a task that first acquires a one-permit tokio::sync::Semaphore, so only one transcription runs at a time.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/worker.rs#L375-L379",
+          "resource": "repo://src/backend/tg/worker.rs#L409-L413",
           "version": "repo-lines-v1:sha256:0012c21f70c2b5d23fee8258abd59dd2b399b790846eee220f29ae9b18de42c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMxMzg1YzZiZTA0NzlmMzBjNTQwMDJiMDhhMWQ1N2UwYWY5YmYwMjNiNjMzNDBhYzQ2MzJiYzIyZmRmZGQ5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTNmNjNmMzdkYjVkZjQzMjZhNGY4M2JhNWJjNGQ5ODE0ZmU5NTQ4MjEwODgzODllM2I1ODU0MTFjYmJhZGRiMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDRkNzIxOTdlNjNjMTUzOTg2OWQ1ZWYzZmE1MjUyZGQxOGIxNTQxYmFlMDAzMmNlNzNjZGRmZTkzY2Q5NGFhMSJ9"
         },
         {
-          "resource": "repo://src/backend/wa/worker.rs#L621-L625",
+          "resource": "repo://src/backend/wa/worker.rs#L723-L727",
           "version": "repo-lines-v1:sha256:0e1b96aa0fdd88abbc64ee5d1b52208fefebb8e63db589b9c759bd62d2f038cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMxMzg1YzZiZTA0NzlmMzBjNTQwMDJiMDhhMWQ1N2UwYWY5YmYwMjNiNjMzNDBhYzQ2MzJiYzIyZmRmZGQ5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDY2MDlhNjk5Yzc4NDVmYWM0YzUzYjA1YTBhYTBjMmQzMjMyOWU4MjI5YjI4MjAwYTQxNWY3MDU4OWQ3ODA1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjE2Zjk3ZjU5MGVhMzRmODJkNmQzOTJkYjU4YmUzYTY2ZDJiNmQ4YTg3MDJkNzMxMzQ0OTk2OTkxZjU0MjE1NSJ9"
         },
         {
@@ -183,10 +183,126 @@
           "version": "repo-lines-v1:sha256:7e0af20e3c648ff654ccbc99317004a648716a7855f961a96034d6c405fa1a58:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjMTNmNmVhZjliNDY1YzVkNDA3YjM1MzgyZjRjZmQ2YTQ1ZDI4ZGZkNDE0OWYxZDMwZTlmNjI2ZTY0MDEwZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3MDU4NzkzZjgyODA0MmUwYjE1NzU3YWQ0NTY2ZmYyN2RlN2E5OTk0Yzk2MGFkODAwNjQ2MjNmOTJjNjFkMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3MTczM2FlMWFmZjY3MzJmYzBlYjBiNGQzMWI5N2JjMjU2MjlhOWI4MGRiMzBmNjk3MmYxMGE5ZmFkYWE3YWEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_4f86e9ccf2b646dba61b98d9076efea9",
+      "statement": "The GUI reaction strip is drawn by the generic overlay widget src/gui/popover.rs: the base widget lays out and draws normally, and when a popup exists iced renders it through an overlay element anchored to the base's bounds — centred vertically on the anchor, flush to one side (leftward for outgoing messages) and clamped inside the viewport — so it covers the hovered button without shifting the history layout.",
+      "evidence": [
+        {
+          "resource": "repo://src/gui/popover.rs#L106-L141",
+          "version": "repo-lines-v1:sha256:2e1d14aa96474a45a1f373f002486a348c73bcb7381c5701c436783c15470a6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0OGRjNDE5ZDJiOTJjYjcyYzUzZWQ2ZmNmMzViNzAzZmVhZWVjNGU4OWY5NGYyODA3YTBmZDIxZjMwODVjYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhODg2MzE5MzJhNDJkYjdlNTIyM2I1ZjdjN2QwYjE2ZjViOTFlN2U3ZGY4Yjk0ZWIyOGEyMTA3YWU4NmNjNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0YmViYjE1ZTY4MjNiY2M2NWU2ODFlNDk3YmVmMTQxNTQ4OWNiN2IxYWEwMzhlMGYwYzQ2ZGQyMTdhMzUxYmYifQ"
+        },
+        {
+          "resource": "repo://src/gui/ui.rs#L2111-L2142",
+          "version": "repo-lines-v1:sha256:5c8e5dcacf562dd0a5b365853b26df6eb6bfd43e37a493267b3f408e5cb34315:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNThmNWYyZDI0YTg1ZTI2ODJlZDhjMjJjZWQyMmU3M2FmOGMyMzgzZDg5MDAwYjE2ZjFjNmI4ODIyOGU1YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjMmZlMzgxNjNiNmQ2ZGNkNDRlZjZmMzQxZDMzZjE1ZjczMmUwYjYwNDFlZDU3NGY1ZmM4YjgxMzhjMjhmM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4OWQ4YTdiODAzOTZmMjI2YzU2YTBlZmVhNzNiOTg2MDVjZTliYjY0ZjcxOWViMjBjZjlmOTcyNzM5ZmE2MzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_af6515fd38a947f689d1385bb2087894",
+      "statement": "Reactions are applied optimistically before the server confirms: App::optimistic_react toggles the vote on the message under the cursor with single-vote semantics (Telegram non-Premium allows one reaction per message — re-pressing the same emoji removes it, pressing another moves the vote, and the old item is dropped when its count hits zero). The GUI temporarily sets the clicked row's id as the cursor so optimistic_react applies to the right message, then restores the cursor.",
+      "evidence": [
+        {
+          "resource": "repo://src/app.rs#L499-L534",
+          "version": "repo-lines-v1:sha256:dafaf0fb8d58da0b5fe9dd96e84bd2e9258d2dfe46b8db6bc348c50cd3065cd8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiNzM1NjFiMjRmYTg3NDM4NDZhNzlhMTA1NDRlOGM5ODliMzMzYjg4OGRhZmVjY2QwZTlhMTlkMmJmZmU5MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlNzhkZjQwNjJkYmQ0ZjQwMjhiZjg3NDhmY2RkYTgxOTU4MTRjMDRhMTIwNzUzNGYzOTQyN2I3NGFlYzNmMjAifQ"
+        },
+        {
+          "resource": "repo://src/gui/main.rs#L1153-L1172",
+          "version": "repo-lines-v1:sha256:2c43459d88bcca98ebbca4c614bbba27afe44aff06d51114113ffe03e5f98da9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YjY3ODIwOWY4ODA4YjhmOTc1YWEzMjkwMjMzNGM4MDU4NDAzNWFlZmVhZmIyZTYyMWQzOWI4ZjQ3ZTRhMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyYzUyYjEzN2NiM2Y2NjI2M2FmZTdlNDEyNDM2NWNmMTZhNzgzZDMxYTQxNmU0YjRiOGZiMDc3YWYwMDNlNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyYjQ4YjIwYzRiMWU1OGY3OWZlYTMyNzIyYTI0YzI4YTk3ZDMxY2YwODIwYmUyMjNlODhjOThhZDZiNmE4MTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cde28c1a5cb1485ea5f39fc485f4e125",
+      "statement": "Message deletion is two-step on both frontends: the first action arms it (App::del_arm; in the TUI the target is forced to an outgoing message — \"puoi cancellare solo messaggi tuoi\", in the GUI it is the explicitly requested id), and a second Enter/confirm sends Request::Del; any unrelated action disarms via App::disarm_delete.",
+      "evidence": [
+        {
+          "resource": "repo://src/app.rs#L344-L349",
+          "version": "repo-lines-v1:sha256:071ca4566717e49dd6405d64200fa23c2f81a4908ff7ab179123612668a04072:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzYyMWM4ZTY0ODBmNjY2NWM5NGE1MzI0YzU1MTQ5Mjk0M2QwZDhmMmRlYjk4NTQwYWQ5MzM2ZGE0ZGQwMGU3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzAwOTJlMjY5MTAzMzQzMzIzODU4MjNkMDI2ZWJkYzFlMWMwZjMxMThiYmIyYTU5ZWE1NTA1OTQ5YTMwNTJjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDUyNTRiOTJhN2ZiMWM5NjY1YWU3YjhhNjAxNTVlZWExZWFlNDIwNGUzMzE0MWY3NDdlZTYzYmJmZDJiM2Y3NCJ9"
+        },
+        {
+          "resource": "repo://src/events.rs#L371-L394",
+          "version": "repo-lines-v1:sha256:9be48925f079c0c957750b1faa86d2a78f101d7afa2f1b41e31ee591cb0aa984:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2ZGJkODU1YWY5MTU4MGVlZGJjZmViYjRjOWNmZTIzNmJmYWE3MTgxNTQwY2QyY2Q1MTU0OWQwNWU2YWNkMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlNGQzMjU4NThhZDA2MTgxMjM1YTliMGU2MzQ0MGU4NzQyZDJkYzg3ODNiN2Y1MjIyY2ZmNzExYWQ5YWE4YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyY2ZjZTgzNjUwMDI3MWVlYmRjZDgwOTRlYTlkNzM4NjY4MWVjMmJmMmE4NzYxZmY5ZWRmOGQ4MTkyZmViMzEifQ"
+        },
+        {
+          "resource": "repo://src/gui/main.rs#L1130-L1148",
+          "version": "repo-lines-v1:sha256:499ac9f672fbee2ce3928f43eecf8f2f4e58e98783043f090224d3ef77846798:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNWMyN2IwOGU5NGNjMjk1ZWY5ZGJkMDgzMjUzYzc3ZDBmMTcwOTYyZTI2ZmVkM2M1YzE0NDBhYTg5MTM4OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyNDNiYTlhZGMyNmNhODZkOTNiMGUzOTZlZDRiYzlkMjA2MmJkYmE1NjhiN2FhZGY4ZjkwODZjZTBhNTBhYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczZjY0NWUwY2ZiMjFkMjA1MTkyN2ExYjUzZWNlOWMzY2YyMjViN2FkNTViYjg5OWZhN2JlZTBlODk0Yjk1ZmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_643f3cc0ab9644f595e3cb3003a2ab66",
+      "statement": "Editing a sent message reuses the send channel: SendKind::EditText is executed by the backend edit_text and answered with SendDone::Edit; the shared handler calls App::replace_row, whose local replacement row carries date == 0 precisely so the original date, reply context and forwarding metadata are preserved in place.",
+      "evidence": [
+        {
+          "resource": "repo://src/app.rs#L468-L485",
+          "version": "repo-lines-v1:sha256:5f659d8e4d34c5ead25d37721fc1fb1d64580635032cbae5f794df81e7e49ceb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3OGFmZTgzYzQyOTUwZTRmZGRiZGExMmFkMDczZWYxNmE5MjY2YmIxOWI0NDEyZWViMGQxNWJkNGU4YWFiMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3NGIwOWFmYTU5ZjBjMWQzZjcyMjdlYzJlZDZiN2EzYWZkMTk3ZWI1Y2UyMTUwOTFkYjE5ZTYwYTFkNDRhOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhODMzYzYzMzVmNDA2OGQyNzM5MTJhYzI4ZmIzMTE4NzVlOTAzZDc0ODc4NWQzMWE3ZjQzYWZiOTZlMmYyMzEifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/worker.rs#L66-L86",
+          "version": "repo-lines-v1:sha256:c5415be5c39ce9f2d26fb91ac7420d7a5fcb2818e606ed2118487558cec2976e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjZDhmNzA2OTRkOTQ3ZDVjOWNjYjE4ZDc4NjE1NjNlNTM3ZWY2NzUxNmViNTk1MTE4NThkYzNkM2Q4NmMxYjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5YTRhOTFjNWU2NDlmZWRlNTVmMDJhMWY1MGViN2Q2YWZmMWFhN2Y3MGUxNDdiMTJlMjRkY2RlNDkyYTg0MTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        },
+        {
+          "resource": "repo://src/sync.rs#L320-L334",
+          "version": "repo-lines-v1:sha256:82cab2bbf4df2ebf65adb4e346ae019c0fa59ffe338ddee1f3d98937c9be7d5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZTkzYTc3NGU0MDE5ODU5NTkyZTQ1ZTFjZGUyNDg0OGUzNmIxMzJlNzJhMDgxZTk4MjFjM2M2NzU1MjY3MWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxYjQ5YzAxZjViNWYwYmNlNWVjNTlkMzIyY2U4NjU0ZWFiNTg2MTY3OGEwMTc5YjdjMzI2NDZhODI1NTlkZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmZTQ1ZDY2N2VhMzRmOGUxMjQzZjY4NDViNzc1Njc0NDE5MGM2NGRlMTZkNGM0OTg5MTYyMGMzOTA2NGEwODYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b2901a6baa6c416cbe8d225f238068e7",
+      "statement": "Clipboard handling is shared: both frontends call ctrl_copy/ctrl_paste and dispatch the async probe result through handle_clipboard, which re-reads UI state at delivery time. The GUI additionally deduplicates iced's own paste event: when Msg::Pasted delivers text iced has already inserted it, so the probe's Text/Empty result for the same paste is dropped via the paste_undo snapshot and only image/file hits are acted on.",
+      "evidence": [
+        {
+          "resource": "repo://src/clipboard.rs#L144-L194",
+          "version": "repo-lines-v1:sha256:7bfa67cfd49118cbe1a124825d725d3d398252e0c5a89db1ea679dc77d94e649:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5NzRjNzM5MzVlY2Y1MTIwNTFkZjczNzhiZjhlMjYxM2E2NmY0MmIyOTg1NWQxMjgxYWYxMGI0OTlmNzJmNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4Mzk4NzgwZjc5MjIwZDk3MmZjNDI0OGM1ZDZmNDZlOWE5M2QyYTk4Mzk4NzM1YzZlNjU2NDMzYjhhM2RjNzEifQ"
+        },
+        {
+          "resource": "repo://src/gui/main.rs#L1248-L1265",
+          "version": "repo-lines-v1:sha256:c4b2638d7dd3230a98b3abdbde9f05def604daea8e9ea53f59a4ce9562603773:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5Mjg1OWJjYjhjZWRiZGNhNTQ0MDY1YThiYjJkMWEyMmY0MmViOGFhOTFjOTNlYTU0ZjBmYzI4YTBiODQzNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NDVlZjg3NGU3ZDRjNWNiYTZjNjcwMmIyMzA2OWQyMWI0Y2Q5OTk0M2QzMzZkZTk4ZTZhOGUxOTc5ODZkMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxODNkNTViNmM5NGI3ZThjZmM2OWVlYTU0NjMzZmNmZTUzYWYyOWNhNzRlN2U5ZTk5YzZiM2Q5OGIxZTI3NmMifQ"
+        },
+        {
+          "resource": "repo://src/gui/main.rs#L2519-L2531",
+          "version": "repo-lines-v1:sha256:1558b87243197873f231e467951e7951a6dd8d67d7ac1729a5071cb4e8e4eef2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZGJiNTdmZTE0ZmVkYzY4Y2EzMmFhMmMyNjdmNjE1M2UyYjViYmM5OTlmZjFiNDcyYWRmMmY3Yjg3NzNkN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NTlmN2ZlYWE1OTI0Yjg3M2ViYTBiNGMyYWViYzE2OGUzYzg0YTYyNzFiYjBkNTZmNjY1NDczNzBjZjg4ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5YTFjZWQ0NWE3ZGNlMjAwMzcxMWY1NDVmMTIzNjkwMmMxYTUyNjEwOTk5NjlmODgyM2JiOWJiYmUyZThmY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMTQwZTYyMjAxNjE5ODI0ZDY0Yzk2ZDkzYzI3MGNlOGE3OGJkOTVjMTVmZjUyYTFiYmEzM2IxZTc1OWEzMWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_58ca0d28d2bf448694c8bd168d553adb",
+      "statement": "join_invite calls messages.ImportChatInvite and rejects any result that is not ChatInviteJoinResult::Ok with \"questo invito si apre solo nell'app ufficiale\"; on success it returns LinkHit::Joined with the joined chat id when the updates name one, and the UI refreshes the dialog list.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/mod.rs#L1927-L1942",
+          "version": "repo-lines-v1:sha256:93de603e92b65a7414cf2d6ed4d833e105c37b21ab3003398ca5a7e4216ae76a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjODdkZDY2OWQzMDZlMWUxODRjNTgyZmU2YzM3MGYwN2ZmODAyMDY2MGI2NWM3YjQ3NTllNmY5ZjFlZDI4YzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a1030065f13a46449c71133a61ae4e68",
+      "statement": "The shared Response::Link handler turns LinkHit::Chat into a new dialog inserted right after the pinned block (groups recorded as guests) and defers opening the chat to the next update via app.link_open; LinkHit::Already refreshes the dialog list if the chat is unknown, LinkHit::Invite stores the invite for a confirmation dialog, and LinkHit::Joined refreshes dialogs and opens the chat.",
+      "evidence": [
+        {
+          "resource": "repo://src/sync.rs#L363-L393",
+          "version": "repo-lines-v1:sha256:8e18cad0befc363f14b0e1c5ef6f92fa987b4a5ef571a4f80b55630bba9062ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViN2EyYjUwMTc4NWI1NDdkMDcwN2I2MzFjYjAwYjFjYmM5YTk0YzliNGMxM2I3Y2EyMDI2MmE5ZTE0MmYzZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMWFkMWE5MTIyNGE4NDVhNzFjYTBlMDRiNWNhZmVlNGQ3MWUyODMxZWNjNzdkZjlmYTQ4OWQ0MzEyMTg3NTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxNjhhNzRhZDE3ZjgwNjNjM2ExMGY5NmI4YWNhYTgwYzJiYzRmYWUyYTBlZTUxZmNkMzdiY2FmN2QwMDRlMmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_41f2668156214f2bad99e1c8cf61de00",
+      "statement": "GUI single-instance link hand-off works over a Unix socket where each non-empty received line becomes NetEvent::Link tagged with the Telegram environment (the mechanism is disabled on non-Unix platforms); external_link parses the URL and reports unrecognized links as a status error instead of opening them.",
+      "evidence": [
+        {
+          "resource": "repo://src/gui/main.rs#L2214-L2225",
+          "version": "repo-lines-v1:sha256:a8657860f7b9a6004d1bcb476899028f235301ab8a9ca09e0a14385a9c874c74:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ODUyYjM5MWJlNjUxYWQ5ZWJmYzNlM2Y5OGY5MTk5NjI0ZGQxNDkxNGJjMTRjNmY4NWIwODhjMzU3N2VhNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzZmM5ZmEzOWNmZWI3MTE2ZDk4NTQ4MTNiMTg3N2I1Nzg4OTAzNTYxYWQ2ODlhN2UyYzFjOWUwOWNiYzY1YmIifQ"
+        },
+        {
+          "resource": "repo://src/gui/net.rs#L128-L149",
+          "version": "repo-lines-v1:sha256:81358bdef92f6bddbb7fa2e8e608d016a9d5940ceaa03bfe0301a453ca082174:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMTRlOTUwNzgzM2IxNGE0NDRlYjg1OGYxMDFmYzA3OWM5NGQ4ZDliMDYxZjBiYjgwYjkzM2ZlYjVlZjM3MzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2Zjk5N2Y1NDg5NTQ1NDE0MjA3MzY4MzBiY2I1NDM3NzQzMGVhOTkwMWQ1NTIxOTZhNjRlMWE3ZjEyMjVkMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2Y2JkODljMzNhNTY4OTU2MjNlYzEwZjYyMDQ4NjQ2MGY1MTljNDRiMjFhYzZhZWE1YWU0MmQ2MDgyODc2MTYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-12T01:08:11.487Z"
+    "at": "2026-12-26T14:39:32.325Z"
   }
 }

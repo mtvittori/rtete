@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c05388563d5b7c8d927f5320543fb887ddbdb4cff2cae77ad987189d19984c16",
+  "pageVersion": "sha256:357cb5882bbbb2fae29959d557a5cbbfddaf8813753413666d219e643e4b0b4a",
   "claims": [
     {
       "id": "claim_425583f02c2b4edc97685add3bf07926",
@@ -27,7 +27,7 @@
       "statement": "On first run, rtete/ config and data directories and the rtete.db session files are renamed to their rondine equivalents if the new ones do not exist.",
       "evidence": [
         {
-          "resource": "repo://src/gui/main.rs#L426-L428",
+          "resource": "repo://src/gui/main.rs#L485-L487",
           "version": "repo-lines-v1:sha256:488ff170ac4db8fe64537c06d1351f8d88215319b692d9b558624d97dd73876d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y2YWZkNmVjNmI0NTkxMzE4ZGRmYjZjNjgxMTMwZTcyNGY5NTJjNjgxNTAzNGZjNDU3Y2Y2OWQ5MmQ4NzllZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjg4Mjk5MzRjZjA2YTEwOGMwYzc2YjI3OGIxMTA5NGQ3YmFmMzZiMGQxMTdmOTEzNmYzMDVmM2U0MTE4YTVhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWUwN2ZiZjY4M2E3YjJkZmNjODIzYzNiMzc3MDQxNmQ3Y2MzZjBlZWU0MzhhNmMzMTE1MzQwM2M2Njc5NzEzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQ5MzZlYmNhN2E5NDM4Y2Q1ZThjZjJjNjYyOGVlMmFmMTg4N2FmNTgyNmNkMGNhZGQ0ZTUyNzgyNjFlMzQ5NiJ9"
         },
         {
@@ -83,16 +83,16 @@
       "statement": "GUI settings are persisted as 'key = value' lines in <config>/rondine/gui.conf: Settings::save()/write() serialize the full Settings struct with a single fs::write (creating the config directory first), and Settings::load() re-reads those lines, keeping Settings::default() for missing, legacy (e.g. 'rtete') or invalid keys.",
       "evidence": [
         {
-          "resource": "repo://src/gui/settings.rs#L209-L212",
+          "resource": "repo://src/gui/settings.rs#L217-L220",
           "version": "repo-lines-v1:sha256:79f513f99b3b76bcd5aee5f12938acea75197913f46f4bfe55b0365af15cf04e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTEwZGRiNDAzYjIzZjg2OTgzNDc2NTQ2NDA2YTIyMTMzNzJiNmZmNzQxM2Q2MTA4N2VkYmUzMDJkN2JiYjA0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzU3OTY2Y2FlNWEzY2NiNDIzZDEzZDE4ZDI1MTkzNTU5ZTBhZmE2NWU4ZWM5OWQ2OWQ1ZjVjMWIwZDUyY2M0MyJ9"
         },
         {
-          "resource": "repo://src/gui/settings.rs#L281-L340",
-          "version": "repo-lines-v1:sha256:3df0ef3db27b793a91319f6e5238cfb084f01521cfd9b61d912d0c5d6c6a278b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3ZjNmNTQ4ODM4YTJmYzM1NWM5N2VkYWNmNjk3YjBjMGM2ZTI3MWJkYzhlNzNhZWJiYWViYjQyNzYwMThkNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NTRlMmQ2NGRjZjhmZTAzM2Q3MjQ5NzZhZTAwMzdiNzcwNjEzMjIyYTNhOWRhMzc4MmZkYWNlM2I4YzcyYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5YjNjZjQxNTJmMDAzZGIyZDkwZmYwNzhkOWQ3MzdiYmI4ZDE1MjcwZGI0MGY4YjA5NGRjOWFjNWYwMDc4OGIifQ"
+          "resource": "repo://src/gui/settings.rs#L289-L350",
+          "version": "repo-lines-v1:sha256:b0e0c7c5accf6917fb57246fe78e21bf7f28cd96a68547be3d18f9f28ebe23fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3ZjNmNTQ4ODM4YTJmYzM1NWM5N2VkYWNmNjk3YjBjMGM2ZTI3MWJkYzhlNzNhZWJiYWViYjQyNzYwMThkNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NTRlMmQ2NGRjZjhmZTAzM2Q3MjQ5NzZhZTAwMzdiNzcwNjEzMjIyYTNhOWRhMzc4MmZkYWNlM2I4YzcyYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5YjNjZjQxNTJmMDAzZGIyZDkwZmYwNzhkOWQ3MzdiYmI4ZDE1MjcwZGI0MGY4YjA5NGRjOWFjNWYwMDc4OGIifQ"
         },
         {
-          "resource": "repo://src/gui/settings.rs#L342-L403",
-          "version": "repo-lines-v1:sha256:92ddbe94a14d8be0fa9d79f89737ec697a8d1f8defcf1677e0865a1f0543c836:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliYjU4YmEzODA4MDQ5YzljN2EzODZhMjEwMWNmM2ZmZGUwNjQ2ZTdhNGUxOThhODM0NDRiNzIzZWI2N2NjMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YjhkNDZiMzBmZjk2MGUyNzhmZmRjNTcyODEyNDBhYWRhODUxMTFiNjA4NmNjZjczNzAzNjhkNmJiZTlhOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMDU5MWZlOTJkYjUzNGYzODNhNmQ1YzU2OTMyYTE1ODYxNTQ5N2Y2M2VkNzcxY2RkN2IwNTkwZmExY2RhOTUifQ"
+          "resource": "repo://src/gui/settings.rs#L352-L415",
+          "version": "repo-lines-v1:sha256:b07beeaa68d17fb5ac87560e871975a334b8ce265ee3d9bcfc1f9496d5180ac9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliYjU4YmEzODA4MDQ5YzljN2EzODZhMjEwMWNmM2ZmZGUwNjQ2ZTdhNGUxOThhODM0NDRiNzIzZWI2N2NjMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YjhkNDZiMzBmZjk2MGUyNzhmZmRjNTcyODEyNDBhYWRhODUxMTFiNjA4NmNjZjczNzAzNjhkNmJiZTlhOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMDU5MWZlOTJkYjUzNGYzODNhNmQ1YzU2OTMyYTE1ODYxNTQ5N2Y2M2VkNzcxY2RkN2IwNTkwZmExY2RhOTUifQ"
         }
       ]
     },
@@ -129,10 +129,110 @@
           "version": "repo-lines-v1:sha256:6e6c3f6604d2c27e676fad6104a64c831b9168406b4cf97576c65a8f7504cbd6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZDg3OGM1MTcxYjI5NzkwNmY4MzQ3NjIxM2YyYTNkYTQ5NDZhOTFhNDE1YmRmNzNmZTk5MjAzMzE2NGFhNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiNDMyMjlmMWZhMmQ0OWIyYTM2MDdkNTkyZTk1MzdhNDQ0M2RjZTVjNzQ1Yzk3YzNkYmVmYmZiZDQyZWZkYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNTYwOGZhNjQ3YmQ0ODdlYzYxMzM0MWRmOGQ3ZDJiZTIzNTgxN2E5ZWNhODVjNTMxMGY5ZmY5NGNmMjUxNmUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_f2ef799971a34b7da2db06ecf62aca7d",
+      "statement": "calls.log in the data directory is an append-only call event log written by call_audio::call_log(): one timestamped line per event containing states, counters and errors but no keys or audio; once the file exceeds 1 MB it is deleted wholesale (the log restarts) before the next append.",
+      "evidence": [
+        {
+          "resource": "repo://src/call_audio.rs#L18-L30",
+          "version": "repo-lines-v1:sha256:6f42e22361dbc044491f0f6cd4d8ef3bd9230ba19b07d48e5293b208e47f99c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwODFjNTBmYmQ5NDZiMWI4NjQ5YjZhZmQxY2I4ODgxNzk4NzJmZjhkODIzYTNiYmI2MzdiNDU3NmI1YWYxOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhY2E2ZDY0YjAxNDE4NWExOGYzZWY3MTRhYWMwMzhjZDczMzQ2NDA0NzI5MDk3OWY2NGJmMjJmNDI5NjQ5MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjNjMzNjA1MTE1Y2FmNmZhOTNhMDkzYWExYmIxMTA4N2NjZmRhYzg2NGJlYzUxOTk3MmY3N2QzNGQ5NzFjNWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4665764c425428f9762bf1498bfcdd0",
+      "statement": "The Telegram calling engine rondine-tgcall has its stderr piped directly into <data>/rondine/calls.log via an OpenOptions create+append Stdio (falling back to /dev/null if the file cannot be opened), so engine output lands in the same log as call_audio events; the helper itself is built and installed to ~/.local/bin by tgcall/install.sh.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/call.rs#L54-L75",
+          "version": "repo-lines-v1:sha256:d4808f4a44bc62dd9dc2aacaf509c01b4f82eb1642ee04991cfd01b3af12dcab:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOWY4ZTQ3YmZjMjEzNjM1NGY3Njc3MWNmNmFkOGNiYjllM2ViOWNmOTg1NmE3N2I1NTQ0NzRiNzQ3YzdjYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmY2IwOWNjN2RjYzYxNzQ4Njk3ZGRlY2FiZTdkNWM3NjM2ZTVkMGQ0Y2MwZmIyZWFlNTI2MDBlMTg0NTczN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMTA5M2VlNjU2ZDFiN2U0YmRmOTgyMjAwZTQ4OTU4MDU2ZDk5YWM1Yjc2YWY2NjNjNGMxMWQwNmZmY2ZmMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNjkxMGU1MWQzYmFhOTU5MzdjMTA5Y2VhMWE5NGI1MDA3YmJmMDgzOTRmZDMxZWI4Y2VlOGMwYTJmYzM3YzQifQ"
+        },
+        {
+          "resource": "repo://tgcall/install.sh#L1-L9",
+          "version": "repo-lines-v1:sha256:48fd3a3be8bf37d29fc438776b78d4a8087dbb8bafdf555c723fc1ae0243bac5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgwNzZkM2QyOGQyMWUwMjAxMmIyMGVhZjdkYmY3NTQwOWE2Mjc3MTM0NDM5MDI1ZjI4MmUzNjhlMzMwNWFiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQyZDBjZmRjZjMyNzBiOWQ4MjZhNGVmMjdkZTI5ZjA4MTdiOWUxMzVhZDQ2MmZhZThkZmViMTBmMTJkMWU1OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6ed9cf3656c4363bef4a7f4c3adf128",
+      "statement": "The GUI data-and-storage page manages three clearable cache units — CacheKind::Media (<data>/assets), CacheKind::Avatars (<data>/assets/avatars) and CacheKind::Temp (<data>/tmp) — measured with loader::dir_usage(), a non-recursive count of regular files returning (files, bytes); opening the storage settings page triggers measure_cache() and fills Gui::cache_usage.",
+      "evidence": [
+        {
+          "resource": "repo://src/gui/main.rs#L2322-L2326",
+          "version": "repo-lines-v1:sha256:fa34c52a3993fb0fb7267ba45a8b5177114a34d4e3b523289c4442f01ca2e1f6:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTkxYzNhNDFjNmY2ZDUzZmZjM2IyODhkYjZmZWY1MjM4YmM1ZjQyNTM2MjUxZjAyYzViMmEzNDVjNjQ1ZGEwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk5YmRlZmVlYWNhNjM0MGUwMjkwZGM4NmU4ODljODlkNWUxODlhYTViYTQ0YjU4NWIzYjcwNzM0ZjRhNjJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWRkNDYyY2NiOGEzZGJlMTZmYmUwOGZiYmQwMjg5ZDllYTQ3MzY4NjBlZDdhMWEzMGFiMzU2NmY5MGQ3NWIwMyJ9"
+        },
+        {
+          "resource": "repo://src/gui/main.rs#L299-L316",
+          "version": "repo-lines-v1:sha256:32822606a4aaed395f31ca4e193b003ce372daf902c63a3e70b4ec2f274b6c6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMDdjY2E0M2VjOTJlZTQ3MjM3MDFmNGJjYWIzZThhYjAyODdmOTZhOTljODEzODI3NzgwMzQyZWZiNWIyYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4YmRlNDRhN2Q3M2NkYmIwN2ZjM2VmYjhlYjg4OWY1ZmFhMWNhYWFjYmM1NDc3NzFkZGI1OWMyMDk0ZmZlODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzMmZjZWJiNDBiOGQwN2JlNTFlMmQyZDAzMzczNGMyNmNjY2VhODIwNzQ0YmYyZmEwOTIxZTAyMjQ2OGYwMDYifQ"
+        },
+        {
+          "resource": "repo://src/gui/ui.rs#L4311-L4346",
+          "version": "repo-lines-v1:sha256:c1327630153720fd0d8daa56783e95a93f36fec4cfc2beb661b36fdfb4a0c8bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMzRlYjRhYmUxNWZkNDE1MDE2YjIxMjQ2OWE3ODQ2NWRiMGQxMDkzYzVmNDhiMjcyNmQzZmI0ZTE4MGJhNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2ZWNmNjRjODM4NGQ5NWY5NGI0Y2NmYjAxNTdiNmJkODNkYzhjMmIxNTI4M2VmZGMwYWIyYzQxYjA5MTU0ZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjMmZlMzgxNjNiNmQ2ZGNkNDRlZjZmMzQxZDMzZjE1ZjczMmUwYjYwNDFlZDU3NGY1ZmM4YjgxMzhjMjhmM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4NjA3NDVmNTlmMDM4ZDRkNTJhMTQxMmU1MDFmZGQxYzk5ODU0NWU0NGY1Y2MwNzJmYjkxZjY1OWRmYTg4OWMifQ"
+        },
+        {
+          "resource": "repo://src/loader.rs#L12-L20",
+          "version": "repo-lines-v1:sha256:49ff5142ab45ed6aee2f10eb097adfce1baed6ccf3565dfebddfc93e7821599d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDBlYmMxZjljZWRhMjA5OGU4YTM5OThiOTNiYTJhMjEzZTAzMTM5MmNiMDY5N2Q1MzYzYjliZjk2MWVjOWQ4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGIxYWNlYjYzZDNjMGE0ZTYxMTBjYWM5YjExZDE0NWExMWM4NjI1MWNhMGVlYTc4YmJjZjU3ZWI1ZmYzMjhiZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmVkZjVjMmU3ZjkxMDc4ZTBmNGE3ODU0ODc4NTIyNjAzNDBmOTBjMDQ5NGQ2YmZjMzEwNWE0MTRmMTdmN2QxZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_02762be41feb44588cb5848d5a060327",
+      "statement": "clear_cache() empties each cache unit with loader::clear_dir(), which deletes only files (keeping subdirectories such as avatars/); clearing Media also drops previews/failed state, clearing Avatars drops avatars/avatar_asked, clearing Temp is refused while an upload or pending attachment photo is in flight, and any successful clear wipes the in-memory imgcache too.",
+      "evidence": [
+        {
+          "resource": "repo://src/gui/main.rs#L2328-L2354",
+          "version": "repo-lines-v1:sha256:3f293684b2d503d24603e99beae484e88d5249dcdfa6b87170a7fdcdba045213:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNDM3NGJmMWZmZGVlNGMzOTcxNTc4NmM0NWExYWUxOTgzNTJhMGIyODUwYzU4NTJhMmE2MzE0NDI1MDgyNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZTFlMWU4MGYyNWJiZjVjNjNmYjg3Yzg2MWI1M2RjOWI1OGMyMDUwZDBmNGJiMzMzODlhOWYyYTY1ZGM2NTgifQ"
+        },
+        {
+          "resource": "repo://src/loader.rs#L22-L32",
+          "version": "repo-lines-v1:sha256:a1471d507a96b7aa31b318873846392ec881cd44b4bef667cf3bde5b69fd477b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MmJjMDkzYTJhN2FiYWExMjc3ODVhNWM0MjlkMmI4ODQwMzdhMjc0MjA3NjVjMTExNGMxMDAyMzM2ZTU2NzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyOGZlNmQ0Nzk3YmRkYzc3NDM0NTc4YjBjYjE5YjE3NWNiY2NhYTBiYmFmNTYzZDg4MWNlMDFhZGM3NjhlYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyMjg0MjgxZjI0MTJkMTNkNTUwZTM2NGZiNTNjNGJmNTkwZDBlNDI2ODUzMTZiZjc1ODU3ODQ3MWRhZGFmNjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_62ce762ce19344c59a5be792a28355a9",
+      "statement": "The asset-cache cap persists as Settings::cache_mb (default 512, parsed from gui.conf and clamped to 16–8192 MB, chosen among CACHE_LIMITS [32, 128, 512, 2048]); cache_bytes() converts to bytes and additionally caps at the smallest limit (32 MB) in low-power mode. The cap is enforced at startup: net::start() passes it into loader::prune_cache_to(), which prunes assets/ oldest-first (regenerable PNG previews first, original raw files last because WhatsApp file links expire), while the TUI applies the fixed default via prune_cache().",
+      "evidence": [
+        {
+          "resource": "repo://src/gui/net.rs#L162-L178",
+          "version": "repo-lines-v1:sha256:0595a1d390014f4fdc402e1621a251565334140f26255243884e2e146f4fd4f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyM2Q2NmMwN2Q5MGY1NDBlOTI2MjM3NjBlOWM4NzcwNzVhYzIyYzU3ZDM3MTExNWUzNzE0NDg5ZjE0ZDUwNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ODQ1OTI5MWIzODBlNTkyN2MwZWI3NDk2ZDYzNWUwZDY3ZDEwMmY2ZDQyNGM3ZjczOWQ3ZmY4ODUxNDZiNmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmOWNjNjdiNDU5M2MxNWYzYjY0MDZlNzk4YTBmY2I2MmQyMzNkNzJkNDUzY2I2MTcyNWRjN2ZmYjg5YmU5YTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ZjliMDIxMDA0NTQzZjIwYWZhZjRjZDk1ZTM3ZjA4Mjk4NDBlZGM2YmIxOTU1Nzc1YjFkNjk5NWMwYjY4NzEifQ"
+        },
+        {
+          "resource": "repo://src/gui/settings.rs#L170-L171",
+          "version": "repo-lines-v1:sha256:4534423de92596df66df190d294967149dca3a3fe0336454302671e3fdb0497e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTJmNTlkYmNhNmY3OWM1ZGJmMGIxNDk0YTQwMTEzNmFiNGQzYjNmZTMxNDUxZGUyZTY2ZTg0Nzk5ODI2YWYyYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTdhZDEwMzFjYzVmMTdhM2Y5NjMzZGU3ZjI2Y2U0NDdmMWYwZjc3Yjk3MWRiMDVlZTI5ZjQ4ZjI1MzUyOTdiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjczYTQ0NWIxNGUwMWRkMWNmZmJiNTFjMWQzOTFmYjVmYzlkYjNiNTk1MGMwMTMwMDkwOWQxOGM0NjQ0Mzk1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTg2ZTdmNmQ5MTczMGVhZjY1ZDM4YzRmZTRjNTIzODc0Y2VmMGU1OGJiZTNmZTcxMzg3ZDk2ZTY3ZTk1MDc5OCJ9"
+        },
+        {
+          "resource": "repo://src/gui/settings.rs#L283-L287",
+          "version": "repo-lines-v1:sha256:abd4627d9b995ad63943285f28e6dc63a57462205bf77b4c226d4edb5f899a9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWI2MzM1ZTFkM2RlMGM0YzhiOTJhY2FhMmE4YTUzMDUwNjZhNmY2NzYzY2FlOTEzNWFmYjE2MjkwYTA1MWZmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTg1Y2EwN2U0MTJiOGQ3YjVlZDVmMjQxNGFhZTEwMmFjOTU3MzhhYWE1ZTNhNDRlMDMzNzY2ODk4ZTUzMmM5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzI2MTE1YTc5Yzk1MWRiMWUyNzNiZjNhNDkyNTdkNjA3NTI5MmI4NDNkZmQ1M2M3NTk4ZWVlN2I1OGIyM2JiOSJ9"
+        },
+        {
+          "resource": "repo://src/gui/settings.rs#L341-L345",
+          "version": "repo-lines-v1:sha256:1ba2b5e2ab9f3261f0086aefdf0e7e1bb629bf6044040c9c09fffc05982bf81c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ZhMWViMWU2MjY3N2E5MGVjZmNiNzk2Yjk4ZjIxNGY0OTEzZDk3N2FjZTE4OGYxNWExNWU4YTRjYTA1ODM2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjhkYmQwYjc0YTg5ZDdjOTEzOTdmNjEzYTQ0ZGI1OGRkZmIxYjM2NGIyNTFmYzkyZjc3OGRlM2UyY2E0ZDIzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGM1NjY0MDMxM2RmNzQ5NWQ4OThmYzUxOTU0ZGE4NTUwN2E1MTRmMGUyZGI3ZDAwMDc5ZThkOTNlM2FjOGUxYyJ9"
+        },
+        {
+          "resource": "repo://src/loader.rs#L44-L59",
+          "version": "repo-lines-v1:sha256:f5997030816c79d34461219387010973370b3c32df934063a8ef58c46a81ff63:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MzMwYjdjZGEzYzIzZmMzNmUyZmY5MWFhMWRlYjcyZjUwZDI5MjBiMzdlYWIyOGU0NGJmOTc4MjQyOTQ3YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4ZTg5NGY4NmRkZjI4MTg2ZTdiOTAyN2QzYTYwYTRlMTRkNWE2MzNiOWJkZWI0NmUzMTg0NWY3ZmY1NjQ3NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmOTFmZjA1ZjA4YzU5NTJiM2IzYWE2YmJhNTU3NzMwODA2ZTdlY2Q2ZjgwZjc4YjQzNjQwNTUzYjQ3OGE4ZTgifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L76-L76",
+          "version": "repo-lines-v1:sha256:99bfa2de1919b7df4d61f04967a8ad6b900ad3f28e657583c7c1a7165781eb45:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTliZmEyZGUxOTE5YjdkZjRkNjFmMDQ5NjdhOGFkNmI5MDBhZDNmMjhlNjU3NTgzYzdjMWE3MTY1NzgxZWI0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTliZmEyZGUxOTE5YjdkZjRkNjFmMDQ5NjdhOGFkNmI5MDBhZDNmMjhlNjU3NTgzYzdjMWE3MTY1NzgxZWI0NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTE1NmU2OGMxMTNkMTdkYzg2ZDQyMjYxNjIxZTI1MDliNGVjZTQ5YTAwOTQ1Y2U1OTM5OTgxYmY3YTM2MWYyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDIyNDg3YWQ1YWFlYTEzOTAyYmNlMWFkNmIzZTcyZDg0MzQwMzk5YmNlNjgyNjJhNTUxZDNiM2I1OTZhZWJhOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_501006b08dae442a8a2dbf9535ec6b10",
+      "statement": "The GUI's 'Sfoltisci ora' action (Msg::PruneNow) runs loader::prune_cache_to(cache_bytes()) immediately, retains only previews whose files still exist on disk in memory, re-measures usage and shows the status 'cache sfoltita'.",
+      "evidence": [
+        {
+          "resource": "repo://src/gui/main.rs#L1479-L1486",
+          "version": "repo-lines-v1:sha256:886907db2689ab19fcff3d8c2abca0f558c701c164b64f4df10cdf8385ba0ee5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjVmZWZlYmI3ZDM0ZDJiNjE2ZWE0ZWI2NTE1NzJhN2U1NTViMGExZjVkZTdiZTA4MmJjNGMzMjBkNTJiZDE0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGYxNDNmYjc0NGM4YjYxN2U2ZTMwOTBkYThhZDczMmViM2JlYWE2YjViYmI2MjVjMmMzNzI0YTAxNjhhZGU3ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzFjYzUzNjk3YjcxMmQ1ZGI5MDkxYmYzYzlkZWMwYTA5ZDQ1N2E1MzIwNTZmNzNkODNjODMxZWJhMDgyNmY0YiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-12T01:08:11.487Z"
+    "at": "2026-12-26T14:39:32.325Z"
   }
 }
