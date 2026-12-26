@@ -3,9 +3,6 @@ type: feature
 title: Voice recording and local transcription
 description: How Rondine records voice messages with ffmpeg/PipeWire into temp Ogg/Opus files and transcribes incoming voice notes entirely on-device through the separate GPL rondine-asr binary (tinyasr), with no network round-trip.
 tags: [voice-messages, recording, transcription, asr, tinyasr, ffmpeg, gui, subprocess]
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
 sources:
   - id: openwiki-source-77655b7d96e344f0b3bb218a
     resource: repo://asr/Cargo.toml
@@ -23,17 +20,26 @@ sources:
     resource: repo://src/backend/tg/mod.rs
   - id: openwiki-source-52b2e9fac92c4d8e41db7b04
     resource: repo://src/backend/tg/worker.rs
+  - id: openwiki-source-0a069b3906143584680c8e59
+    resource: repo://src/backend/wa/worker.rs
+  - id: openwiki-source-ad99572f7cef762aa709bf14
+    resource: repo://src/call_audio.rs
   - id: openwiki-source-f985e52353b94464277d2b2d
     resource: repo://src/gui/main.rs
   - id: openwiki-source-1625d90af853e67e97811584
     resource: repo://src/gui/rec.rs
   - id: openwiki-source-f49ad8bfdc46902545ddf2aa
     resource: repo://src/gui/ui.rs
+  - id: openwiki-source-8b9177c16218108d4b93861c
+    resource: repo://src/send.rs
   - id: openwiki-source-5b1fad98f7b3082039d72750
     resource: repo://src/sync.rs
   - id: openwiki-source-89402e3f86a3a076c01e7039
     resource: repo://src/worker.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-26T14:39:32.325Z" }
+verified:
+  - by: openwiki/0.7.2
+    at: 2026-12-26T14:39:32.325Z
 ---
 
 The speech subsystem has two independent halves that share one external
@@ -73,6 +79,16 @@ unless the recording was successfully finished). Cancelling via `Msg::RecCancel`
 or pressing Esc (the GUI `cancel()` chain takes `self.rec`) simply drops the
 `Recording`, and the drop does the cleanup.
 
+This path deliberately does **not** share machinery with call audio:
+`src/call_audio.rs` captures low-latency 16 kHz s16le PCM in 960-sample
+(60 ms) frames through separate `pw-cat` processes (`parecord`/`pacat` as
+PulseAudio fallback) for [Voice and Video Calls](voice-and-video-calls.md).
+Voice *messages* are encoded Ogg/Opus files built by `rec.rs`; do not reuse
+either pipeline for the other's job. The two subsystems also coordinate when
+the single microphone is contested: `Msg::RecStart` refuses while an active
+call uses the mic ("microfono in uso nella chiamata"), and starting a call
+drops any in-progress recording (`self.rec = None` in `Msg::CallStart`).
+
 ### Live level meter
 
 While recording, the composer bar is replaced by a recorder strip
@@ -91,14 +107,23 @@ microfono*. On success it flips `keep` to true and returns a `Voice` carrying
 the temp path, duration (≥ 1 s), wave, environment, chat, and optional
 reply target.
 
-`Msg::RecSend` in `src/gui/main.rs` runs `finish` on a plain thread (ffmpeg
-needs a moment to close the file) and, on success, wraps the result as
+The message loop around recording lives in `src/gui/main.rs`: `Msg::RecStart`
+only starts when nothing is recorded yet and no active call holds the mic;
+`Msg::RecCancel` drops the `Recording`; `Msg::RecSend` takes it out of
+`self.rec` together with the pending reply target (`app.replying.take()`) and
+runs `finish` on a plain std::thread — ffmpeg needs a moment to close the
+file, so it stays off the interface thread — replying over a oneshot channel
+with `Msg::Recorded`. An error becomes a status-bar message; success is routed
+via `in_env(v.env)` back to the environment that recorded it, sets the
+`uploading` banner ("messaggio vocale"), and wraps the result as
 `SendKind::Voice { path, seconds, wave }` inside a `Request::Send`. The
-backend worker (`src/backend/tg/worker.rs`) uploads via `send_voice` as an
-`audio/ogg` document with `voice: true`, a duration, and the wave packed
+Telegram backend worker (`src/backend/tg/worker.rs`) uploads via `send_voice`
+as an `audio/ogg` document with `voice: true`, a duration, and the wave packed
 (`wave_pack(wave_resample(wave, 100))`) — the same Telegram voice-message
-shape — then deletes the local temp file. So the recorder's output is an
-ordinary outgoing attachment: no special transport.
+shape — then deletes the local temp file; the WhatsApp worker (`src/backend/wa/worker.rs`)
+sends its own `voice_message` equivalent and likewise removes the temp file.
+So the recorder's output is an ordinary outgoing attachment: no special
+transport.
 
 ## Transcribing a voice message on-device
 

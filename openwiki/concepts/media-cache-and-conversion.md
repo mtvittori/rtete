@@ -1,7 +1,7 @@
 ---
 type: concept
 title: Media cache and conversion
-description: Rondine's low-RAM media pipeline — how stickers, photos, GIFs and video thumbnails are downloaded once into an on-disk asset cache, converted to PNG/APNG off the async runtime, tracked in App state, and pruned to a size cap.
+description: Rondine's low-RAM media pipeline — how stickers, photos, GIFs and video thumbnails are downloaded once into an md5-keyed on-disk asset cache, converted to PNG/APNG off the async runtime, tracked in App state, and pruned to a GUI-configurable byte/file budget that keeps raw originals last.
 tags: [media, cache, png, apng, gif, conversion, low-ram, avatars]
 sources:
   - id: openwiki-source-9fec9d1af408501c9c455161
@@ -18,10 +18,10 @@ sources:
     resource: repo://src/loader.rs
   - id: openwiki-source-514af1f9d4353b80cbbf634c
     resource: repo://src/paths.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-26T14:39:32.325Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
+    at: 2026-12-26T14:39:32.325Z
 ---
 
 # Media cache and conversion
@@ -145,16 +145,42 @@ and are not retried during the session.
 
 ## Pruning
 
-`loader::prune_cache_to(max_bytes)` lists the regular files directly inside
-`assets/` (not subdirectories, so `avatars/` is not pruned here), sorts them
-newest-first by mtime and deletes everything beyond the byte cap or the file
-cap. The file cap is `max(200, max_bytes / 64 KiB)`.
+`loader::prune_cache_to(max_bytes)` computes a derived file cap —
+`max(CACHE_MAX_FILES, max_bytes / 64 KiB)`, i.e. never fewer than the 200-file
+floor and one slot per ~64 KB of budget — then hands both caps to
+`prune_dir(&media_dir(), …)`, which only touches the regular files directly
+inside `assets/` (subdirectories such as `avatars/` are left alone) and exits
+immediately if neither cap is exceeded.
 
-- TUI: `prune_cache()` at startup with the default 32 MiB / 200 files, before
-  any image reaches the terminal.
-- GUI: `net::start` prunes to the configured `cache_mb` (choices 32, 128, 512,
-  2048 MB in *Settings → Data and storage*); "prune now" applies it
-  immediately. The same page shows usage per area (`dir_usage`) and can clear
-  the media cache, avatars or the temp directory (`clear_dir`).
+Deletion order encodes what can be recovered cheaply. Each candidate gets a
+rank; within a rank, older mtime goes first:
+
+| Rank | Group | Why |
+| --- | --- | --- |
+| 0 | PNG previews whose key also has an original in the same folder ("redoable") | they can be re-encoded from the cached original with no network round-trip |
+| 1 | other PNGs | still regenerable, but may need a fresh download |
+| 2 | raw originals last | originals are precious: on WhatsApp the link to the file expires, and a deleted original can never be re-downloaded |
+
+Deletion stops as soon as both the file count and the byte total fit under the
+caps. The unit test `sfoltisce_prima_le_anteprime_rifacibili` in `loader.rs`
+pins this exact ordering: given a byte cap that forces two deletions, it keeps
+the old `jpg` original and removes its recent preview plus an unaccompanied
+sticker PNG.
+
+Cap entry points:
+
+- TUI: `loader::prune_cache()` runs at startup (`src/main.rs`) with the
+  defaults `CACHE_MAX_BYTES = 512 MiB` and the 200-file floor, before any
+  image reaches the terminal.
+- GUI: `Settings::cache_bytes()` converts the user's `cache_mb` choice
+  (default 512; offered limits 32, 128, 512, 2048 MB in
+  *Settings → Data and storage*) to bytes, clamped down to the smallest limit
+  while low-power mode is on. `net::start` prunes to that value right after
+  building the tokio runtime, and "prune now" (`Msg::PruneNow` in the GUI)
+  re-applies it immediately — afterwards the GUI drops `App::previews` entries
+  whose path no longer exists, so evicted previews are silently re-fetched
+  when they become visible again. The same settings page shows usage per area
+  (`dir_usage`) and can clear the media cache, avatars or the temp directory
+  (`clear_dir`).
 
 See [On-disk storage and paths](storage-and-paths.md) for the directory roots.

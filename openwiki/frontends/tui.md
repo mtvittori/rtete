@@ -26,10 +26,10 @@ sources:
     resource: repo://src/term.rs
   - id: openwiki-source-571998b1877b0f8daf274c97
     resource: repo://src/view.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2026-12-26T14:39:32.325Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
+    at: 2026-12-26T14:39:32.325Z
 ---
 
 # Terminal UI (ratatui)
@@ -55,7 +55,7 @@ State and backend responses use the shared library
 1. `paths::migrate_old_dirs()`; `i18n::set(i18n::detect())`.
 2. `gfx::startup_detect()` — graphics protocol and cell size, **before** the
    TUI owns stdin.
-3. `loader::prune_cache()` — default 32 MiB / 200 files.
+3. `loader::prune_cache()` — 512 MiB / ~200 files.
 4. One `Request` and one `Response` unbounded channel.
 5. Backend, still in normal terminal mode so prompts can use stdin:
    - default Telegram: load or prompt credentials, `connect_and_sign`
