@@ -145,6 +145,10 @@ struct Meta {
     /// i nomi della rubrica del telefono
     #[serde(default)]
     contacts: HashMap<String, String>,
+    /// le foto di chi scrive nei gruppi senza avere una chat con me
+    /// (come `ChatMeta::pic`)
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pics: HashMap<String, String>,
     /// la rubrica è già stata chiesta per intero (una volta sola)
     #[serde(default)]
     state_synced: bool,
@@ -163,6 +167,7 @@ pub struct Store {
     names: HashMap<String, String>,
     alias: HashMap<String, String>,
     contacts: HashMap<String, String>,
+    pics: HashMap<String, String>,
     pub state_synced: bool,
     pub state_sync_ver: u8,
     pub default_timer: Option<u32>,
@@ -186,6 +191,7 @@ impl Store {
             names: meta.names,
             alias: meta.alias,
             contacts: meta.contacts,
+            pics: meta.pics,
             state_synced: meta.state_synced,
             state_sync_ver: meta.state_sync_ver,
             default_timer: meta.default_timer,
@@ -213,6 +219,7 @@ impl Store {
             names: self.names.clone(),
             alias: self.alias.clone(),
             contacts: self.contacts.clone(),
+            pics: self.pics.clone(),
             state_synced: self.state_synced,
             state_sync_ver: self.state_sync_ver,
             default_timer: self.default_timer,
@@ -641,13 +648,43 @@ impl Store {
             .collect()
     }
 
+    /// La foto profilo nota di una persona o di un gruppo.
+    fn pic_of(&self, jid: &str) -> &str {
+        match self.chats.get(jid) {
+            Some(c) => &c.pic,
+            None => self.pics.get(jid).map_or("", String::as_str),
+        }
+    }
+
+    /// `pic`: "" da chiedere, "-" nessuna, altrimenti l'id di WhatsApp.
+    pub fn set_pic(&mut self, jid: &str, pic: &str) {
+        if let Some(c) = self.chats.get_mut(jid) {
+            c.pic = pic.to_string();
+        } else if pic.is_empty() {
+            self.pics.remove(jid);
+        } else {
+            self.pics.insert(jid.to_string(), pic.to_string());
+        }
+    }
+
+    /// La foto di chi scrive in un gruppo, da chiedere o già nota.
+    pub fn face(&mut self, sender: &str) -> Option<crate::model::Face> {
+        let jid = self.canon(sender);
+        if jid.is_empty() {
+            return None;
+        }
+        let photo_id = avatar_id(&jid, self.pic_of(&jid))?;
+        let id = chat_id_of(&jid);
+        self.ids.insert(id, jid);
+        Some(crate::model::Face { peer: ChatRef { id, auth: 0 }, photo_id })
+    }
+
     /// Una persona come voce di lista, anche se la chat non esiste ancora:
     /// il suo id si può già aprire, la chat nasce col primo messaggio.
     pub fn person(&mut self, jid: &str) -> DialogInfo {
         let jid = self.canon(jid);
         let id = chat_id_of(&jid);
         self.ids.insert(id, jid.clone());
-        let chat = self.chats.get(&jid);
         DialogInfo {
             name: self.display_name(&jid),
             peer_ref: ChatRef { id, auth: 0 },
@@ -664,7 +701,7 @@ impl Store {
             muted: false,
             archived: false,
             unread_mark: false,
-            photo_id: chat.and_then(|c| avatar_id(&c.jid, &c.pic)),
+            photo_id: avatar_id(&jid, self.pic_of(&jid)),
             seen: Seen::Unknown,
         }
     }
@@ -791,6 +828,24 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
         (dir, store)
+    }
+
+    #[test]
+    fn foto_di_chi_scrive_nei_gruppi() {
+        let (dir, mut store) = tmp_store("pics");
+        store.link("1@lid", "39333@s.whatsapp.net");
+        let ask = store.face("1@lid").unwrap();
+        // si può chiedere anche senza una chat con quella persona
+        assert_eq!(store.jid_of(ask.peer.id), Some("39333@s.whatsapp.net"));
+        store.set_pic("39333@s.whatsapp.net", "77");
+        store.set_pic("39444@s.whatsapp.net", "-");
+        store.save_meta().unwrap();
+        // al riavvio si sa già quale file è, e chi non ne ha non si richiede
+        let mut store = Store::open(&dir).unwrap();
+        assert_eq!(Some(store.face("1@lid").unwrap().photo_id), avatar_id("39333@s.whatsapp.net", "77"));
+        assert_eq!(store.face("39444@s.whatsapp.net"), None);
+        assert!(store.dialogs().is_empty(), "non nascono chat");
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

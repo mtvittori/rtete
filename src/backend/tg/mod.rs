@@ -26,7 +26,7 @@ use grammers_client::{Client, InvocationError, SignInError};
 use crate::i18n::tr;
 use crate::links::TgLink;
 use crate::model::{
-    caption, ChatAction, ChatId, ChatRef, DialogInfo, HistoryRow, LastMsg, LinkHit, MediaRef, MyProfile, PeerInfo,
+    Face, caption, ChatAction, ChatId, ChatRef, DialogInfo, HistoryRow, LastMsg, LinkHit, MediaRef, MyProfile, PeerInfo,
     ReactionItem, RowKind, SearchHit, Seen, Session, SharedItem, SharedTab, StickerSetInfo, FAVED_SET,
 };
 use crate::paths::{avatar_path, config_dir, data_dir, ensure_private_dir, private_file, DB_FILE};
@@ -235,6 +235,27 @@ pub fn last_from_message(m: &grammers_client::message::Message) -> LastMsg {
     }
 }
 
+/// Nei gruppi, la foto di chi ha scritto. L'access hash è quello grezzo:
+/// nei gruppi Telegram ne manda spesso uno ridotto («min»), che vale proprio
+/// solo per scaricare la foto profilo.
+fn face_of(m: &grammers_client::message::Message) -> Option<Face> {
+    use grammers_client::peer::Peer;
+    if m.outgoing() || m.peer_id().bot_api_dialog_id().is_some_and(|id| id > 0) {
+        return None;
+    }
+    let peer = m.sender()?;
+    let auth = match peer {
+        Peer::User(u) => match &u.raw {
+            tl::enums::User::User(u) => u.access_hash?,
+            tl::enums::User::Empty(_) => return None,
+        },
+        Peer::Channel(c) => c.raw.access_hash?,
+        _ => 0,
+    };
+    let photo_id = peer_extras(peer).0?;
+    Some(Face { peer: ChatRef { id: to_chat_id(peer.id()), auth }, photo_id })
+}
+
 /// Riga da un messaggio grammers; `from` è già risolto dal chiamante
 /// (l'update live preferisce il nome nella lista dialoghi).
 pub fn row_from_message(m: &grammers_client::message::Message, from: String) -> HistoryRow {
@@ -242,6 +263,7 @@ pub fn row_from_message(m: &grammers_client::message::Message, from: String) -> 
         id: m.id(),
         outgoing: m.outgoing(),
         from,
+        face: face_of(m),
         kind: match service_label(&m.raw, m.outgoing()) {
             Some(s) => RowKind::Service(s),
             None => row_kind(m.media(), m.text().to_string()),

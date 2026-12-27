@@ -170,6 +170,7 @@ pub fn row_of(store: &mut Store, jid: &str, m: &StoredMsg) -> HistoryRow {
     } else {
         store.display_name(jid)
     };
+    let face = if group && !m.me { store.face(&m.sender) } else { None };
     let reply_to = m.reply.as_deref().and_then(|wa| store.by_wa(jid, wa)).map(|r| r.id);
     let mut reactions: Vec<ReactionItem> = Vec::new();
     for (who, emoji) in &m.reactions {
@@ -185,6 +186,7 @@ pub fn row_of(store: &mut Store, jid: &str, m: &StoredMsg) -> HistoryRow {
         id: m.id,
         outgoing: m.me,
         from,
+        face,
         kind: row_kind(jid, m, &store.with_mentions(&m.text)),
         reactions,
         date: m.ts,

@@ -97,8 +97,14 @@ impl EnvMark {
     }
 }
 
+/// L'alone del servizio: 1.0 è quello normale.
+pub const HALO_MIN: f32 = 0.2;
+pub const HALO_MAX: f32 = 2.5;
+
 #[derive(Clone, Debug)]
 pub struct Settings {
+    /// intensità dell'alone del servizio intorno alle foto
+    pub halo: f32,
     pub style: UiStyle,
     /// il tema dello stile Telegram
     pub theme: ThemeChoice,
@@ -211,6 +217,7 @@ impl Default for Settings {
             env_rail: true,
             unified: false,
             env_marks: EnvMark::Chip.bit(),
+            halo: 1.0,
             show_online: true,
             show_typing: true,
             my_photo: "auto".into(),
@@ -327,6 +334,11 @@ impl Settings {
                         s.text_scale = f.clamp(TEXT_SCALE_MIN, TEXT_SCALE_MAX);
                     }
                 }
+                ("alone", v) => {
+                    if let Some(f) = v.parse::<f32>().ok().filter(|f| !f.is_nan()) {
+                        s.halo = f.clamp(HALO_MIN, HALO_MAX);
+                    }
+                }
                 ("link_in_app", v) => s.links_in_app = v == "true",
                 ("avvisa_librerie", v) => s.lib_updates = v == "true",
                 ("gpu", v) => s.gpu = v == "true",
@@ -398,7 +410,7 @@ impl Settings {
                  stile = {style}\ntema_whatsapp = {}\npreferite = {}\nbarra_ambienti = {}\n\
                  feed_unico = {}\ntema_feed = {}\nsegno_feed = {}\n\
                  mostra_online = {}\nmostra_scrivo = {}\nfont = {}\npeso_font = {}\nscala_testo = {:.2}\n\
-                 poche_risorse = {}\nfoto_mia = {}\nnotifiche_telegram = {}\navvisa_librerie = {}\n",
+                 poche_risorse = {}\nfoto_mia = {}\nnotifiche_telegram = {}\navvisa_librerie = {}\nalone = {:.1}\n",
                 self.scale,
                 self.links_in_app,
                 self.gpu,
@@ -425,6 +437,7 @@ impl Settings {
                 self.my_photo,
                 self.tg_notify,
                 self.lib_updates,
+                self.halo,
             ),
         );
     }

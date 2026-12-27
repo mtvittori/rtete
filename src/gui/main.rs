@@ -128,6 +128,8 @@ pub enum Msg {
     FontWeight(u16),
     /// grandezza del solo testo
     TextScale(f32),
+    /// quanto si vede l'alone del servizio
+    Halo(f32),
     /// l'elenco dei font installati è pronto (ridisegna)
     FontsLoaded,
     /// è passata un'ora: è il momento di riguardare le librerie?
@@ -1897,6 +1899,11 @@ impl Gui {
             Msg::TextScale(f) => {
                 self.settings.text_scale = round_scale(f);
                 style::set_text_scale(self.settings.text_scale);
+                self.settings.save();
+                Task::none()
+            }
+            Msg::Halo(f) => {
+                self.settings.halo = (f * 10.0).round() / 10.0;
                 self.settings.save();
                 Task::none()
             }

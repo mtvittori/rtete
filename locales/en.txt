@@ -2448,3 +2448,6 @@ To get them, from the Rondine folder: misc/librerie.py --pull tutte
 
 Chiamate Telegram
 Telegram calls
+
+Intensità  {}%
+Intensity  {}%

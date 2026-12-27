@@ -1440,13 +1440,13 @@ fn unigram_chat_item<'a>(g: &Gui, app: &App, d: &model::DialogInfo, env: Env) ->
 }
 
 /// Un leggero alone del colore del servizio intorno a una foto tonda.
-fn env_halo<'a>(face: Element<'a, Msg>, env: Env, size: f32) -> Element<'a, Msg> {
+fn env_halo<'a>(face: Element<'a, Msg>, env: Env, size: f32, strength: f32) -> Element<'a, Msg> {
     let color = brand(env).0;
     container(face)
         .width(size)
         .height(size)
         .style(move |t| container::Style {
-            shadow: iced::Shadow { color: color.scale_alpha(0.9), offset: iced::Vector::ZERO, blur_radius: 9.0 },
+            shadow: iced::Shadow { color: color.scale_alpha((0.9 * strength.sqrt()).min(1.0)), offset: iced::Vector::ZERO, blur_radius: 9.0 * strength },
             ..style::rounded(color, size / 2.0)(t)
         })
         .into()
@@ -1456,7 +1456,7 @@ fn env_halo<'a>(face: Element<'a, Msg>, env: Env, size: f32) -> Element<'a, Msg>
 /// alone intorno.
 fn env_badge<'a>(g: &Gui, face: Element<'a, Msg>, env: Env, size: f32) -> Element<'a, Msg> {
     if env_mark(g, EnvMark::Halo) {
-        return env_halo(face, env, size);
+        return env_halo(face, env, size, g.settings.halo);
     }
     // un filo del colore della lista intorno, per staccarlo dalla foto
     let dot = container(env_pill(env, 8.0)).padding(2).style(style::rounded(style::p().sidebar, 10));
@@ -1547,10 +1547,10 @@ fn avatar<'a>(app: &App, d: &model::DialogInfo, size: f32) -> Element<'a, Msg> {
     avatar_dot(app, d, size, iced::Bottom)
 }
 
-/// Come `avatar`, col pallino «online» in alto o in basso.
-fn avatar_dot<'a>(app: &App, d: &model::DialogInfo, size: f32, at: iced::alignment::Vertical) -> Element<'a, Msg> {
-    let photo = d.photo_id.filter(|_| app.media_prefs.avatars);
-    let face: Element<'a, Msg> = match photo.and_then(|id| app.avatars.get(&id)) {
+/// La foto tonda, o l'iniziale finché non c'è.
+fn round_photo<'a>(app: &App, photo_id: Option<i64>, name: &str, size: f32) -> Element<'a, Msg> {
+    let photo = photo_id.filter(|_| app.media_prefs.avatars);
+    match photo.and_then(|id| app.avatars.get(&id)) {
         // tutte alla stessa misura: è quella preparata all'avvio
         Some(path) => image(crate::imgcache::thumb(path, crate::imgcache::AVATAR_SIDE))
             .width(size)
@@ -1558,8 +1558,13 @@ fn avatar_dot<'a>(app: &App, d: &model::DialogInfo, size: f32, at: iced::alignme
             .content_fit(iced::ContentFit::Cover)
             .border_radius(size / 2.0)
             .into(),
-        None => initial(&d.name, size),
-    };
+        None => initial(name, size),
+    }
+}
+
+/// Come `avatar`, col pallino «online» in alto o in basso.
+fn avatar_dot<'a>(app: &App, d: &model::DialogInfo, size: f32, at: iced::alignment::Vertical) -> Element<'a, Msg> {
+    let face = round_photo(app, d.photo_id, &d.name, size);
     if !d.seen.online(jiff::Timestamp::now().as_second()) {
         return face;
     }
@@ -1717,7 +1722,7 @@ fn unigram_chat_header<'a>(g: &'a Gui, chat: &'a model::DialogInfo) -> Element<'
     let p = style::p();
     let mut face = avatar(&g.app, chat, UNIGRAM_CHAT_AVATAR);
     if env_mark(g, EnvMark::Halo) {
-        face = env_halo(face, g.env, UNIGRAM_CHAT_AVATAR);
+        face = env_halo(face, g.env, UNIGRAM_CHAT_AVATAR, g.settings.halo);
     }
     let who = mouse_area(
         row![
@@ -1967,7 +1972,7 @@ fn author_row<'a>(
     body: Element<'a, Msg>,
 ) -> Element<'a, Msg> {
     let face: Element<'a, Msg> = if closes_series(g, r, next) {
-        initial(&r.from, UNIGRAM_AUTHOR_AVATAR)
+        round_photo(&g.app, r.face.map(|f| f.photo_id), &r.from, UNIGRAM_AUTHOR_AVATAR)
     } else {
         space().width(UNIGRAM_AUTHOR_AVATAR).into()
     };
@@ -4020,6 +4025,17 @@ fn env_rail_choice(g: &Gui) -> Element<'_, Msg> {
             col = col.push(
                 iced::widget::toggler(g.settings.has_mark(m)).label(label).text_size(style::fs(style::BODY_PX)).on_toggle(move |on| Msg::EnvMark(m, on)),
             );
+            if m == EnvMark::Halo && g.settings.has_mark(m) {
+                let s = g.settings.halo;
+                col = col.push(
+                    row![
+                        text(trf!("Intensità  {}%", format!("{:.0}", s * 100.0))).width(style::fs(170.0)),
+                        iced::widget::slider(crate::settings::HALO_MIN..=crate::settings::HALO_MAX, s, Msg::Halo).step(0.1_f32),
+                    ]
+                    .spacing(12)
+                    .align_y(Center),
+                );
+            }
         }
     } else {
         col = col.push(

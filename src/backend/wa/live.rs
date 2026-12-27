@@ -406,8 +406,9 @@ impl Shared {
             Event::PictureUpdate(p) => {
                 let mut store = self.store();
                 let jid = store.canon(&bare(&p.jid));
-                if let Some(c) = store.chat_mut(&jid) {
-                    c.pic = if p.removed { "-".into() } else { String::new() };
+                let known = store.chat(&jid).is_some();
+                store.set_pic(&jid, if p.removed { "-" } else { "" });
+                if known {
                     drop(store);
                     self.refresh_soon();
                 }

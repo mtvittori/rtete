@@ -49,9 +49,7 @@ impl Wa {
         let pic = self.picture(&jid).await?;
         let set_pic = |id: &str| {
             let mut store = self.store();
-            if let Some(c) = store.chat_mut(&jid_s) {
-                c.pic = id.to_string();
-            }
+            store.set_pic(&jid_s, id);
             let _ = store.save_meta();
         };
         let Some(pic) = pic else {

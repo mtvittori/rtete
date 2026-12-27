@@ -71,6 +71,7 @@ pub async fn send_job(client: &Client, job: SendJob) -> Result<SendDone, String>
                         id,
                         outgoing: true,
                         from: String::new(),
+                        face: None,
                         kind: RowKind::Text(text),
                         reactions: Vec::new(),
                         date: 0,

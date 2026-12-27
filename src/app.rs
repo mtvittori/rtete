@@ -89,6 +89,9 @@ impl MediaPrefs {
     }
 }
 
+/// quante foto chiedere per l'elenco dei membri di un gruppo
+const MEMBER_PHOTOS: usize = 40;
+
 /// il media di cui si fa l'anteprima (sticker, foto, video)
 pub fn preview_media(kind: &model::RowKind) -> Option<&MediaRef> {
     match kind {
@@ -416,8 +419,14 @@ impl App {
         if !self.media_prefs.avatars {
             return;
         }
-        for d in &self.contacts {
-            let Some(id) = d.photo_id else { continue };
+        let mut want: Vec<(i64, model::ChatRef)> =
+            self.contacts.iter().filter_map(|d| Some((d.photo_id?, d.peer_ref))).collect();
+        // nel gruppo aperto: chi ha scritto, e i primi membri della scheda
+        want.extend(self.open_history().into_iter().flatten().filter_map(|r| r.face).map(|f| (f.photo_id, f.peer)));
+        if let Some(m) = self.open.and_then(|o| self.members.get(&o)) {
+            want.extend(m.list.iter().take(MEMBER_PHOTOS).filter_map(|m| Some((m.dialog.photo_id?, m.dialog.peer_ref))));
+        }
+        for (id, peer_ref) in want {
             if self.avatars.contains_key(&id) || self.avatar_asked.contains(&id) {
                 continue;
             }
@@ -426,7 +435,7 @@ impl App {
                 self.avatars.insert(id, path);
             } else if !self.avatars_hold {
                 self.avatar_asked.insert(id);
-                let _ = req.send(Request::Avatar { peer_ref: d.peer_ref, photo_id: id });
+                let _ = req.send(Request::Avatar { peer_ref, photo_id: id });
             }
         }
     }
@@ -1006,6 +1015,7 @@ mod tests {
             id,
             outgoing: false,
             from: "Anna".into(),
+            face: None,
             kind: model::RowKind::Text(text.into()),
             reactions: Vec::new(),
             date: id as i64,
@@ -1027,6 +1037,25 @@ mod tests {
             assert_eq!(r.kind.summary(), "nuovo", "la riga riletta vince");
         }
         (ring.iter().map(|r| r.id).collect(), news)
+    }
+
+    #[test]
+    fn foto_dei_mittenti_chieste_una_volta() {
+        let mut app = App { contacts: vec![dialog("Gruppo", 5, false)], ..Default::default() };
+        app.open = Some(ChatId(5));
+        let face = |photo_id| Some(model::Face { peer: model::ChatRef { id: ChatId(9), auth: 3 }, photo_id });
+        // id che non esistono su disco
+        let rows = [(1, face(-71)), (2, face(-71)), (3, None), (4, face(-72))];
+        app.histories.insert(ChatId(5), rows.into_iter().map(|(i, face)| model::HistoryRow { face, ..row(i, "x") }).collect());
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        app.request_avatars(&tx);
+        app.request_avatars(&tx);
+        let mut asked = Vec::new();
+        while let Ok(Request::Avatar { peer_ref, photo_id }) = rx.try_recv() {
+            assert_eq!(peer_ref.auth, 3);
+            asked.push(photo_id);
+        }
+        assert_eq!(asked, [-71, -72]);
     }
 
     #[test]

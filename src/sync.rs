@@ -843,6 +843,7 @@ mod list_tests {
             id: 1,
             outgoing: false,
             from: "Anna".into(),
+            face: None,
             kind: model::RowKind::Text("ciao".into()),
             reactions: Vec::new(),
             date: 1,

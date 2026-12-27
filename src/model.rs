@@ -162,12 +162,21 @@ impl LastMsg {
     }
 }
 
+/// La foto profilo di chi ha scritto un messaggio in un gruppo.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Face {
+    pub peer: ChatRef,
+    pub photo_id: i64,
+}
+
 /// One message rendered in the history pane.
 pub struct HistoryRow {
     pub id: i32,
     pub outgoing: bool,
     /// nome del mittente (vuoto per i messaggi propri: si usa quello dell'utente).
     pub from: String,
+    /// nei gruppi, la foto di chi scrive (se ne ha una)
+    pub face: Option<Face>,
     pub kind: RowKind,
     /// reazioni visibili: emoji standard (quelle custom si scartano).
     pub reactions: Vec<ReactionItem>,
