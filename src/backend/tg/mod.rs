@@ -476,6 +476,18 @@ pub async fn sign_in_steps(
     }
 }
 
+/// Chiude le connessioni ai server Telegram; la prossima richiesta ne apre
+/// di nuove. Lo prepara `connect`.
+static DROP_CONNECTIONS: std::sync::Mutex<Option<Box<dyn Fn() + Send>>> = std::sync::Mutex::new(None);
+
+/// Dopo una sospensione le connessioni sono morte ma grammers non lo sa, e
+/// può restare ad aspettarle per minuti: si buttano.
+pub fn drop_connections() {
+    if let Some(f) = DROP_CONNECTIONS.lock().ok().as_ref().and_then(|g| g.as_ref()) {
+        f();
+    }
+}
+
 /// Connect the backend: sqlite session + runner task + client handle.
 /// Returns the updates receiver (to give to `client.stream_updates`).
 pub async fn connect(
@@ -512,6 +524,13 @@ pub async fn connect(
         updates,
     } = pool;
     tokio::spawn(runner.run());
+    let thin = handle.thin.clone();
+    if let Ok(mut g) = DROP_CONNECTIONS.lock() {
+        // i cinque data center di Telegram
+        *g = Some(Box::new(move || (1..=5).for_each(|dc| {
+            thin.disconnect_from_dc(dc);
+        })));
+    }
     let client = Client::new(handle);
     Ok((session, client, updates))
 }

@@ -111,9 +111,31 @@ fn watch_net(client: Client, out: mpsc::UnboundedSender<Response>) {
     tokio::spawn(async move {
         let mut down = false;
         loop {
-            tokio::time::sleep(Duration::from_secs(if down { 3 } else { 12 })).await;
+            // a passi di 3 s, per accorgersi presto di una sospensione: l'ora
+            // di sistema salta avanti, il tempo di tokio no
+            let mut slept = false;
+            for _ in 0..if down { 1 } else { 4 } {
+                let (wall, mono) = (std::time::SystemTime::now(), std::time::Instant::now());
+                tokio::time::sleep(Duration::from_secs(3)).await;
+                let wall = wall.elapsed().unwrap_or_default();
+                if wall > mono.elapsed() + Duration::from_secs(10) {
+                    slept = true;
+                    break;
+                }
+            }
             if out.is_closed() {
                 return;
+            }
+            if slept {
+                super::drop_connections();
+                // anche se la rete torna subito, quello che è arrivato nel
+                // frattempo va riletto
+                if !down {
+                    down = true;
+                    if out.send(Response::Net(Net::Connecting)).is_err() {
+                        return;
+                    }
+                }
             }
             let ping = client.invoke(&tl::functions::updates::GetState {});
             let ok = matches!(tokio::time::timeout(Duration::from_secs(8), ping).await, Ok(Ok(_)));

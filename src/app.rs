@@ -199,6 +199,9 @@ pub struct App {
     /// ambiente nascosto dietro l'altro (GUI con due ambienti): la sua chat
     /// aperta non si vede, quindi i nuovi arrivati restano da leggere
     pub away: bool,
+    /// chat aperta che si sta rileggendo da sola (finestra di nuovo davanti,
+    /// rete tornata): se non c'è niente di nuovo non si tocca nulla
+    pub refreshing: HashSet<ChatId>,
     /// chat con una richiesta di messaggi più vecchi in volo
     pub older_busy: HashSet<ChatId>,
     /// chat senza altro da caricare (inizio raggiunto o RING_CAP)
@@ -395,8 +398,51 @@ impl App {
         self.push_each(peer_id, std::iter::once(row));
     }
 
-    pub fn push_rows(&mut self, peer_id: ChatId, rows: Vec<model::HistoryRow>) {
-        self.push_each(peer_id, rows);
+    /// L'ultima pagina della cronologia, appena letta (dalla più vecchia):
+    /// prende il posto delle righe che copre, così entrano nel punto giusto
+    /// i messaggi persi, le modifiche e le eliminazioni. Le righe più vecchie
+    /// restano se la pagina ci si attacca; sennò in mezzo c'è un buco e si
+    /// riparte dalla pagina. Ritorna true se c'era un messaggio in arrivo nuovo.
+    pub fn merge_page(&mut self, peer_id: ChatId, rows: Vec<model::HistoryRow>) -> bool {
+        let Some(newest) = rows.iter().map(|r| r.date).max() else {
+            return false;
+        };
+        let ids: HashSet<i32> = rows.iter().map(|r| r.id).collect();
+        let ring = self.histories.entry(peer_id).or_default();
+        let had: HashSet<i32> = ring.iter().map(|r| r.id).collect();
+        let news = rows.iter().any(|r| !r.outgoing && !had.contains(&r.id));
+        let old = std::mem::take(ring);
+        let joint = old.iter().position(|r| ids.contains(&r.id));
+        if joint.is_none() && !old.is_empty() {
+            self.older_done.remove(&peer_id);
+        }
+        let mut tail = Vec::new();
+        for (i, r) in old.into_iter().enumerate() {
+            if ids.contains(&r.id) {
+                continue;
+            }
+            if joint.is_some_and(|j| i < j) {
+                ring.push_back(r);
+            } else if r.date > newest {
+                // arrivata dal vivo mentre la pagina era in viaggio
+                tail.push(r);
+            }
+        }
+        ring.extend(rows);
+        ring.extend(tail);
+        while ring.len() > RING_CAP {
+            ring.pop_front();
+        }
+        news
+    }
+
+    /// Rilegge la chat aperta senza che si veda (vedi `refreshing`).
+    pub fn refresh_open(&mut self, req: &mpsc::UnboundedSender<Request>) {
+        let Some((peer_ref, peer)) = self.current_chat().map(|c| (c.peer_ref, c.peer_id)) else {
+            return;
+        };
+        self.refreshing.insert(peer);
+        let _ = req.send(Request::Hist { peer_ref, peer });
     }
 
     /// Inserisce niente, una (o tante) righe in fondo alla cronologia una
@@ -888,6 +934,50 @@ mod tests {
             archived: false,
             unread_mark: false,
         }
+    }
+
+    fn row(id: i32, text: &str) -> model::HistoryRow {
+        model::HistoryRow {
+            id,
+            outgoing: false,
+            from: "Anna".into(),
+            kind: model::RowKind::Text(text.into()),
+            reactions: Vec::new(),
+            date: id as i64,
+            reply_to: None,
+            reply_quote: None,
+            fwd: None,
+            edited: false,
+            comments: None,
+        }
+    }
+
+    fn merged(before: &[i32], page: &[i32]) -> (Vec<i32>, bool) {
+        let mut app = App::default();
+        let pid = ChatId(1);
+        app.histories.insert(pid, before.iter().map(|i| row(*i, "vecchio")).collect());
+        let news = app.merge_page(pid, page.iter().map(|i| row(*i, "nuovo")).collect());
+        let ring = &app.histories[&pid];
+        for r in ring.iter().filter(|r| page.contains(&r.id)) {
+            assert_eq!(r.kind.summary(), "nuovo", "la riga riletta vince");
+        }
+        (ring.iter().map(|r| r.id).collect(), news)
+    }
+
+    #[test]
+    fn merge_page_ricuce_la_cronologia() {
+        assert_eq!(merged(&[], &[1, 2]), (vec![1, 2], true));
+        assert_eq!(merged(&[1, 2, 3], &[2, 3]), (vec![1, 2, 3], false));
+        // 4 e 5 persi, 6 arrivato dal vivo: tornano in ordine
+        assert_eq!(merged(&[1, 2, 3, 6], &[2, 3, 4, 5, 6]), (vec![1, 2, 3, 4, 5, 6], true));
+        // 3 eliminato altrove
+        assert_eq!(merged(&[1, 2, 3, 4], &[2, 4]), (vec![1, 2, 4], false));
+        // 5 arriva mentre la pagina è in viaggio
+        assert_eq!(merged(&[1, 2, 5], &[1, 2, 3]), (vec![1, 2, 3, 5], true));
+        // buco: le vecchie non si attaccano
+        assert_eq!(merged(&[1, 2], &[8, 9]), (vec![8, 9], true));
+        // pagina vuota: non si butta niente
+        assert_eq!(merged(&[1, 2], &[]), (vec![1, 2], false));
     }
 
     #[test]

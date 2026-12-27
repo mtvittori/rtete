@@ -437,6 +437,10 @@ pub struct Gui {
     pub epoch: std::time::Instant,
     /// finestra a fuoco: la chat aperta non notifica
     focused: bool,
+    /// ultima rilettura al ritorno sulla finestra: chat aperta e lista.
+    /// Ora di sistema: `Instant` non conta il tempo in sospensione.
+    chat_read_at: Option<std::time::SystemTime>,
+    list_read_at: Option<std::time::SystemTime>,
     /// foto aperta nel visore
     pub viewer: Option<std::path::PathBuf>,
     /// il compose prima dell'ultimo Ctrl-V nel campo: se gli appunti erano
@@ -637,6 +641,8 @@ fn boot() -> Gui {
         anim_t0: std::time::Instant::now(),
         epoch: std::time::Instant::now(),
         focused: true,
+        chat_read_at: None,
+        list_read_at: None,
         viewer: None,
         paste_undo: None,
         show_info: false,
@@ -845,6 +851,7 @@ impl Gui {
                 self.focused = on;
                 if on {
                     self.recheck_theme();
+                    self.refresh_chats();
                 }
                 self.send_presence();
                 if !on {
@@ -2310,6 +2317,33 @@ impl Gui {
         Task::none()
     }
 
+    /// Di nuovo sulla finestra: si rileggono la chat aperta e le liste, caso
+    /// mai gli update live ne avessero persi. Col fuoco che segue il mouse
+    /// succede di continuo, quindi non più di tanto spesso.
+    fn refresh_chats(&mut self) {
+        let due = |at: Option<std::time::SystemTime>, secs: u64| {
+            // orologio spostato indietro: meglio rileggere
+            at.is_none_or(|t| t.elapsed().map_or(true, |d| d.as_secs() >= secs))
+        };
+        let (chat, list) = (due(self.chat_read_at, 3), due(self.list_read_at, 60));
+        let now = std::time::SystemTime::now();
+        let parked = self.parked.as_mut().map(|p| (&mut p.app, &p.link));
+        for (app, link) in std::iter::once((&mut self.app, &self.link)).chain(parked) {
+            // senza rete ci pensa il ritorno in linea
+            let Some(link) = link.as_ref().filter(|_| app.net != rondine::send::Net::Connecting) else {
+                continue;
+            };
+            if list {
+                let _ = link.req.send(Request::Dialogs);
+                self.list_read_at = Some(now);
+            }
+            if chat {
+                app.refresh_open(&link.req);
+                self.chat_read_at = Some(now);
+            }
+        }
+    }
+
     /// Riapplica il tema Omarchy se è cambiato sul disco.
     fn recheck_theme(&mut self) {
         let stamp = style::omarchy_stamp();
@@ -2544,7 +2578,7 @@ impl Gui {
                     &r,
                     rondine::send::Response::Searched { res: Ok(_), .. } | rondine::send::Response::People { res: Ok(_), .. }
                 );
-                let first_page = matches!(&r, rondine::send::Response::Hist { .. });
+                let back_online = matches!(&r, rondine::send::Response::Net(rondine::send::Net::Updating));
                 let profile = matches!(&r, rondine::send::Response::Profile(Ok(_)));
                 let incoming_call = match &r {
                     rondine::send::Response::Call(model::CallEvent::Incoming { peer, peer_name, video, .. }) => {
@@ -2563,6 +2597,15 @@ impl Gui {
                     return Task::none();
                 }
                 handle_response(&mut self.app, r, &req);
+                // rete tornata: la lista si ricarica da sé, la chat aperta va
+                // riletta (senza la finestra davanti, al ritorno)
+                if back_online {
+                    if self.focused {
+                        self.app.refresh_open(&req);
+                    } else {
+                        self.chat_read_at = None;
+                    }
+                }
                 if is_call_ev {
                     if let Some((peer, name, video)) = incoming_call {
                         if !self.focused || self.background {
@@ -2595,7 +2638,8 @@ impl Gui {
                         self.pf = p.clone();
                     }
                 }
-                if first_page || self.at_bottom {
+                // aprire una chat porta già in fondo: chi ha scorso in su resta lì
+                if self.at_bottom {
                     return self.snap_bottom();
                 }
                 Task::none()

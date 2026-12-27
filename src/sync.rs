@@ -197,7 +197,12 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
         }
         Response::Hist { peer, rows } => {
             let is_open = app.current_chat().map(|c| c.peer_id) == Some(peer);
+            let refresh = app.refreshing.remove(&peer);
             let Ok(rows) = rows else {
+                // una rilettura da sola non riuscita: si ritenta alla prossima
+                if refresh {
+                    return;
+                }
                 // storia vuota e storia guasta sono cose diverse: un errore
                 // di rete non deve apparire come "nessun messaggio"
                 if is_open {
@@ -205,10 +210,15 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
                 }
                 return;
             };
-            app.push_rows(peer, rows);
+            let news = app.merge_page(peer, rows);
             app.auto_translate(peer, crate::app::AUTO_TRANSLATE_LAST);
-            if is_open && !app.away {
-                app.status = String::new();
+            // riletta da sola e niente di nuovo: né letture da mandare né
+            // segno «da leggere» da togliere (può averlo messo l'utente)
+            let unread = app.current_chat().is_some_and(|c| c.unread > 0);
+            if is_open && !app.away && (!refresh || news || unread) {
+                if !refresh {
+                    app.status = String::new();
+                }
                 // la storia è arrivata e la chat è a fuoco: il badge
                 // unread della barra sparisce, e anche il segno «da leggere»
                 for d in app.contacts.iter_mut() {
@@ -641,6 +651,17 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
                 app.guests.retain(|g| Some(*g) == open);
                 if let Some(d) = open.and_then(|o| app.contacts.iter().find(|d| d.peer_id == o)) {
                     list.push(d.clone());
+                }
+                // la chat aperta, già letta fin qui: la lista può essere partita
+                // prima della lettura e riportarne il contatore vecchio
+                if let Some(c) = app.current_chat().filter(|c| c.unread == 0 && !app.away) {
+                    let ring = app.histories.get(&c.peer_id);
+                    if let Some(d) = list.iter_mut().find(|d| model::same_peer(d.peer_id, c.peer_id)) {
+                        let seen = |l: &model::LastMsg| ring.is_some_and(|r| r.iter().any(|m| m.id == l.id));
+                        if d.last.as_ref().is_some_and(seen) {
+                            d.unread = 0;
+                        }
+                    }
                 }
                 crate::app::pinned_first(&mut list);
                 let sel = app.contacts.get(app.contact_cursor).map(|c| c.peer_id);
