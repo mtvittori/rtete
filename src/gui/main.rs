@@ -371,6 +371,7 @@ fn new_app(settings: &Settings) -> App {
         media_prefs: settings.media_prefs(),
         translate: translate::Config::load(),
         starred: rondine::starred::load(),
+        avatars_hold: true,
         ..App::default()
     }
 }
@@ -532,6 +533,7 @@ fn main() -> iced::Result {
         focus_existing(id);
         return Ok(());
     }
+    rondine::loader::show_jpeg();
     net::start(app_id, solo != Some(Env::WhatsApp), link, Settings::load().cache_bytes());
     // WhatsApp già collegato: si connette insieme a Telegram
     #[cfg(feature = "whatsapp")]
@@ -598,6 +600,10 @@ fn boot() -> Gui {
     style::set_text_scale(settings.text_scale);
     style::set_low(settings.low_power);
     imgcache::set_low(settings.low_power);
+    // mentre ci si collega: le foto profilo già su disco vanno in memoria
+    if settings.avatars {
+        imgcache::preload(CacheKind::Avatars.dir());
+    }
     // senza font scelto il sistema dei font resta intatto
     if settings.font.is_some() {
         fonts::apply(settings.font.as_deref(), settings.font_weight);
@@ -2535,6 +2541,10 @@ impl Gui {
                 self.phase = Phase::Connecting(step, s);
                 Task::none()
             }
+            NetEvent::Settled => {
+                self.app.avatars_hold = false;
+                Task::none()
+            }
             NetEvent::Failed(e) => {
                 self.phase = Phase::Failed(e);
                 if self.env == Env::WhatsApp {
@@ -2894,6 +2904,8 @@ impl Gui {
         self.env = env;
         self.background = true;
         let _ = f(self);
+        // nel feed unico le sue chat si vedono: anche qui foto e anteprime
+        self.after_change();
         self.background = false;
         self.env = env_was;
         self.at_bottom = at_bottom;

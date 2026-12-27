@@ -705,7 +705,7 @@ pub fn run_worker(wa: Wa, mut req_rx: mpsc::UnboundedReceiver<Request>, out: mps
                         let key = media.key().to_string();
                         // subito l'anteprima piccola che viaggia nel messaggio,
                         // poi l'originale la sostituisce
-                        if !crate::loader::cache_png(&key).exists() {
+                        if crate::loader::cached_preview(&key).is_none() {
                             if let Some(p) = super::inline_preview(&key, &media).await {
                                 let _ = out.send(Response::Converted((key.clone(), Ok(p))));
                             }

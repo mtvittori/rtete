@@ -311,7 +311,10 @@ pub async fn fetch_raw(client: &Client, media: &MediaRef) -> Result<std::path::P
         Some(v) => v.jpeg_thumbnail.clone().ok_or("video senza miniatura")?,
         None => download(client, media).await?,
     };
-    tokio::fs::write(&path, bytes).await.map_err(|e| format!("cache: {e}"))?;
+    // prima un file provvisorio: a metà non deve sembrare pronto
+    let part = path.with_extension("part");
+    tokio::fs::write(&part, bytes).await.map_err(|e| format!("cache: {e}"))?;
+    tokio::fs::rename(&part, &path).await.map_err(|e| format!("cache: {e}"))?;
     Ok(path)
 }
 

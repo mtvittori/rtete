@@ -116,6 +116,51 @@ pub fn ready(path: &Path, side: u32) -> Option<Handle> {
     None
 }
 
+/// lato delle foto profilo nelle liste (quelle di Telegram sono già così)
+pub const AVATAR_SIDE: u32 = 160;
+
+/// Decodifica in anticipo le foto profilo della cartella, dalle più recenti,
+/// senza prendersi più di un quarto della memoria. Su un thread suo: chi è
+/// già a schermo non aspetta.
+pub fn preload(dir: PathBuf) {
+    let _ = std::thread::Builder::new().name("imgpreload".into()).spawn(move || {
+        let Ok(rd) = std::fs::read_dir(dir) else { return };
+        let mut keys: Vec<Key> =
+            rd.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "jpg")).filter_map(|p| key(&p, AVATAR_SIDE)).collect();
+        keys.sort_unstable_by_key(|k| std::cmp::Reverse(k.1));
+        let (room, mut used) = (LIMIT.load(Ordering::Relaxed) / 4, 0);
+        for key in keys {
+            if used >= room {
+                break;
+            }
+            let known = cache().lock().map_or(true, |c| c.map.contains_key(&key) || c.pending.contains(&key));
+            if known {
+                continue;
+            }
+            if let Some((w, h, px)) = decode(&key.0, key.3) {
+                used += px.len() as u64;
+                store(key, w, h, px);
+            }
+        }
+        signal_done();
+    });
+}
+
+/// Mette in memoria un'immagine decodificata (se non c'è già).
+fn store(key: Key, w: u32, h: u32, px: Vec<u8>) {
+    let Ok(mut c) = cache().lock() else { return };
+    c.pending.remove(&key);
+    if c.map.contains_key(&key) {
+        return;
+    }
+    let bytes = px.len() as u64;
+    c.clock += 1;
+    let used = c.clock;
+    c.bytes += bytes;
+    c.map.insert(key, Entry { handle: Handle::from_rgba(w, h, px), bytes, used });
+    c.trim();
+}
+
 fn sized(path: &Path, side: u32) -> Handle {
     let Some(key) = key(path, side) else {
         return Handle::from_path(path);
@@ -148,20 +193,14 @@ fn queue() -> &'static mpsc::Sender<Key> {
             .spawn(move || {
                 for key in rx {
                     let decoded = decode(&key.0, key.3);
-                    let Ok(mut c) = cache().lock() else { break };
-                    c.pending.remove(&key);
                     match decoded {
                         Some((w, h, px)) => {
-                            let bytes = px.len() as u64;
-                            c.clock += 1;
-                            let used = c.clock;
-                            c.bytes += bytes;
-                            c.map.insert(key, Entry { handle: Handle::from_rgba(w, h, px), bytes, used });
-                            c.trim();
-                            drop(c);
+                            store(key, w, h, px);
                             signal_done();
                         }
                         None => {
+                            let Ok(mut c) = cache().lock() else { break };
+                            c.pending.remove(&key);
                             c.failed.insert(key);
                         }
                     }
@@ -173,7 +212,12 @@ fn queue() -> &'static mpsc::Sender<Key> {
 
 /// Decodifica e, se serve, rimpicciolisce a `MAX_SIDE`.
 fn decode(path: &Path, side: u32) -> Option<(u32, u32, Vec<u8>)> {
-    let img = image::ImageReader::open(path).ok()?.with_guessed_format().ok()?.decode().ok()?;
+    use image::ImageDecoder;
+    let mut dec = image::ImageReader::open(path).ok()?.with_guessed_format().ok()?.into_decoder().ok()?;
+    // le JPEG originali possono essere girate (EXIF)
+    let turn = dec.orientation().unwrap_or(image::metadata::Orientation::NoTransforms);
+    let mut img = image::DynamicImage::from_decoder(dec).ok()?;
+    img.apply_orientation(turn);
     let img = if img.width().max(img.height()) > side {
         img.resize(side, side, image::imageops::FilterType::Triangle)
     } else {
@@ -207,6 +251,25 @@ impl Cache {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preload_tiene_pronte_le_foto_profilo() {
+        let dir = std::env::temp_dir().join(format!("rondine-preload-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("1.jpg");
+        image::RgbImage::from_pixel(320, 320, image::Rgb([10, 20, 30])).save(&path).unwrap();
+        preload(dir.clone());
+        let k = key(&path, AVATAR_SIDE).unwrap();
+        for _ in 0..200 {
+            if cache().lock().unwrap().map.contains_key(&k) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        // già alla prima richiesta arriva dalla memoria
+        assert!(matches!(thumb(&path, AVATAR_SIDE), Handle::Rgba { width: 160, height: 160, .. }));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn decode_downscales_and_caches() {

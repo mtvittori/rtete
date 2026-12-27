@@ -1789,6 +1789,14 @@ pub async fn download_media_to(
         .map_err(|e| e.to_string())
 }
 
+/// Scarica in un file provvisorio e poi lo rinomina: chiudendo l'app a metà
+/// non resta in cache un'immagine tronca.
+async fn fetch_to<D: grammers_client::media::Downloadable>(client: &Client, what: &D, dest: &Path) -> Result<(), String> {
+    let part = dest.with_extension("part");
+    client.download_media(what, &part).await.map_err(|e| format!("download: {e}"))?;
+    std::fs::rename(&part, dest).map_err(|e| format!("cache: {e}"))
+}
+
 /// Scarica l'originale nella cache (se assente) e ne restituisce il
 /// percorso con l'estensione reale; dei video basta la miniatura.
 pub async fn fetch_raw(client: &Client, media: &MediaRef) -> Result<PathBuf, String> {
@@ -1805,10 +1813,7 @@ pub async fn fetch_raw(client: &Client, media: &MediaRef) -> Result<PathBuf, Str
             if !raw_path.exists() {
                 ensure_private_dir(&crate::paths::media_dir())
                     .map_err(|e| format!("cache dir: {e}"))?;
-                client
-                    .download_media(doc, raw_path.clone())
-                    .await
-                    .map_err(|e| format!("download: {e}"))?;
+                fetch_to(client, doc, &raw_path).await?;
             }
             return Ok(raw_path);
         }
@@ -1825,10 +1830,7 @@ pub async fn fetch_raw(client: &Client, media: &MediaRef) -> Result<PathBuf, Str
                     .ok_or("video senza miniatura")?;
                 ensure_private_dir(&crate::paths::media_dir())
                     .map_err(|e| format!("cache dir: {e}"))?;
-                client
-                    .download_media(&thumb, raw_path.clone())
-                    .await
-                    .map_err(|e| format!("download: {e}"))?;
+                fetch_to(client, &thumb, &raw_path).await?;
             }
             return Ok(raw_path);
         }
@@ -1837,10 +1839,7 @@ pub async fn fetch_raw(client: &Client, media: &MediaRef) -> Result<PathBuf, Str
     if !raw_path.exists() {
         ensure_private_dir(&crate::paths::media_dir())
             .map_err(|e| format!("cache dir: {e}"))?;
-        client
-            .download_media(inner, raw_path.clone())
-            .await
-            .map_err(|e| format!("download: {e}"))?;
+        fetch_to(client, inner, &raw_path).await?;
     }
     Ok(raw_path)
 }

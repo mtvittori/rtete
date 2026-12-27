@@ -1534,7 +1534,8 @@ fn avatar<'a>(app: &App, d: &model::DialogInfo, size: f32) -> Element<'a, Msg> {
 fn avatar_dot<'a>(app: &App, d: &model::DialogInfo, size: f32, at: iced::alignment::Vertical) -> Element<'a, Msg> {
     let photo = d.photo_id.filter(|_| app.media_prefs.avatars);
     let face: Element<'a, Msg> = match photo.and_then(|id| app.avatars.get(&id)) {
-        Some(path) => image(crate::imgcache::handle(path))
+        // tutte alla stessa misura: è quella preparata all'avvio
+        Some(path) => image(crate::imgcache::thumb(path, crate::imgcache::AVATAR_SIDE))
             .width(size)
             .height(size)
             .content_fit(iced::ContentFit::Cover)

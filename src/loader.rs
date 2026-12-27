@@ -41,6 +41,36 @@ pub fn cache_raw(key: &str, ext: &str) -> PathBuf {
     media_dir().join(format!("{key}.{ext}"))
 }
 
+/// La GUI mostra le JPEG così come sono; al terminale serve la copia PNG.
+static SHOW_JPEG: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// oltre questa misura (foto intere mandate come file) serve comunque la
+/// copia rimpicciolita
+const JPEG_MAX_BYTES: u64 = 3 * 1024 * 1024;
+
+/// Da qui in poi le anteprime delle foto sono le JPEG originali: la copia
+/// PNG pesa il triplo e riempiva la cache.
+pub fn show_jpeg() {
+    SHOW_JPEG.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// L'anteprima di un media se è già su disco, senza passare dal backend.
+pub fn cached_preview(key: &str) -> Option<PathBuf> {
+    if SHOW_JPEG.load(std::sync::atomic::Ordering::Relaxed) {
+        let jpg = cache_raw(key, "jpg");
+        if is_small_jpeg(&jpg) {
+            return Some(jpg);
+        }
+    }
+    Some(cache_png(key)).filter(|p| p.exists())
+}
+
+fn is_small_jpeg(path: &Path) -> bool {
+    use std::io::Read;
+    let Ok(mut f) = std::fs::File::open(path) else { return false };
+    let mut head = [0; 3];
+    f.metadata().is_ok_and(|m| m.len() <= JPEG_MAX_BYTES) && f.read_exact(&mut head).is_ok() && head == [0xff, 0xd8, 0xff]
+}
+
 const CACHE_MAX_FILES: usize = 200;
 const CACHE_MAX_BYTES: u64 = 512 * 1024 * 1024;
 
@@ -112,13 +142,18 @@ pub async fn convert_to_png(
     key: &str,
     fetch: impl std::future::Future<Output = Result<PathBuf, String>>,
 ) -> Result<PathBuf, String> {
-    let png_path = cache_png(key);
-    if png_path.exists() {
-        return Ok(png_path);
+    if let Some(ready) = cached_preview(key) {
+        return Ok(ready);
     }
+    let png_path = cache_png(key);
     let raw_path = fetch.await?;
+    // appena scaricata, può andare già bene così
+    if let Some(ready) = cached_preview(key) {
+        return Ok(ready);
+    }
     let src = raw_path.clone();
-    let dst = png_path.clone();
+    // un nome provvisorio: una copia a metà non deve sembrare pronta
+    let dst = png_path.with_extension("tmp.png");
     let files = (src.clone(), dst.clone());
     match tokio::task::spawn_blocking(move || {
         let (src, dst) = files;
@@ -128,7 +163,7 @@ pub async fn convert_to_png(
     {
         // un errore a conversione partita lascia dietro un png monco:
         // rimuovilo, altrimenti esists() lo restituisce roto per sempre
-        Ok(Ok(())) => Ok(png_path),
+        Ok(Ok(())) => tokio::fs::rename(&dst, &png_path).await.map(|()| png_path).map_err(|e| format!("cache: {e}")),
         Ok(Err(e)) => {
             let _ = tokio::fs::remove_file(&dst).await;
             Err(e)
@@ -352,6 +387,30 @@ pub fn gif_to_apng(src: &Path, dst: &Path, max_frames: usize) -> Result<(), Stri
         left -= 1;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod preview_tests {
+    use super::*;
+
+    #[test]
+    fn jpeg_buona_solo_se_intera_e_piccola() {
+        let dir = std::env::temp_dir().join(format!("rondine-jpeg-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let put = |name: &str, bytes: &[u8]| {
+            let p = dir.join(name);
+            std::fs::write(&p, bytes).unwrap();
+            p
+        };
+        assert!(is_small_jpeg(&put("ok.jpg", &[0xff, 0xd8, 0xff, 0xe0])));
+        assert!(!is_small_jpeg(&put("png.jpg", b"\x89PNG....")));
+        assert!(!is_small_jpeg(&put("vuota.jpg", b"")));
+        assert!(!is_small_jpeg(&dir.join("manca.jpg")));
+        let mut big = vec![0u8; JPEG_MAX_BYTES as usize + 1];
+        big[..3].copy_from_slice(&[0xff, 0xd8, 0xff]);
+        assert!(!is_small_jpeg(&put("grande.jpg", &big)));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }
 
 #[cfg(test)]

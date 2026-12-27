@@ -45,6 +45,8 @@ pub enum NetEvent {
         contacts: Vec<DialogInfo>,
         me: String,
     },
+    /// avvio finito da un po': si possono aggiornare le foto profilo
+    Settled,
     Failed(String),
     Response(Response),
     /// link Telegram da aprire (argomento o da un'altra istanza)
@@ -240,12 +242,22 @@ async fn run_wa(tx: Tx, phone: Option<String>) -> Result<(), String> {
     let (mut contacts, me) = wa::start_with(req_rx, res_tx.clone(), sink, phone).await.map_err(|e| e.to_string())?;
     app::pinned_first(&mut contacts);
     send(NetEvent::Ready { link: Link { req: req_tx, res: res_tx }, contacts, me });
+    settle(tx.clone(), Env::WhatsApp);
     while let Some(r) = res_rx.recv().await {
         if tx.send((Env::WhatsApp, NetEvent::Response(r))).is_err() {
             return Ok(()); // finestra chiusa
         }
     }
     Ok(())
+}
+
+/// Lista a schermo: dopo un attimo, dato alle immagini già su disco e alla
+/// chat aperta, partono gli aggiornamenti delle foto profilo.
+fn settle(tx: Tx, env: Env) {
+    tokio::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+        let _ = tx.send((env, NetEvent::Settled));
+    });
 }
 
 /// Lo stream della subscription: inoltra gli eventi del canale come messaggi.
@@ -344,6 +356,7 @@ async fn run(tx: Tx) -> Result<(), String> {
         contacts,
         me,
     }));
+    settle(tx.clone(), Env::Telegram);
 
     while let Some(r) = res_rx.recv().await {
         if tx.send((Env::Telegram, NetEvent::Response(r))).is_err() {

@@ -224,6 +224,9 @@ pub struct App {
     pub quoted: HashMap<ChatId, HashMap<i32, Option<model::HistoryRow>>>,
     /// foto profilo in cache: photo_id → file
     pub avatars: HashMap<i64, PathBuf>,
+    /// avvio in corso (GUI): solo le foto profilo già su disco, quelle nuove
+    /// si scaricano a finestra pronta
+    pub avatars_hold: bool,
     /// foto chieste (in volo o fallite: non si richiedono a ogni giro)
     pub avatar_asked: HashSet<i64>,
     /// chi sta scrivendo, per chat: (fino a quando, «Nome sta scrivendo»)
@@ -414,13 +417,14 @@ impl App {
         }
         for d in &self.contacts {
             let Some(id) = d.photo_id else { continue };
-            if self.avatars.contains_key(&id) || !self.avatar_asked.insert(id) {
+            if self.avatars.contains_key(&id) || self.avatar_asked.contains(&id) {
                 continue;
             }
             let path = crate::paths::avatar_path(id);
             if path.exists() {
                 self.avatars.insert(id, path);
-            } else {
+            } else if !self.avatars_hold {
+                self.avatar_asked.insert(id);
                 let _ = req.send(Request::Avatar { peer_ref: d.peer_ref, photo_id: id });
             }
         }
@@ -640,6 +644,14 @@ impl App {
             }
             if let Some(&(until, _)) = self.failed.get(&key) {
                 if Instant::now() < until {
+                    continue;
+                }
+            }
+            // già su disco: si mostra subito, senza fare la coda dei download
+            if let Some(path) = crate::loader::cached_preview(&key) {
+                self.previews.insert(key.clone(), path);
+                // di una GIF può mancare ancora il file da animare
+                if media.ext() != "bin" {
                     continue;
                 }
             }

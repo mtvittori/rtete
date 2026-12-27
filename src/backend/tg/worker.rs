@@ -166,6 +166,9 @@ pub fn run_worker(
     let cl = client;
     let out = res_tx;
     let conv_permits = Arc::new(tokio::sync::Semaphore::new(2));
+    // le foto profilo a parte: le centinaia dell'avvio non devono far
+    // aspettare le foto della chat aperta
+    let pic_permits = Arc::new(tokio::sync::Semaphore::new(2));
     // traduzioni: poche alla volta, per non sbattere sui limiti del servizio
     let tr_permits = Arc::new(tokio::sync::Semaphore::new(3));
     tokio::spawn(async move {
@@ -309,9 +312,8 @@ pub fn run_worker(
                     });
                 }
                 Request::Avatar { peer_ref, photo_id } => {
+                    let permits = Arc::clone(&pic_permits);
                     tokio::spawn(async move {
-                        // stesso semaforo delle conversioni: all'avvio partono
-                        // tutte insieme e non devono intasare la rete
                         let _gate = permits.acquire_owned().await;
                         let path = super::download_avatar(&cl, peer_ref, photo_id).await;
                         let _ = out.send(Response::Avatar { photo_id, path });
