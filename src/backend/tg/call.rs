@@ -46,6 +46,8 @@ fn helper_path() -> Option<PathBuf> {
 /// (per `id`) ed eventi spontanei verso `events`.
 struct Helper {
     child: Child,
+    /// microfono e altoparlante ripuliti: si spengono dopo il motore
+    _clean: Option<Arc<crate::call_audio::EchoCancel>>,
     stdin: tokio::sync::Mutex<ChildStdin>,
     pending: Arc<Mutex<HashMap<u64, oneshot::Sender<Value>>>>,
     next: AtomicU64,
@@ -65,7 +67,13 @@ fn log_file() -> Stdio {
 impl Helper {
     fn spawn(events: mpsc::UnboundedSender<Value>) -> Result<Self, String> {
         let exe = helper_path().ok_or_else(|| tr("motore delle chiamate Telegram non installato (tgcall/install.sh)").to_string())?;
-        let mut child = tokio::process::Command::new(exe)
+        let clean = crate::call_audio::EchoCancel::start();
+        let mut cmd = tokio::process::Command::new(exe);
+        if clean.is_some() {
+            cmd.env("RONDINE_TGCALL_MIC_TARGET", crate::call_audio::CLEAN_MIC)
+                .env("RONDINE_TGCALL_SPK_TARGET", crate::call_audio::CLEAN_SPK);
+        }
+        let mut child = cmd
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(log_file())
@@ -82,8 +90,11 @@ impl Helper {
                 let Ok(v) = serde_json::from_str::<Value>(&line) else { continue };
                 // nel registro: eventi e stati, non i dati di segnalazione
                 if let Some(ev) = v.get("ev").and_then(Value::as_str) {
+                    // i fotogrammi sono decine al secondo
                     let extra = v.get("state").map(|s| format!(" {s}")).unwrap_or_default();
-                    crate::call_audio::call_log(&format!("tg evento: {ev}{extra}"));
+                    if ev != "video" {
+                        crate::call_audio::call_log(&format!("tg evento: {ev}{extra}"));
+                    }
                 } else if let Some(e) = v.get("err") {
                     crate::call_audio::call_log(&format!("tg errore: {e}"));
                 }
@@ -104,7 +115,7 @@ impl Helper {
             }
             let _ = events.send(json!({"ev": "exit"}));
         });
-        Ok(Self { child, stdin: tokio::sync::Mutex::new(stdin), pending, next: AtomicU64::new(1) })
+        Ok(Self { child, _clean: clean, stdin: tokio::sync::Mutex::new(stdin), pending, next: AtomicU64::new(1) })
     }
 
     async fn call(&self, mut cmd: Value) -> Result<Value, String> {

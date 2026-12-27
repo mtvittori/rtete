@@ -8,7 +8,7 @@
 use std::io::{Read, Write};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, Weak};
 use std::thread::JoinHandle;
 
 use crate::i18n::tr;
@@ -37,6 +37,82 @@ const FRAME_BYTES: usize = FRAME_SAMPLES * 2;
 /// Code corte: nel VoIP meglio scartare un frame vecchio che accumulare ritardo.
 const CHANNEL_CAP: usize = 6;
 
+/// Nomi dei dispositivi ripuliti, finché dura una chiamata.
+pub const CLEAN_MIC: &str = "rondine_mic";
+pub const CLEAN_SPK: &str = "rondine_spk";
+
+/// Il filtro WebRTC di PipeWire per le chiamate: toglie dal microfono quello
+/// che esce dalle casse (eco) e il rumore di fondo. Aggiunge un microfono e
+/// un altoparlante virtuali sopra quelli predefiniti, e sparisce quando si
+/// droppa. Chiamate insieme ne condividono uno.
+pub struct EchoCancel {
+    module: String,
+}
+
+impl EchoCancel {
+    /// `None` se il sistema non ce l'ha: si chiama lo stesso, senza filtro.
+    pub fn start() -> Option<Arc<Self>> {
+        static SHARED: Mutex<Weak<EchoCancel>> = Mutex::new(Weak::new());
+        let mut shared = SHARED.lock().ok()?;
+        if let Some(live) = shared.upgrade() {
+            return Some(live);
+        }
+        // uno rimasto da una Rondine chiusa a chiamata aperta
+        for id in stale_modules(&pactl(&["list", "short", "modules"]).ok()?) {
+            let _ = pactl(&["unload-module", id]);
+        }
+        let source = format!("source_name={CLEAN_MIC}");
+        let sink = format!("sink_name={CLEAN_SPK}");
+        let res = pactl(&[
+            "load-module",
+            "module-echo-cancel",
+            "aec_method=webrtc",
+            &source,
+            &sink,
+            "rate=48000",
+            "channels=1",
+            // niente guadagno automatico: nelle pause alzerebbe il fruscio
+            r#"aec_args="webrtc.noise_suppression=true webrtc.high_pass_filter=true webrtc.gain_control=false""#,
+        ]);
+        match res {
+            Ok(id) => {
+                call_log("audio: filtro eco e rumore acceso");
+                let live = Arc::new(Self { module: id.trim().to_string() });
+                *shared = Arc::downgrade(&live);
+                Some(live)
+            }
+            Err(e) => {
+                call_log(&format!("audio: senza filtro eco e rumore: {e}"));
+                None
+            }
+        }
+    }
+}
+
+impl Drop for EchoCancel {
+    fn drop(&mut self) {
+        let _ = pactl(&["unload-module", &self.module]);
+    }
+}
+
+fn pactl(args: &[&str]) -> Result<String, String> {
+    let out = Command::new("pactl").args(args).stdin(Stdio::null()).output().map_err(|e| format!("pactl: {e}"))?;
+    if out.status.success() {
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    } else {
+        Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+    }
+}
+
+/// Gli id dei nostri filtri in `pactl list short modules`.
+fn stale_modules(list: &str) -> Vec<&str> {
+    let ours = format!("source_name={CLEAN_MIC}");
+    list.lines()
+        .filter(|l| l.contains("module-echo-cancel") && l.split_whitespace().any(|w| w == ours))
+        .filter_map(|l| l.split_whitespace().next())
+        .collect()
+}
+
 /// Coppia microfono + altoparlante attiva per la durata di una chiamata.
 /// Dropparla ferma subito entrambi i processi audio.
 pub struct CallAudio {
@@ -45,6 +121,8 @@ pub struct CallAudio {
     spk_child: Child,
     mic_thread: Option<JoinHandle<()>>,
     spk_thread: Option<JoinHandle<()>>,
+    /// si spegne per ultimo, dopo chi lo usa
+    clean: Option<Arc<EchoCancel>>,
 }
 
 /// Estremi dei canali PCM da consegnare al motore VoIP.
@@ -60,8 +138,11 @@ pub struct CallAudioEndpoints {
 impl CallAudio {
     /// Avvia cattura microfono e riproduzione altoparlante sul sistema.
     pub fn start() -> Result<CallAudioEndpoints, String> {
-        let (mic_cmd, spk_cmd) = system_audio_commands()?;
-        Self::from_commands(mic_cmd, spk_cmd)
+        let clean = EchoCancel::start();
+        let (mic_cmd, spk_cmd) = system_audio_commands(clean.is_some())?;
+        let mut ends = Self::from_commands(mic_cmd, spk_cmd)?;
+        ends.guard.clean = clean;
+        Ok(ends)
     }
 
     /// Avvia l'I/O PCM con i comandi scelti (usato anche nei test locali senza rete).
@@ -143,7 +224,7 @@ impl CallAudio {
         Ok(CallAudioEndpoints {
             mic_rx,
             spk_tx,
-            guard: Self { stop, mic_child, spk_child, mic_thread, spk_thread },
+            guard: Self { stop, mic_child, spk_child, mic_thread, spk_thread, clean: None },
         })
     }
 }
@@ -164,9 +245,15 @@ impl Drop for CallAudio {
     }
 }
 
-fn system_audio_commands() -> Result<(Command, Command), String> {
+/// `clean`: passa dai dispositivi di `EchoCancel`.
+fn system_audio_commands(clean: bool) -> Result<(Command, Command), String> {
     if which("pw-cat") {
         let mut mic = Command::new("pw-cat");
+        let mut spk = Command::new("pw-cat");
+        if clean {
+            mic.args(["--target", CLEAN_MIC]);
+            spk.args(["--target", CLEAN_SPK]);
+        }
         mic.args([
             "--record",
             "--raw",
@@ -184,7 +271,6 @@ fn system_audio_commands() -> Result<(Command, Command), String> {
             r#"{ node.name="rondine-call-mic" application.name="Rondine" }"#,
             "-",
         ]);
-        let mut spk = Command::new("pw-cat");
         spk.args([
             "--playback",
             "--raw",
@@ -206,6 +292,11 @@ fn system_audio_commands() -> Result<(Command, Command), String> {
     }
     if which("parecord") && which("pacat") {
         let mut mic = Command::new("parecord");
+        let mut spk = Command::new("pacat");
+        if clean {
+            mic.arg(format!("--device={CLEAN_MIC}"));
+            spk.arg(format!("--device={CLEAN_SPK}"));
+        }
         mic.args([
             "--raw",
             "--format=s16le",
@@ -215,7 +306,6 @@ fn system_audio_commands() -> Result<(Command, Command), String> {
             "--process-time-msec=20",
             "--client-name=Rondine",
         ]);
-        let mut spk = Command::new("pacat");
         spk.args([
             "--playback",
             "--raw",
@@ -390,6 +480,35 @@ fn add_burst(buf: &mut [i16], sr: f32, start_s: f32, dur_s: f32, freqs: &[f32], 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Con PipeWire: il filtro c'è, è uno solo, e sparisce alla fine.
+    #[test]
+    #[ignore = "vuole PipeWire"]
+    fn filtro_vero_si_accende_e_si_spegne() {
+        let ours = || stale_modules(&pactl(&["list", "short", "modules"]).unwrap()).len();
+        let a = EchoCancel::start().unwrap();
+        let b = EchoCancel::start().unwrap();
+        assert_eq!(ours(), 1);
+        drop(a);
+        assert_eq!(ours(), 1);
+        // il microfono arriva davvero da lì
+        let ends = CallAudio::start().unwrap();
+        for _ in 0..10 {
+            assert_eq!(ends.mic_rx.recv_blocking().unwrap().len(), FRAME_SAMPLES);
+        }
+        let used = pactl(&["list", "source-outputs"]).unwrap();
+        assert!(used.contains("rondine-call-mic"));
+        drop(ends);
+        drop(b);
+        assert_eq!(ours(), 0);
+    }
+
+    #[test]
+    fn si_tolgono_solo_i_filtri_nostri() {
+        let list = "7\tmodule-echo-cancel\taec_method=webrtc source_name=rondine_mic sink_name=rondine_spk\t\n\
+                    8\tmodule-echo-cancel\tsource_name=altro_mic\t\n9\tmodule-null-sink\tsink_name=rondine_mic\n";
+        assert_eq!(stale_modules(list), ["7"]);
+    }
 
     #[test]
     fn conversione_pcm_roundtrip() {

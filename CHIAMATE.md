@@ -14,6 +14,11 @@
 - **Telegram:** ntgcalls 4.0.0-rc04, video dell'altro fino a 640 px (prima
   320) e raddrizzato. `tgcall/prova_locale.py` fa chiamarsi due motori in
   locale con microfono e webcam finti: audio e video passano nei due versi.
+- **Eco e rumore:** durante una chiamata `EchoCancel` (`src/call_audio.rs`)
+  carica il filtro WebRTC di PipeWire (`module-echo-cancel`) e i due servizi
+  usano `rondine_mic`/`rondine_spk`. Misurato: fruscio -15 dB, eco simulata
+  sparita, voce -1 dB. Non può togliere l'eco che passa da un *altro*
+  apparecchio nella stessa stanza.
 - **Da provare dal vivo:** tutto il resto; nessuna chiamata vera fatta con
   queste versioni. `calls.log` ora chiude ogni chiamata WhatsApp coi contatori.
 - Librerie nuove: Impostazioni → Librerie, oppure `misc/librerie.py`.

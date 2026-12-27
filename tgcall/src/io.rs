@@ -84,6 +84,11 @@ fn pw_cat(record: bool) -> Command {
         return c;
     }
     let mut c = Command::new("pw-cat");
+    // Rondine ci passa i dispositivi senza eco e rumore, se ci sono
+    let var = if record { "RONDINE_TGCALL_MIC_TARGET" } else { "RONDINE_TGCALL_SPK_TARGET" };
+    if let Ok(target) = std::env::var(var) {
+        c.args(["--target", &target]);
+    }
     c.args([
         if record { "--record" } else { "--playback" },
         "--raw",
