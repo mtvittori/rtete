@@ -112,6 +112,8 @@ pub struct Settings {
     pub text_scale: f32,
     /// i link t.me / tg:// si aprono in Rondine invece che nel browser
     pub links_in_app: bool,
+    /// avvisa quando escono nuove versioni delle librerie dei servizi
+    pub lib_updates: bool,
     /// disegno con la GPU (wgpu) invece che in software (tiny-skia)
     pub gpu: bool,
     /// notifiche desktop dei messaggi nuovi
@@ -192,6 +194,7 @@ impl Default for Settings {
             font_weight: FONT_WEIGHT_DEFAULT,
             text_scale: TEXT_SCALE_DEFAULT,
             links_in_app: true,
+            lib_updates: true,
             gpu: true,
             notify: true,
             notify_text: true,
@@ -315,6 +318,7 @@ impl Settings {
                     }
                 }
                 ("link_in_app", v) => s.links_in_app = v == "true",
+                ("avvisa_librerie", v) => s.lib_updates = v == "true",
                 ("gpu", v) => s.gpu = v == "true",
                 ("poche_risorse", v) => s.low_power = v == "true",
                 ("notifiche", v) => s.notify = v == "true",
@@ -384,7 +388,7 @@ impl Settings {
                  stile = {style}\ntema_whatsapp = {}\npreferite = {}\nbarra_ambienti = {}\n\
                  feed_unico = {}\ntema_feed = {}\nsegno_feed = {}\n\
                  mostra_online = {}\nmostra_scrivo = {}\nfont = {}\npeso_font = {}\nscala_testo = {:.2}\n\
-                 poche_risorse = {}\nfoto_mia = {}\nnotifiche_telegram = {}\n",
+                 poche_risorse = {}\nfoto_mia = {}\nnotifiche_telegram = {}\navvisa_librerie = {}\n",
                 self.scale,
                 self.links_in_app,
                 self.gpu,
@@ -410,6 +414,7 @@ impl Settings {
                 self.low_power,
                 self.my_photo,
                 self.tg_notify,
+                self.lib_updates,
             ),
         );
     }

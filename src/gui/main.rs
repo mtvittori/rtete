@@ -130,6 +130,13 @@ pub enum Msg {
     TextScale(f32),
     /// l'elenco dei font installati è pronto (ridisegna)
     FontsLoaded,
+    /// è passata un'ora: è il momento di riguardare le librerie?
+    LibsDue,
+    /// controlla ora se ci sono librerie nuove
+    LibsCheck,
+    /// l'esito del controllo; `true` se chiesto da me
+    LibsChecked(Box<Result<rondine::updates::State, String>>, bool),
+    LibsAuto(bool),
     Forward(i32),
     ForwardTo(ChatId),
     FwdFilter(String),
@@ -263,7 +270,8 @@ pub enum Msg {
     /// chiamate vocali: avvia, rispondi, rifiuta, chiudi, muto
     /// chiama la chat aperta (`true`: videochiamata)
     CallStart(bool),
-    CallAccept(Env, String),
+    /// rispondi: servizio, chiamata, anche col video
+    CallAccept(Env, String, bool),
     CallReject(Env, String),
     CallHangup(Env),
     CallMute(Env),
@@ -301,6 +309,8 @@ pub enum SettingsPage {
     Privacy,
     /// verifica in due passaggi, siti collegati, autodistruzione (Telegram)
     Security,
+    /// versioni delle librerie dei servizi
+    Libraries,
 }
 
 /// Le parti della cache che si possono svuotare.
@@ -467,6 +477,9 @@ pub struct Gui {
     /// eliminazione della chat privata anche per l'altro
     pub revoke: bool,
     pub settings_page: SettingsPage,
+    /// versioni delle librerie dei servizi, e se si stanno controllando
+    libs: rondine::updates::State,
+    libs_busy: bool,
     /// il profilo in modifica (copiato da quello letto da Telegram)
     pub pf: model::MyProfile,
     /// spazio della cache: media, foto profilo, temporanei (file, byte)
@@ -667,6 +680,8 @@ fn boot() -> Gui {
         confirm: None,
         revoke: false,
         settings_page: SettingsPage::Main,
+        libs: rondine::updates::State::load(),
+        libs_busy: false,
         pf: model::MyProfile::default(),
         cache_usage: [(0, 0); 3],
         chat_filter: ChatFilter::All,
@@ -814,6 +829,7 @@ impl Gui {
         if let Some(ms) = every {
             subs.push(iced::time::every(std::time::Duration::from_millis(ms)).map(|_| Msg::Tick));
         }
+        subs.push(iced::time::every(std::time::Duration::from_secs(3600)).map(|_| Msg::LibsDue));
         Subscription::batch(subs)
     }
 
@@ -1757,13 +1773,14 @@ impl Gui {
                 }
                 Task::none()
             }
-            Msg::CallAccept(env, id) => {
+            Msg::CallAccept(env, id, video) => {
                 self.rec = None;
                 self.ring = None;
                 notify::dismiss_call();
+                self.want_video = video.then_some(env);
                 self.in_env(env, move |g| {
                     if let Some(req) = g.req() {
-                        let _ = req.send(Request::CallAccept { id });
+                        let _ = req.send(Request::CallAccept { id, video });
                     }
                     Task::none()
                 })
@@ -1884,6 +1901,34 @@ impl Gui {
                 Task::none()
             }
             Msg::FontsLoaded => Task::none(),
+            Msg::LibsDue if self.settings.lib_updates && self.libs.due() => self.check_libs(false),
+            Msg::LibsDue => Task::none(),
+            Msg::LibsCheck => self.check_libs(true),
+            Msg::LibsChecked(res, asked) => {
+                self.libs_busy = false;
+                match *res {
+                    Ok(state) => {
+                        self.libs = state;
+                        let news = self.libs.take_news();
+                        self.libs.save();
+                        // con la pagina davanti le novità si vedono già lì
+                        if !news.is_empty() && !asked {
+                            let list: Vec<String> =
+                                news.iter().map(|l| format!("{}: {} → {}", l.label(), l.current, l.latest)).collect();
+                            notify::info(tr("Librerie nuove per Rondine"), &list.join("\n"));
+                        }
+                    }
+                    // da solo riprova fra un'ora, senza disturbare
+                    Err(e) if asked => self.app.status = e,
+                    Err(_) => {}
+                }
+                Task::none()
+            }
+            Msg::LibsAuto(on) => {
+                self.settings.lib_updates = on;
+                self.settings.save();
+                Task::none()
+            }
             Msg::EnvRail(on) => {
                 self.settings.env_rail = on;
                 self.settings.save();
@@ -2427,6 +2472,18 @@ impl Gui {
         }
     }
 
+    /// Guarda se sono uscite librerie nuove, fuori dal thread della GUI.
+    fn check_libs(&mut self, asked: bool) -> Task<Msg> {
+        if std::mem::replace(&mut self.libs_busy, true) {
+            return Task::none();
+        }
+        let state = self.libs.clone();
+        let job = async move {
+            tokio::task::spawn_blocking(move || rondine::updates::check(state)).await.unwrap_or_else(|e| Err(e.to_string()))
+        };
+        Task::perform(job, move |res| Msg::LibsChecked(Box::new(res), asked))
+    }
+
     fn measure_cache(&mut self) {
         for (i, kind) in [CacheKind::Media, CacheKind::Avatars, CacheKind::Temp].into_iter().enumerate() {
             self.cache_usage[i] = rondine::loader::dir_usage(&kind.dir());
@@ -2543,7 +2600,7 @@ impl Gui {
             }
             NetEvent::Settled => {
                 self.app.avatars_hold = false;
-                Task::none()
+                Task::done(Msg::LibsDue)
             }
             NetEvent::Failed(e) => {
                 self.phase = Phase::Failed(e);
@@ -2696,7 +2753,7 @@ impl Gui {
                                 .and_then(|id| self.app.avatars.get(&id))
                                 .map(std::path::PathBuf::as_path);
                             let body = if video {
-                                tr("Videochiamata in arrivo (solo voce)")
+                                tr("Videochiamata in arrivo")
                             } else {
                                 tr("Chiamata vocale in arrivo")
                             };

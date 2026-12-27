@@ -453,7 +453,8 @@ pub fn run_worker(
                     let calls = Arc::clone(&calls);
                     tokio::spawn(async move { calls.start_call(peer_ref, peer_name, video).await });
                 }
-                Request::CallAccept { id } => {
+                // la webcam la accende la GUI a chiamata connessa
+                Request::CallAccept { id, .. } => {
                     let calls = Arc::clone(&calls);
                     tokio::spawn(async move { calls.accept_call(&id).await });
                 }

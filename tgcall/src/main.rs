@@ -161,13 +161,15 @@ async fn serve() {
                     let Ok(mut m) = sinks.videos.lock() else { return };
                     let dec = m.entry(user).or_insert_with(|| {
                         let tx = tx.clone();
+                        let turn = Arc::clone(&sinks.turn);
                         video::RemoteDec::start(Duration::from_millis(60), move |(w, h, px)| {
-                            if let Some((nw, nh, px)) = io::shrink_i420(&px, w, h) {
-                                let _ = tx.send(json!({"ev": "video", "user": user, "slot": "remote", "w": nw, "h": nh, "i420": B64.encode(px)}));
+                            if let Some((nw, nh, px)) = io::shrink_i420(&px, w, h, io::REMOTE_MAX_W) {
+                                let _ = tx.send(json!({"ev": "video", "user": user, "slot": "remote", "w": nw, "h": nh, "turn": turn.load(Ordering::Relaxed), "i420": B64.encode(px)}));
                             }
                         })
                     });
                     for f in frames {
+                        sinks.turn.store(io::quarter_turns(f.frame_data.rotation), Ordering::Relaxed);
                         dec.push(f.frame_data.codec, f.data);
                     }
                 }
@@ -330,7 +332,7 @@ fn pump_camera(engine: &Rc<NTgCalls>, ctx: &Rc<Ctx>, user: i64) -> Result<std::p
                 frame = newer;
             }
             if n % 3 == 0 {
-                if let Some((w, h, px)) = io::shrink_i420(&frame, io::CAM_W, io::CAM_H) {
+                if let Some((w, h, px)) = io::shrink_i420(&frame, io::CAM_W, io::CAM_H, io::LOCAL_MAX_W) {
                     let _ = out.send(json!({"ev": "video", "user": user, "slot": "local", "w": w, "h": h, "i420": B64.encode(px)}));
                 }
             }
@@ -508,17 +510,19 @@ async fn run(engine: &Rc<NTgCalls>, ctx: &Rc<Ctx>, cmd: &Value) -> Result<Value,
 
 fn server(v: &Value) -> Option<RTCServer> {
     let s = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+    // i campi che un tipo di server non ha restano vuoti, non «""»
+    let some = |k: &str| Some(s(k)).filter(|x| !x.is_empty());
     let b = |k: &str| v.get(k).and_then(Value::as_bool).unwrap_or(false);
     Some(RTCServer {
         id: v.get("id")?.as_i64()? as u64,
         ipv4: s("ipv4"),
         ipv6: s("ipv6"),
         port: v.get("port")?.as_u64()? as u16,
-        username: s("username"),
-        password: s("password"),
+        username: some("username"),
+        password: some("password"),
         turn: b("turn"),
         stun: b("stun"),
         tcp: b("tcp"),
-        peer_tag: v.get("peer_tag").and_then(Value::as_str).and_then(|t| B64.decode(t).ok()).unwrap_or_default(),
+        peer_tag: v.get("peer_tag").and_then(Value::as_str).and_then(|t| B64.decode(t).ok()).filter(|t| !t.is_empty()),
     })
 }

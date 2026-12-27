@@ -120,6 +120,21 @@ pub fn show_call(env: net::Env, peer: ChatId, title: &str, body: &str, icon: Opt
     });
 }
 
+/// Un avviso dell'app, senza chat: il click porta Rondine davanti.
+pub fn info(title: &str, body: &str) {
+    let mut cmd = Command::new("notify-send");
+    cmd.args(["-a", "Rondine", "-i", "rondine", "-A"]);
+    cmd.arg(format!("default={}", rondine::tr("Apri")));
+    cmd.arg("--").arg(title).arg(body).stdout(Stdio::piped()).stderr(Stdio::null());
+    if let Ok(child) = cmd.spawn() {
+        std::thread::spawn(move || {
+            if child.wait_with_output().is_ok_and(|o| o.stdout.starts_with(b"default")) {
+                focus_window();
+            }
+        });
+    }
+}
+
 /// Chiude la notifica di chiamata in arrivo appena si risponde o si chiude.
 pub fn dismiss_call() {
     let id = CALL_NOTIF.lock().ok().and_then(|mut g| g.take());

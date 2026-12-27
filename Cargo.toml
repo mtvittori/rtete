@@ -12,6 +12,10 @@ crossterm = { version = "0.28", features = ["event-stream"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-util", "io-std", "net", "process", "sync", "time", "fs"] }
 image = { version = "0.25", default-features = false, features = ["webp", "png", "jpeg", "gif"] }
 png = { version = "0.18", default-features = false }
+# sticker animati di Telegram (.tgs, cioè Lottie): la libreria non è su
+# crates.io, si fissa il commit della 1.0.7
+tlottie = { git = "https://github.com/dkaraush/tlottie", rev = "b6488610e87b568b58786af51c06d6c81acc57e1" }
+flate2 = "1"
 base64 = "0.22"
 md5 = "0.8"
 rpassword = "7"
@@ -23,10 +27,10 @@ ureq = { version = "3", default-features = false, features = ["rustls", "json"] 
 serde_json = "1"
 async-channel = "2"
 # backend WhatsApp (non ufficiale, multi-device): solo con --features whatsapp
-whatsapp-rust = { version = "0.7.0", optional = true, default-features = false, features = ["signal", "tokio-native", "tokio-runtime", "tokio-transport", "ureq-client", "voip-mlow", "voip-libopus"] }
+whatsapp-rust = { version = "0.9.0", optional = true, default-features = false, features = ["ring", "signal", "tokio-native", "tokio-runtime", "tokio-transport", "ureq-client", "voip"] }
 # lo storage SQLite senza la sua copia di SQLite: grammers (libsql) ne porta
 # già una, due copie statiche nello stesso binario non si linkano
-whatsapp-rust-sqlite-storage = { version = "0.7.0", optional = true, default-features = false }
+whatsapp-rust-sqlite-storage = { version = "0.9.0", optional = true, default-features = false }
 # archivio locale delle chat WhatsApp e QR dell'abbinamento
 serde = { version = "1", features = ["derive"], optional = true }
 qrcode = { version = "0.14.1", default-features = false, optional = true }

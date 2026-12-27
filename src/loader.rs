@@ -85,6 +85,7 @@ pub fn prune_cache() {
 /// impostazioni); i file ammessi crescono col tetto (~64 kB l'uno).
 pub fn prune_cache_to(max_bytes: u64) {
     let max_files = ((max_bytes / (64 * 1024)) as usize).max(CACHE_MAX_FILES);
+    drop_empty(&media_dir());
     prune_dir(&media_dir(), max_files, max_bytes);
 }
 
@@ -132,6 +133,21 @@ fn prune_dir(dir: &Path, max_files: usize, max_bytes: u64) {
         if std::fs::remove_file(&path).is_ok() {
             n -= 1;
             bytes -= len;
+        }
+    }
+}
+
+/// Via i file vuoti: un download interrotto li lasciava in cache, dove
+/// contavano come già scaricati e l'immagine non compariva mai più.
+/// Quelli appena nati si lasciano: può essere un download in corso.
+pub fn drop_empty(dir: &Path) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    for e in rd.flatten() {
+        let old = |m: &std::fs::Metadata| {
+            m.modified().ok().and_then(|t| t.elapsed().ok()).is_some_and(|d| d.as_secs() > 60)
+        };
+        if e.metadata().is_ok_and(|m| m.is_file() && m.len() == 0 && old(&m)) {
+            let _ = std::fs::remove_file(e.path());
         }
     }
 }
@@ -187,7 +203,7 @@ pub fn original(media: &MediaRef) -> Option<PathBuf> {
 }
 
 /// Rileva il formato dal magic header.
-fn sniff(bytes: &[u8]) -> &'static str {
+pub fn sniff(bytes: &[u8]) -> &'static str {
     if bytes.starts_with(&[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]) {
         "png"
     } else if bytes.starts_with(&[0xff, 0xd8, 0xff]) {
@@ -195,10 +211,101 @@ fn sniff(bytes: &[u8]) -> &'static str {
     } else if bytes.starts_with(b"GIF8") {
         "gif"
     } else if bytes.len() > 12 && &bytes[0..4] == b"RIFF" && &bytes[8..12] == b"WEBP" {
-        "webp"
+        // intestazione estesa col bit «animazione»
+        if bytes.get(12..16) == Some(b"VP8X") && bytes.get(20).is_some_and(|b| b & 0x02 != 0) {
+            "webp-anim"
+        } else {
+            "webp"
+        }
+    } else if bytes.starts_with(&[0x1a, 0x45, 0xdf, 0xa3]) {
+        "webm"
+    } else if bytes.starts_with(&[0x1f, 0x8b]) {
+        "tgs"
     } else {
         ""
     }
+}
+
+/// Il file di uno sticker, se è di quelli che si muovono (tgs, webm, webp
+/// animato). Si guarda il contenuto: Telegram non lo dice negli attributi.
+/// La risposta si ricorda, la chiede ogni ridisegno.
+pub fn moving_sticker(media: &MediaRef) -> Option<PathBuf> {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    static SEEN: OnceLock<Mutex<HashMap<String, bool>>> = OnceLock::new();
+    let path = cache_raw(media.key(), media.ext());
+    let mut seen = SEEN.get_or_init(Default::default).lock().ok()?;
+    let moving = match seen.get(media.key()) {
+        Some(m) => *m,
+        None => {
+            // non ancora scaricato: si richiede al prossimo giro
+            let m = matches!(sniff_file(&path)?, "tgs" | "webm" | "webp-anim");
+            seen.insert(media.key().to_string(), m);
+            m
+        }
+    };
+    moving.then_some(path)
+}
+
+/// Il formato di un file, letto dai primi byte.
+pub fn sniff_file(path: &Path) -> Option<&'static str> {
+    use std::io::Read;
+    let mut head = Vec::with_capacity(32);
+    std::fs::File::open(path).ok()?.take(32).read_to_end(&mut head).ok()?;
+    (!head.is_empty()).then(|| sniff(&head))
+}
+
+/// Uno sticker .tgs aperto, da disegnare fotogramma per fotogramma.
+pub struct Tgs {
+    renderer: tlottie::CPURenderer,
+    pub secs: f64,
+    frames: f32,
+    first: f32,
+}
+
+impl Tgs {
+    pub fn open(gz: &[u8]) -> Result<Self, String> {
+        use std::io::Read;
+        // compresso sta in 64 kB: un file che si gonfia oltre non è uno sticker
+        const MAX_JSON: u64 = 8 * 1024 * 1024;
+        let mut json = Vec::new();
+        flate2::read::GzDecoder::new(gz).take(MAX_JSON).read_to_end(&mut json).map_err(|e| format!("tgs: {e}"))?;
+        let comp = tlottie::Composition::parse(&json, &tlottie::Limits::default()).map_err(|e| format!("tgs: {e:?}"))?;
+        let (secs, frames, first) = (comp.duration_secs() as f64, comp.frame_count() as f32, comp.in_point);
+        Ok(Self { renderer: tlottie::CPURenderer::new(comp), secs, frames, first })
+    }
+
+    /// Il fotogramma a `at` (0–1 della durata), RGBA quadrato di lato `side`.
+    pub fn frame(&mut self, at: f64, side: u32) -> Result<Vec<u8>, String> {
+        let mut px = vec![0u32; (side * side) as usize];
+        let n = self.first + (self.frames * at as f32).floor().min((self.frames - 1.0).max(0.0));
+        self.renderer
+            .render(n, &mut px, side, side, tlottie::RenderOptions::default())
+            .map_err(|e| format!("tgs: {e:?}"))?;
+        // i colori escono già moltiplicati per l'alfa: qui servono interi
+        let mut out = Vec::with_capacity(px.len() * 4);
+        for p in px {
+            let [r, g, b, a] = p.to_le_bytes();
+            let full = |c: u8| if a == 0 { 0 } else { ((c as u32 * 255 + a as u32 / 2) / a as u32).min(255) as u8 };
+            out.extend_from_slice(&[full(r), full(g), full(b), a]);
+        }
+        Ok(out)
+    }
+}
+
+/// lato dell'anteprima ferma di uno sticker animato
+const STICKER_SIDE: u32 = 512;
+
+/// L'anteprima di un .tgs: il primo fotogramma, o quello a metà se il primo
+/// è ancora vuoto (molti sticker entrano in scena).
+fn tgs_poster(gz: &[u8], dst: &Path) -> Result<(), String> {
+    let mut t = Tgs::open(gz)?;
+    let mut px = t.frame(0.0, STICKER_SIDE)?;
+    if px.chunks_exact(4).filter(|p| p[3] > 0).count() < px.len() / 400 {
+        px = t.frame(0.5, STICKER_SIDE)?;
+    }
+    let img = image::RgbaImage::from_raw(STICKER_SIDE, STICKER_SIDE, px).ok_or("tgs: misure")?;
+    encode_png(&img, dst)
 }
 
 /// APNG? (chunk `acTL` nei primi 1 kB).
@@ -225,10 +332,22 @@ fn gif_dims(bytes: &[u8]) -> Option<(u32, u32)> {
     ))
 }
 
+/// Gli sticker video (webm VP9) hanno la trasparenza, che il decoder VP9
+/// interno di ffmpeg ignora: serve quello di libvpx, da dire prima di `-i`.
+pub fn alpha_decoder(src: &Path) -> &'static [&'static str] {
+    if sniff_file(src) == Some("webm") {
+        &["-c:v", "libvpx-vp9"]
+    } else {
+        &[]
+    }
+}
+
 /// Primo fotogramma di un mp4 (le GIF di Telegram) come png.
 fn mp4_poster(src: &Path, dst: &Path) -> Result<(), String> {
     let out = std::process::Command::new("ffmpeg")
-        .args(["-v", "error", "-y", "-i"])
+        .args(["-v", "error", "-y"])
+        .args(alpha_decoder(src))
+        .arg("-i")
         .arg(src)
         .args(["-frames:v", "1", "-vf", "scale='min(iw,640)':-2", "-f", "image2", "-c:v", "png"])
         .arg(dst)
@@ -247,6 +366,8 @@ fn convert_sync(src: &Path, dst: &Path) -> Result<(), String> {
     }
     let bytes = std::fs::read(src).map_err(|e| format!("read: {e}"))?;
     match (sniff(&bytes), is_apng(&bytes)) {
+        ("webm", _) => mp4_poster(src, dst)?,
+        ("tgs", _) => tgs_poster(&bytes, dst)?,
         // APNG: byte intatti, kitty anima in autonomia.
         ("png", true) => {
             std::fs::write(dst, &bytes).map_err(|e| format!("write: {e}"))?;

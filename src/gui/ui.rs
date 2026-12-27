@@ -2012,7 +2012,7 @@ fn message<'a>(
     if r.reply_to.is_some() {
         content = content.push(quote(app, ring, r));
     }
-    let bare = matches!(r.kind, RowKind::Sticker { animated: false, .. } | RowKind::Video { round: true, .. });
+    let bare = matches!(r.kind, RowKind::Sticker { .. } | RowKind::Video { round: true, .. });
     // testo: l'ora sta in fondo a destra accanto all'ultima riga e la
     // bolla è larga quanto il messaggio; media: l'ora va sotto
     content = match &r.kind {
@@ -2352,15 +2352,25 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
             c.into()
         }
         RowKind::Text(t) => linked(t),
-        RowKind::Sticker { media, emoji, animated } => match (animated, preview(app, media, STICKER_PX)) {
-            (false, Some(img)) => img,
-            (true, _) => column![
-                text(emoji.as_str()).size(64),
-                text(tr("sticker animato")).size(style::fs(11.0)).color(style::p().muted)
-            ]
-            .into(),
-            _ => text(emoji.as_str()).size(64).into(),
-        },
+        RowKind::Sticker { media, emoji, .. } => {
+            // quelli che si muovono (tgs, webm, webp animati) vanno in loop
+            if let Some(src) = rondine::loader::moving_sticker(media) {
+                let key = media.key();
+                let still = g.settings.low_power && !g.anims.contains_key(key);
+                if g.anims.contains_key(key) || app.previews.contains_key(key) {
+                    let clip = animated(g, media, src.clone(), STICKER_PX, app.previews.get(key));
+                    return if still {
+                        mouse_area(clip)
+                            .on_press(Msg::AnimPlay(key.to_string(), src))
+                            .interaction(iced::mouse::Interaction::Pointer)
+                            .into()
+                    } else {
+                        clip
+                    };
+                }
+            }
+            preview(app, media, STICKER_PX).unwrap_or_else(|| text(emoji.as_str()).size(64).into())
+        }
         RowKind::Photo { media, caption, gif } => {
             let mut c = Column::new().spacing(6);
             // click sulla foto: visore a tutta finestra con zoom
@@ -3178,7 +3188,7 @@ fn call_banner<'a>(g: &'a Gui, env: Env, call: &'a model::CallInfo) -> Element<'
     let subtitle = match &call.phase {
         model::CallPhase::Incoming => {
             if call.video {
-                tr("Videochiamata in arrivo (solo voce)").to_string()
+                tr("Videochiamata in arrivo").to_string()
             } else {
                 tr("Chiamata vocale in arrivo").to_string()
             }
@@ -3240,13 +3250,13 @@ fn call_banner<'a>(g: &'a Gui, env: Env, call: &'a model::CallInfo) -> Element<'
         model::CallPhase::Incoming => {
             let accept = button(
                 row![
-                    icon(Icon::Phone, iced::Color::WHITE, 15.0),
+                    icon(if call.video { Icon::Video } else { Icon::Phone }, iced::Color::WHITE, 15.0),
                     text(tr("Rispondi")).size(style::fs(13.0)).color(iced::Color::WHITE),
                 ]
                 .spacing(6)
                 .align_y(Center),
             )
-            .on_press(Msg::CallAccept(env, call.id.clone()))
+            .on_press(Msg::CallAccept(env, call.id.clone(), call.video))
             .padding([7, 14])
             .style(style::soft(Some(green), iced::Color::WHITE, 18));
 
@@ -3262,7 +3272,20 @@ fn call_banner<'a>(g: &'a Gui, env: Env, call: &'a model::CallInfo) -> Element<'
             .padding([7, 14])
             .style(style::soft(Some(p.danger), iced::Color::WHITE, 18));
 
-            controls = controls.push(accept).push(reject);
+            controls = controls.push(accept);
+            if call.video {
+                // rispondere senza accendere la webcam
+                let voice = button(
+                    row![icon(Icon::Phone, p.text, 15.0), text(tr("Solo voce")).size(style::fs(13.0)).color(p.text)]
+                        .spacing(6)
+                        .align_y(Center),
+                )
+                .on_press(Msg::CallAccept(env, call.id.clone(), false))
+                .padding([7, 14])
+                .style(style::soft(Some(p.hover), p.text, 18));
+                controls = controls.push(voice);
+            }
+            controls = controls.push(reject);
         }
         model::CallPhase::Outgoing | model::CallPhase::Ringing | model::CallPhase::Active => {
             let mute_bg = if call.muted { p.danger } else { p.hover };
@@ -3421,6 +3444,7 @@ fn settings_nav(g: &Gui) -> Element<'_, Msg> {
         (Icon::HardDrive, tr("Dati e archiviazione"), SettingsPage::Storage),
         (Icon::Monitor, tr("Dispositivi"), SettingsPage::Devices),
         (Icon::Globe, tr("Traduzione"), SettingsPage::Translation),
+        (Icon::Download, tr("Librerie"), SettingsPage::Libraries),
     ];
     pages.insert(1, (Icon::Ban, tr("Privacy"), SettingsPage::Privacy));
     if g.env == Env::Telegram {
@@ -3465,6 +3489,7 @@ fn settings_page(g: &Gui, nav: bool) -> Element<'_, Msg> {
         SettingsPage::Privacy if g.env == Env::Telegram => (tr("Privacy"), settings_tg_privacy(g)),
         SettingsPage::Privacy => (tr("Privacy"), settings_privacy(g)),
         SettingsPage::Security => (tr("Sicurezza"), settings_security(g)),
+        SettingsPage::Libraries => (tr("Librerie"), settings_libraries(g)),
     };
     let mut head = Row::new().spacing(8).align_y(Center);
     if g.settings_page != SettingsPage::Main && !nav {
@@ -3671,6 +3696,7 @@ fn settings_main(g: &Gui) -> Element<'_, Msg> {
         ));
     }
     list = list.push(entry(Icon::Globe, p.names[2], tr("Traduzione"), tr("traduzione dei messaggi con DeepL, Groq e altri"), SettingsPage::Translation));
+    list = list.push(entry(Icon::Download, p.names[1], tr("Librerie"), tr("nuove versioni di quelle di Telegram e WhatsApp"), SettingsPage::Libraries));
     if telegram {
         list = list.push(entry(Icon::Link, p.names[6], "Link", tr("t.me e tg:// dentro Rondine"), SettingsPage::Links));
     }
@@ -4405,6 +4431,45 @@ fn settings_storage(g: &Gui) -> Element<'_, Msg> {
     ]
     .spacing(14)
     .into()
+}
+
+/// Le librerie dei servizi: versione in uso e ultima uscita.
+fn settings_libraries(g: &Gui) -> Element<'_, Msg> {
+    let p = style::p();
+    let note = |s: String| text(s).size(style::fs(12.0)).color(p.muted);
+    let rows = g.libs.libs.iter().map(|l| {
+        let (state, color) = if l.latest.is_empty() {
+            (tr("mai controllata").to_string(), p.muted)
+        } else if l.outdated() {
+            (trf!("uscita la {} ({})", l.latest, l.date), p.accent)
+        } else {
+            (tr("aggiornata").to_string(), p.muted)
+        };
+        row![
+            column![text(l.label()).font(BOLD), note(format!("{} {}", l.name, l.current))].spacing(1).width(Fill),
+            text(state).size(style::fs(13.0)).color(color),
+            button(text(tr("Novità")).size(style::fs(13.0))).on_press(Msg::Link(l.url())).padding([5, 12]).style(style::flat(true)),
+        ]
+        .spacing(12)
+        .align_y(Center)
+        .into()
+    });
+    let mut col = column![
+        container(Column::with_children(rows).spacing(12)).padding(14).style(style::card(p.sidebar)),
+        button(text(if g.libs_busy { tr("Controllo…") } else { tr("Controlla ora") }).size(style::fs(13.0)))
+            .on_press_maybe((!g.libs_busy).then_some(Msg::LibsCheck))
+            .padding([7, 14])
+            .style(style::flat(true)),
+        iced::widget::toggler(g.settings.lib_updates)
+            .label(tr("Controlla ogni giorno e avvisami"))
+            .text_size(style::fs(style::BODY_PX))
+            .on_toggle(Msg::LibsAuto),
+    ]
+    .spacing(14);
+    if g.libs.outdated().next().is_some() {
+        col = col.push(note(tr("Per prenderle, dalla cartella di Rondine: misc/librerie.py --pull tutte").to_string()));
+    }
+    col.into()
 }
 
 /// Le sessioni attive: questa in cima, le altre chiudibili una per una.

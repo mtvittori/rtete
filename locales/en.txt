@@ -419,8 +419,6 @@ move around the grid with ←→↑↓
  (modificato)
  (edited)
 
- (tgs animato, non renderizzato)
- (animated tgs, not rendered)
 
  · Ctrl-O salva
  · Ctrl-O saves
@@ -1070,8 +1068,6 @@ without a username only people with your number can find you
 sessioni attive dell'account
 active sessions of the account
 
-sticker animato
-animated sticker
 
 t.me e tg:// dentro Rondine
 t.me and tg:// inside Rondine
@@ -1994,8 +1990,11 @@ Incompatible audio format
 microfono in uso nella chiamata
 microphone is in use by the call
 
-Videochiamata in arrivo (solo voce)
-Incoming video call (voice only)
+Videochiamata in arrivo
+Incoming video call
+
+Solo voce
+Voice only
 
 Chiamata vocale in arrivo
 Incoming voice call
@@ -2410,3 +2409,39 @@ Updating…
 
 Bozza:
 Draft:
+
+Librerie
+Libraries
+
+nuove versioni di quelle di Telegram e WhatsApp
+new versions of the Telegram and WhatsApp ones
+
+Librerie nuove per Rondine
+New libraries for Rondine
+
+mai controllata
+never checked
+
+uscita la {} ({})
+{} is out ({})
+
+aggiornata
+up to date
+
+Novità
+What's new
+
+Controllo…
+Checking…
+
+Controlla ora
+Check now
+
+Controlla ogni giorno e avvisami
+Check every day and notify me
+
+Per prenderle, dalla cartella di Rondine: misc/librerie.py --pull tutte
+To get them, from the Rondine folder: misc/librerie.py --pull tutte
+
+Chiamate Telegram
+Telegram calls

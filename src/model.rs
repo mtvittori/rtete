@@ -776,7 +776,7 @@ pub struct CallInfo {
     pub peer: ChatId,
     pub peer_ref: ChatRef,
     pub peer_name: String,
-    /// offerta video (per ora si risponde solo in voce)
+    /// chiamata in arrivo offerta come video
     pub video: bool,
     pub phase: CallPhase,
     /// istante di connessione (per il cronometro)

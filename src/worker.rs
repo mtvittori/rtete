@@ -229,6 +229,19 @@ pub fn translate_test_job(cfg: Box<crate::translate::Config>, out: mpsc::Unbound
     });
 }
 
+/// Il registro delle immagini non arrivate (`media.log` nella cartella
+/// dati): chiave di cache ed errore. Oltre 256 kB si ricomincia.
+pub fn media_log(msg: &str) {
+    use std::io::Write;
+    let path = crate::paths::data_dir().join("media.log");
+    if std::fs::metadata(&path).is_ok_and(|m| m.len() > 256 << 10) {
+        let _ = std::fs::remove_file(&path);
+    }
+    if let Ok(mut f) = crate::paths::private_file().create(true).append(true).open(&path) {
+        let _ = writeln!(f, "{} {msg}", jiff::Zoned::now().strftime("%Y-%m-%d %H:%M:%S"));
+    }
+}
+
 /// Scarica (con `fetch`, che restituisce l'originale in cache) e converte
 /// in PNG/APNG; la risposta porta la chiave della cache.
 pub async fn conv_job<Fut>(key: String, fetch: Fut, out: &mpsc::UnboundedSender<Response>)
@@ -236,5 +249,8 @@ where
     Fut: Future<Output = Result<PathBuf, String>>,
 {
     let res = crate::loader::convert_to_png(&key, fetch).await;
+    if let Err(e) = &res {
+        media_log(&format!("{key}: {e}"));
+    }
     let _ = out.send(Response::Converted((key, res)));
 }

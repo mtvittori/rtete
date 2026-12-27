@@ -230,7 +230,7 @@ fn spawn_decoder(codec: Codec, every: Duration, on_frame: OnFrame) -> Result<(Ch
         .args(["-probesize", "32", "-analyzeduration", "0", "-f", fmt, "-i", "-"])
         // misure fisse per tutta la chiamata: se l'altro gira il telefono
         // l'immagine si adatta dentro il riquadro
-        .args(["-vf", "scale=320:320:force_original_aspect_ratio=decrease,pad=ceil(iw/2)*2:ceil(ih/2)*2"])
+        .args(["-vf", "scale=480:480:force_original_aspect_ratio=decrease,pad=ceil(iw/2)*2:ceil(ih/2)*2"])
         .args(["-fps_mode", "passthrough", "-pix_fmt", "yuv420p", "-f", "yuv4mpegpipe", "-"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

@@ -7,9 +7,10 @@
 
 use std::io::{Read, Write};
 use std::process::{Child, Command, Stdio};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
+use std::time::Instant;
 
 use crate::i18n::tr;
 use crate::worker::which;
@@ -59,9 +60,35 @@ pub fn has(s: Slot) -> bool {
     slot(s).lock().is_ok_and(|g| g.is_some())
 }
 
-/// Mette un fotogramma I420 (YUV 4:2:0 planare) in un posto, in RGBA.
-pub fn put_i420(s: Slot, w: u32, h: u32, data: &[u8]) {
+/// Gira un'immagine RGBA di `turn` quarti di giro in senso orario: i
+/// telefoni mandano il video come lo vede il sensore, e a parte dicono di
+/// quanto raddrizzarlo.
+pub fn rotate(w: u32, h: u32, px: Vec<u8>, turn: u8) -> (u32, u32, Vec<u8>) {
+    let turn = turn & 3;
+    if turn == 0 || px.len() != (w * h * 4) as usize {
+        return (w, h, px);
+    }
+    let (uw, uh) = (w as usize, h as usize);
+    let (nw, nh) = if turn == 2 { (uw, uh) } else { (uh, uw) };
+    let mut out = Vec::with_capacity(px.len());
+    for y in 0..nh {
+        for x in 0..nw {
+            let (sx, sy) = match turn {
+                1 => (y, uh - 1 - x),
+                2 => (uw - 1 - x, uh - 1 - y),
+                _ => (uw - 1 - y, x),
+            };
+            out.extend_from_slice(&px[(sy * uw + sx) * 4..][..4]);
+        }
+    }
+    (nw as u32, nh as u32, out)
+}
+
+/// Mette un fotogramma I420 (YUV 4:2:0 planare) in un posto, in RGBA,
+/// girato di `turn` quarti di giro in senso orario.
+pub fn put_i420(s: Slot, w: u32, h: u32, data: &[u8], turn: u8) {
     let Some(rgba) = i420_to_rgba(w, h, data) else { return };
+    let (w, h, rgba) = rotate(w, h, rgba, turn);
     let frame = Frame { width: w, height: h, rgba: Arc::new(rgba), seq: SEQ.fetch_add(1, Ordering::Relaxed) };
     if let Ok(mut g) = slot(s).lock() {
         *g = Some(frame);
@@ -108,6 +135,13 @@ fn camera_device() -> Option<String> {
     })
 }
 
+/// Un fotogramma compresso (access unit) con l'istante in cui è uscito
+/// dalla webcam: al buio la cadenza cala, e l'altro deve saperlo.
+pub struct Shot {
+    pub data: Vec<u8>,
+    pub at: Instant,
+}
+
 /// Webcam accesa per la durata della chiamata video. Dropparla la spegne.
 pub struct Camera {
     stop: Arc<AtomicBool>,
@@ -119,7 +153,7 @@ pub struct Camera {
 impl Camera {
     /// Accende la webcam: gli access unit escono da `frames` (canale corto,
     /// i vecchi si scartano). Con `preview` si vede anche la propria immagine.
-    pub fn start(preview: bool) -> Result<(Self, async_channel::Receiver<Vec<u8>>), String> {
+    pub fn start(preview: bool) -> Result<(Self, async_channel::Receiver<Shot>), String> {
         if !which("ffmpeg") {
             return Err(tr("per il video serve ffmpeg").into());
         }
@@ -131,7 +165,9 @@ impl Camera {
             .args(["-vf", &format!("fps={FPS},format=yuv420p")])
             .args(["-c:v", "libx264", "-profile:v", "baseline", "-level", "3.1"])
             .args(["-preset", "ultrafast", "-tune", "zerolatency", "-b:v", "700k", "-maxrate", "900k", "-bufsize", "300k"])
-            .args(["-g", &(FPS * 2).to_string(), "-bf", "0"])
+            // un fotogramma intero al secondo: se all'altro si guasta
+            // l'immagine, si rimette a posto subito
+            .args(["-g", &FPS.to_string(), "-keyint_min", &FPS.to_string(), "-sc_threshold", "0", "-bf", "0"])
             .args(["-x264-params", "aud=1:repeat-headers=1:sliced-threads=0"])
             .args(["-f", "h264", "pipe:1"])
             .stdin(Stdio::null())
@@ -140,7 +176,7 @@ impl Camera {
             .spawn()
             .map_err(|e| format!("ffmpeg: {e}"))?;
         let mut out = child.stdout.take().ok_or("ffmpeg: stdout")?;
-        let (tx, rx) = async_channel::bounded::<Vec<u8>>(4);
+        let (tx, rx) = async_channel::bounded::<Shot>(4);
         let drain = rx.clone();
         let stop = Arc::new(AtomicBool::new(false));
         let stop_t = Arc::clone(&stop);
@@ -160,7 +196,7 @@ impl Camera {
                         if let Some(p) = &preview_tx {
                             let _ = p.try_send(au.clone());
                         }
-                        if let Err(async_channel::TrySendError::Full(au)) = tx.try_send(au) {
+                        if let Err(async_channel::TrySendError::Full(au)) = tx.try_send(Shot { data: au, at: Instant::now() }) {
                             // la rete è indietro: via il più vecchio
                             let _ = drain.try_recv();
                             let _ = tx.try_send(au);
@@ -251,6 +287,8 @@ pub struct Decoder {
     child: Child,
     threads: Vec<JoinHandle<()>>,
     slot: Slot,
+    /// quarti di giro in senso orario per raddrizzare i fotogrammi
+    pub turn: Arc<AtomicU8>,
 }
 
 impl Decoder {
@@ -288,6 +326,8 @@ impl Decoder {
                 .ok(),
         );
         let s2 = Arc::clone(&stop);
+        let turn = Arc::new(AtomicU8::new(0));
+        let turn_t = Arc::clone(&turn);
         threads.extend(
             std::thread::Builder::new()
                 .name("rondine-video-out".into())
@@ -301,7 +341,7 @@ impl Decoder {
                         let frame = Frame {
                             width: side,
                             height: side,
-                            rgba: Arc::new(px.clone()),
+                            rgba: Arc::new(rotate(side, side, px.clone(), turn_t.load(Ordering::Relaxed)).2),
                             seq: SEQ.fetch_add(1, Ordering::Relaxed),
                         };
                         if let Ok(mut g) = slot(slot_).lock() {
@@ -311,7 +351,7 @@ impl Decoder {
                 })
                 .ok(),
         );
-        Ok(Self { input: tx, stop, child, threads, slot: slot_ })
+        Ok(Self { input: tx, stop, child, threads, slot: slot_, turn })
     }
 }
 
@@ -342,6 +382,23 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn raddrizza_i_fotogrammi() {
+        // 2x1: rosso, blu
+        let (r, b) = ([255, 0, 0, 255], [0, 0, 255, 255]);
+        let px = [r, b].concat();
+        // un quarto in senso orario: il rosso (a sinistra) va in alto
+        assert_eq!(rotate(2, 1, px.clone(), 1), (1, 2, [r, b].concat()));
+        assert_eq!(rotate(2, 1, px.clone(), 2), (2, 1, [b, r].concat()));
+        assert_eq!(rotate(2, 1, px.clone(), 3), (1, 2, [b, r].concat()));
+        // quattro quarti e si torna com'era
+        let mut all = (2, 1, px.clone());
+        for _ in 0..4 {
+            all = rotate(all.0, all.1, all.2, 1);
+        }
+        assert_eq!(all, (2, 1, px));
+    }
 
     #[test]
     fn divide_gli_access_unit_al_delimitatore() {

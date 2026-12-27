@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use tokio::sync::mpsc;
 use whatsapp_rust::prelude::*;
-use whatsapp_rust::send::RevokeType;
+use whatsapp_rust::{EditRequest, MessageId, MessageRef};
 
 use super::store::{chat_id_of, StoredMsg};
 use super::{download_to, fetch_raw, media_ref, now_secs, row_of, stored_from, upload_message, voice_message, Wa, WaMedia};
@@ -20,13 +20,33 @@ fn unsupported<T>() -> Result<T, String> {
     Err(tr("non disponibile su WhatsApp").into())
 }
 
+/// Un messaggio dell'archivio come lo vuole la libreria; `who` è chi l'ha
+/// scritto, nei gruppi e se non sono io.
+fn message_ref<'a>(chat: &'a Jid, m: &StoredMsg, who: Option<&'a Jid>) -> Result<MessageRef<'a>, String> {
+    let id = MessageId::new(&m.wa).map_err(|e| e.to_string())?;
+    MessageRef::new(chat, id, who, m.me).map_err(|e| e.to_string())
+}
+
 impl Wa {
+    /// L'indirizzo della foto profilo (piccola); `None` se non c'è o non si
+    /// può vedere.
+    async fn picture(&self, jid: &Jid) -> Result<Option<whatsapp_rust::ProfilePicture>, String> {
+        use whatsapp_rust::wacore_binary::JidExt;
+        use whatsapp_rust::{ProfilePictureLookup, ProfilePictureRequest, ProfilePictureTarget, ProfilePictureType};
+        let target = if jid.is_group() { ProfilePictureTarget::Group(jid) } else { ProfilePictureTarget::Contact(jid) };
+        let ask = ProfilePictureRequest::new(target, ProfilePictureType::Preview);
+        match self.client.pictures().lookup(ask).await.map_err(|e| e.to_string())? {
+            ProfilePictureLookup::Found(pic) => Ok(Some(pic)),
+            _ => Ok(None),
+        }
+    }
+
     /// La foto profilo (anteprima) di una chat: chiesta a WhatsApp,
     /// scaricata dal CDN e messa nella cache col suo id.
     async fn avatar(&self, chat: ChatRef) -> Result<std::path::PathBuf, String> {
         let jid_s = self.jid(chat)?;
         let jid: Jid = jid_s.parse().map_err(|e| format!("{e:?}"))?;
-        let pic = self.client.contacts().get_profile_picture(&jid, true).await.map_err(|e| e.to_string())?;
+        let pic = self.picture(&jid).await?;
         let set_pic = |id: &str| {
             let mut store = self.store();
             if let Some(c) = store.chat_mut(&jid_s) {
@@ -198,7 +218,7 @@ impl Wa {
         let from_jid = self.jid(from)?;
         let to_jid = self.jid(to)?;
         let m = self.store().by_id(&from_jid, id).ok_or_else(|| tr("messaggio sconosciuto").to_string())?;
-        let ctx = wa::ContextInfo { is_forwarded: Some(true), forwarding_score: Some(1), ..Default::default() };
+        let ctx = proto!(wa::ContextInfo { is_forwarded: true, forwarding_score: 1u32 });
         let media = media_ref(&from_jid, &m).and_then(|r| r.get::<WaMedia>().map(|w| w.msg.get_base_message().clone()));
         let msg = match media {
             Some(mut msg) => {
@@ -210,14 +230,15 @@ impl Wa {
         };
         let dest: Jid = to_jid.parse().map_err(|e| format!("{e:?}"))?;
         let sent = self.client.send_message(dest, msg.clone()).await.map_err(|e| e.to_string())?;
-        self.keep_sent(&to_jid, &msg, &sent.message_id).map(drop)
+        self.keep_sent(&to_jid, &msg, sent.message_id.as_str()).map(drop)
     }
 
     /// Nome (nome e cognome insieme: WhatsApp ne ha uno solo) e info.
     async fn save_profile(&self, p: &crate::model::MyProfile) -> Result<(), String> {
         let name = format!("{} {}", p.first.trim(), p.last.trim()).trim().to_string();
         let profile = self.client.profile();
-        profile.set_push_name(&name).await.map_err(|e| e.to_string())?;
+        // se la sincronizzazione col telefono resta in sospeso, ci pensa la libreria
+        let _ = profile.set_push_name(&name).await.map_err(|e| e.to_string())?;
         if !p.about.trim().is_empty() {
             profile.set_status_text(p.about.trim()).await.map_err(|e| e.to_string())?;
         }
@@ -254,7 +275,7 @@ impl Wa {
                 profile.about = about;
             }
         }
-        if let Ok(Some(pic)) = self.client.contacts().get_profile_picture(&me, true).await {
+        if let Ok(Some(pic)) = self.picture(&me).await {
             let path = crate::paths::media_dir().join("avatars").join(format!("me-wa-{}.jpg", pic.id));
             if !path.exists() {
                 let url = pic.url.clone();
@@ -279,7 +300,7 @@ impl Wa {
 
     /// Scollega questo PC: via dal telefono, via la sessione e le chat salvate.
     async fn unlink(&self) -> Result<(), String> {
-        self.client.logout().await;
+        let _ = self.client.logout().await;
         let dir = crate::paths::data_dir().join("whatsapp");
         std::fs::remove_dir_all(&dir).map_err(|e| e.to_string())
     }
@@ -293,11 +314,12 @@ impl Wa {
         let who: Option<Jid> = (jid_s.ends_with("@g.us") && !m.me && !m.sender.is_empty())
             .then(|| m.sender.parse().ok())
             .flatten();
+        let target = message_ref(&jid, &m, who.as_ref())?;
         let acts = self.client.chat_actions();
         let res = if on {
-            acts.star_message(&jid, who.as_ref(), &m.wa, m.me).await
+            acts.star_message(&target).await
         } else {
-            acts.unstar_message(&jid, who.as_ref(), &m.wa, m.me).await
+            acts.unstar_message(&target).await
         };
         res.map_err(|e| e.to_string())
     }
@@ -327,11 +349,14 @@ impl Wa {
         let to: Jid = jid.parse().map_err(|e| format!("{e:?}"))?;
         // la risposta: id e mittente del messaggio citato
         let quote = job.reply_to.and_then(|id| self.store().by_id(&jid, id));
-        let context = quote.map(|q| wa::ContextInfo {
-            stanza_id: Some(q.wa.clone()),
-            participant: Some(if q.me { self.client.pn().map(|j| j.to_non_ad_string()).unwrap_or_default() } else if q.sender.is_empty() { jid.clone() } else { q.sender.clone() }),
-            quoted_message: MessageField::some(wa::Message { conversation: Some(q.text.clone()), ..Default::default() }),
-            ..Default::default()
+        let context = quote.map(|q| {
+            let mut quoted = wa::Message::default();
+            quoted.conversation = Some(q.text.clone());
+            let mut ctx = wa::ContextInfo::default();
+            ctx.stanza_id = Some(q.wa.clone());
+            ctx.participant = Some(if q.me { self.client.pn().map(|j| j.to_non_ad_string()).unwrap_or_default() } else if q.sender.is_empty() { jid.clone() } else { q.sender.clone() });
+            ctx.quoted_message = MessageField::some(quoted);
+            ctx
         });
         match job.kind {
             SendKind::Text(text) => {
@@ -340,7 +365,7 @@ impl Wa {
                     None => wa::Message::text(text),
                 };
                 let sent = self.client.send_message(to, msg.clone()).await.map_err(|e| e.to_string())?;
-                self.keep_sent(&jid, &msg, &sent.message_id)
+                self.keep_sent(&jid, &msg, sent.message_id.as_str())
             }
             SendKind::Photo { path, caption } | SendKind::File { path, caption } => {
                 let p = std::path::Path::new(&path);
@@ -353,7 +378,7 @@ impl Wa {
                 if path.starts_with(&*crate::paths::tmp_dir().to_string_lossy()) {
                     let _ = std::fs::remove_file(&path);
                 }
-                self.keep_sent(&jid, &msg, &sent.message_id)
+                self.keep_sent(&jid, &msg, sent.message_id.as_str())
             }
             SendKind::Voice { path, seconds, wave } => {
                 let mut msg = voice_message(&self.client, std::path::Path::new(&path), seconds, &wave).await?;
@@ -362,12 +387,13 @@ impl Wa {
                 }
                 let sent = self.client.send_message(to, msg.clone()).await.map_err(|e| e.to_string())?;
                 let _ = std::fs::remove_file(&path);
-                self.keep_sent(&jid, &msg, &sent.message_id)
+                self.keep_sent(&jid, &msg, sent.message_id.as_str())
             }
             SendKind::Sticker(media) => {
                 // lo sticker già sul CDN di WhatsApp: si rimanda lo stesso file
                 let base = media.get::<WaMedia>().ok_or("sticker non di WhatsApp")?.msg.get_base_message().clone();
-                let mut msg = wa::Message { sticker_message: base.sticker_message.clone(), ..Default::default() };
+                let mut msg = wa::Message::default();
+                msg.sticker_message = base.sticker_message.clone();
                 if !msg.sticker_message.is_set() {
                     return Err(tr("non è uno sticker").into());
                 }
@@ -375,12 +401,12 @@ impl Wa {
                     msg.set_context_info(ctx);
                 }
                 let sent = self.client.send_message(to, msg.clone()).await.map_err(|e| e.to_string())?;
-                self.keep_sent(&jid, &msg, &sent.message_id)
+                self.keep_sent(&jid, &msg, sent.message_id.as_str())
             }
             SendKind::EditText { id, text } => {
                 let target = self.store().by_id(&jid, id).ok_or("messaggio sconosciuto")?;
                 self.client
-                    .edit_message(to, target.wa.clone(), wa::Message::text(text.clone()))
+                    .edit_message(EditRequest::new(message_ref(&to, &target, None)?, wa::Message::text(text.clone())))
                     .await
                     .map_err(|e| e.to_string())?;
                 let mut store = self.store();
@@ -404,7 +430,7 @@ impl Wa {
         }
         let to: Jid = jid.parse().map_err(|e| format!("{e:?}"))?;
         self.client
-            .revoke_message(to, target.wa.clone(), RevokeType::Sender)
+            .revoke_message(&message_ref(&to, &target, None)?)
             .await
             .map_err(|e| e.to_string())?;
         let mut store = self.store();
@@ -417,14 +443,10 @@ impl Wa {
         let jid = self.jid(chat)?;
         let target = self.store().by_id(&jid, id).ok_or("messaggio sconosciuto")?;
         let to: Jid = jid.parse().map_err(|e| format!("{e:?}"))?;
-        let key = wa::MessageKey {
-            remote_jid: Some(jid.clone()),
-            from_me: Some(target.me),
-            id: Some(target.wa.clone()),
-            participant: (!target.me && jid.ends_with("@g.us")).then(|| target.sender.clone()),
-        };
+        let who: Option<Jid> =
+            (!target.me && jid.ends_with("@g.us")).then(|| target.sender.parse().ok()).flatten();
         let emoji = emoji.unwrap_or_default();
-        self.client.send_reaction(to, key, &emoji).await.map_err(|e| e.to_string())?;
+        self.client.send_reaction(&message_ref(&to, &target, who.as_ref())?, &emoji).await.map_err(|e| e.to_string())?;
         let mut store = self.store();
         store
             .update(&jid, &target.wa, |m| {
@@ -486,7 +508,7 @@ impl Wa {
     /// I membri di un gruppo. Chi è online WhatsApp non lo dice.
     async fn members(&self, chat: ChatRef) -> Result<Members, String> {
         let jid: Jid = self.jid(chat)?.parse().map_err(|e| format!("{e:?}"))?;
-        let meta = self.client.groups().get_metadata(&jid).await.map_err(|e| e.to_string())?;
+        let meta = self.client.groups().fetch_metadata(&jid).await.map_err(|e| e.to_string())?;
         let mine: Vec<String> =
             [self.client.pn(), self.client.lid()].into_iter().flatten().map(|j| j.to_non_ad_string()).collect();
         let mut store = self.store();
@@ -846,19 +868,19 @@ pub fn run_worker(wa: Wa, mut req_rx: mpsc::UnboundedReceiver<Request>, out: mps
                         let _ = out.send(Response::DefaultTimerSet(res));
                     });
                 }
-                Request::CallStart { peer_ref, peer_name, .. } => {
+                Request::CallStart { peer_ref, peer_name, video, .. } => {
                     tokio::spawn(async move {
                         match wa.jid(peer_ref) {
-                            Ok(jid_s) => wa.calls.start_call(&wa.client, &jid_s, peer_ref, peer_name).await,
+                            Ok(jid_s) => wa.calls.start_call(&wa.client, &jid_s, peer_ref, peer_name, video).await,
                             Err(e) => {
                                 let _ = out.send(Response::Call(crate::model::CallEvent::Error(e)));
                             }
                         }
                     });
                 }
-                Request::CallAccept { id } => {
+                Request::CallAccept { id, video } => {
                     tokio::spawn(async move {
-                        wa.calls.accept_call(&wa.client, &id).await;
+                        wa.calls.accept_call(&wa.client, &id, video).await;
                     });
                 }
                 Request::CallReject { id } => {
@@ -868,11 +890,11 @@ pub fn run_worker(wa: Wa, mut req_rx: mpsc::UnboundedReceiver<Request>, out: mps
                 }
                 Request::CallHangup => {
                     tokio::spawn(async move {
-                        wa.calls.hangup(&wa.client).await;
+                        wa.calls.hangup().await;
                     });
                 }
                 Request::CallMute(muted) => {
-                    wa.calls.set_muted(muted);
+                    wa.calls.set_muted(muted).await;
                 }
                 Request::CallVideo(on) => {
                     tokio::spawn(async move {

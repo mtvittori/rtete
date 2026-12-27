@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 
 use tokio::sync::mpsc;
 use whatsapp_rust::prelude::*;
-use whatsapp_rust::wacore::types::presence::{ChatPresence, ChatPresenceMedia, ReceiptType};
+use whatsapp_rust::wacore::types::presence::{ChatActivity, PresenceStatus, ReceiptType};
 
 use super::store::{chat_id_of, Store};
 use super::{dialog_of, row_of, stored_from};
@@ -162,19 +162,20 @@ impl Shared {
         let client = Arc::clone(client);
         tokio::spawn(async move {
             let mut changed = false;
-            match client.groups().get_participating().await {
+            match client.groups().list_participating().await {
                 Ok(groups) => {
                     let mut store = me.store();
-                    for (jid, g) in groups {
+                    for g in groups {
                         // solo quelli già in lista: gli altri nascono col primo messaggio
-                        let jid = bare(&jid);
+                        let jid = bare(&g.id);
                         if let Some(c) = store.chat_mut(&jid) {
-                            if !g.subject.is_empty() && c.name != g.subject {
-                                c.name = g.subject.clone();
+                            let subject = g.subject.clone().unwrap_or_default();
+                            if !subject.is_empty() && c.name != subject {
+                                c.name = subject;
                                 changed = true;
                             }
-                            if c.community != g.is_parent_group {
-                                c.community = g.is_parent_group;
+                            if c.community != g.is_parent_group() {
+                                c.community = g.is_parent_group();
                                 changed = true;
                             }
                         }
@@ -268,7 +269,7 @@ impl Shared {
                 client.process_sync_task(MajorSyncTask::AppStateSync { name, full_sync: true }).await;
             }
             let _ = me.resolve_lids_now(&client).await;
-            if client.is_connected() {
+            if client.is_socket_connected() {
                 let mut store = me.store();
                 store.state_synced = true;
                 store.state_sync_ver = STATE_SYNC_VER;
@@ -358,9 +359,9 @@ impl Shared {
                 self.chat_changed(&u.jid, ChatAction::MarkUnread(!u.action.read.unwrap_or(true)), client)
             }
             Event::ChatPresence(p) => {
-                let what = match (&p.state, &p.media) {
-                    (ChatPresence::Composing, ChatPresenceMedia::Audio) => Some(tr("registra un vocale")),
-                    (ChatPresence::Composing, _) => Some(tr("sta scrivendo")),
+                let what = match p.state {
+                    ChatActivity::RecordingAudio => Some(tr("registra un vocale")),
+                    ChatActivity::Typing => Some(tr("sta scrivendo")),
                     _ => None,
                 };
                 let (chat, who) = {
@@ -374,17 +375,12 @@ impl Shared {
             Event::Presence(p) => {
                 let chat = chat_id_of(&self.store().canon(&bare(&p.from)));
                 let now = super::now_secs();
-                let seen = match (p.unavailable, p.last_seen) {
-                    (false, _) => Seen::Online(now + 3600),
-                    (true, Some(t)) => Seen::Offline(t.timestamp()),
-                    (true, None) => Seen::Recently,
+                let seen = match (p.status == PresenceStatus::Available, p.last_seen) {
+                    (true, _) => Seen::Online(now + 3600),
+                    (false, Some(t)) => Seen::Offline(t.as_secs()),
+                    (false, None) => Seen::Recently,
                 };
                 self.live(Live::Seen { chat, seen });
-            }
-            Event::PushNameUpdate(p) => {
-                let mut store = self.store();
-                store.set_name(&bare(&p.jid), &p.new_push_name);
-                self.save(&store);
             }
             Event::HistorySync(h) => {
                 if let Some(hs) = h.get() {
@@ -520,7 +516,7 @@ impl Shared {
             return;
         }
 
-        let ts = info.timestamp.timestamp();
+        let ts = info.timestamp.as_secs();
         let Some(stored) = stored_from(msg, &info.id, me, &sender, &info.push_name, ts) else { return };
         if !me {
             store.set_name(&sender, &info.push_name);
@@ -565,16 +561,17 @@ impl Shared {
         let mut store = self.store();
         match r.r#type {
             ReceiptType::Read | ReceiptType::ReadSelf | ReceiptType::Played if mine => {
+                let ids: Vec<String> = r.message_ids.iter().map(|id| id.to_string()).collect();
                 // nei gruppi `from` è il gruppo; nelle chat a due è il mio
                 // JID, e la chat la dicono i messaggi letti
                 let chat_jid = store.canon(&bare(&r.source.chat));
                 let jid = if store.chat(&chat_jid).is_some_and(|c| c.group) {
                     Some(chat_jid)
                 } else {
-                    store.chat_of_wa(&r.message_ids)
+                    store.chat_of_wa(&ids)
                 };
                 let Some(jid) = jid else { return };
-                let Some(still) = store.unread_after(&jid, &r.message_ids) else { return };
+                let Some(still) = store.unread_after(&jid, &ids) else { return };
                 let Some(c) = store.chat_mut(&jid) else { return };
                 if c.unread == still {
                     return;

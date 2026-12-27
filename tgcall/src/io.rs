@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::process::{Child, Command, Stdio};
-use std::sync::atomic::{AtomicBool, AtomicU64};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -19,8 +19,10 @@ pub const CHUNK: usize = (RATE as usize / 100) * 2;
 pub const CAM_W: u32 = 640;
 pub const CAM_H: u32 = 480;
 pub const CAM_FPS: u8 = 15;
-/// lato massimo dei fotogrammi mandati a Rondine (base64 su una pipe)
-const SEND_MAX_W: u32 = 320;
+/// larghezza massima dei fotogrammi mandati a Rondine (base64 su una pipe):
+/// quelli dell'altro e la mia anteprima
+pub const REMOTE_MAX_W: u32 = 640;
+pub const LOCAL_MAX_W: u32 = 320;
 
 pub fn audio_ext() -> AudioDescription {
     AudioDescription {
@@ -44,6 +46,10 @@ pub fn video_ext() -> VideoDescription {
         input: String::new(),
         keep_open: true,
         format: None,
+        decoder: None,
+        encoder: None,
+        hdr: None,
+        adaptive_fps: None,
     }
 }
 
@@ -56,6 +62,15 @@ pub fn frame_data(codec: Codec, w: u32, h: u32) -> FrameData {
         height: h as u16,
         codec,
         keyframe: false,
+    }
+}
+
+pub fn quarter_turns(r: VideoRotation) -> u8 {
+    match r {
+        VideoRotation::VideoRotation0 => 0,
+        VideoRotation::VideoRotation90 => 1,
+        VideoRotation::VideoRotation180 => 2,
+        VideoRotation::VideoRotation270 => 3,
     }
 }
 
@@ -203,6 +218,17 @@ fn camera_device() -> Option<String> {
 
 /// Webcam in I420 640x480 a 15 fps verso `tx`, un fotogramma per volta.
 pub fn start_camera(tx: tokio::sync::mpsc::UnboundedSender<Vec<u8>>) -> Result<Child, String> {
+    // per le prove: un comando che scrive I420 640x480 su stdout
+    if let Ok(cmd) = std::env::var("RONDINE_TGCALL_CAM") {
+        let child = Command::new("sh")
+            .args(["-c", &cmd])
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|e| format!("webcam finta: {e}"))?;
+        return Ok(reader(child, (CAM_W * CAM_H * 3 / 2) as usize, tx, "tg-cam"));
+    }
     let dev = camera_device().ok_or("nessuna webcam")?;
     let size = format!("{CAM_W}x{CAM_H}");
     let fps = CAM_FPS.to_string();
@@ -218,12 +244,12 @@ pub fn start_camera(tx: tokio::sync::mpsc::UnboundedSender<Vec<u8>>) -> Result<C
     Ok(reader(child, (CAM_W * CAM_H * 3 / 2) as usize, tx, "tg-cam"))
 }
 
-/// I420 rimpicciolito (salti di pixel) a non più di `SEND_MAX_W` di lato.
-pub fn shrink_i420(data: &[u8], w: u32, h: u32) -> Option<(u32, u32, Vec<u8>)> {
+/// I420 rimpicciolito (salti di pixel) a non più di `max` di larghezza.
+pub fn shrink_i420(data: &[u8], w: u32, h: u32, max: u32) -> Option<(u32, u32, Vec<u8>)> {
     if w == 0 || h == 0 || data.len() < (w * h * 3 / 2) as usize {
         return None;
     }
-    let step = w.div_ceil(SEND_MAX_W).max(1);
+    let step = w.div_ceil(max).max(1);
     // misure pari, per il piano dei colori
     let nw = (w / step) & !1;
     let nh = (h / step) & !1;
@@ -258,6 +284,8 @@ pub struct Sinks {
     pub audio_in: AtomicU64,
     pub audio_logged: AtomicBool,
     pub any_logged: AtomicBool,
+    /// quarti di giro (senso orario) per raddrizzare il video dell'altro
+    pub turn: Arc<AtomicU8>,
 }
 
 /// I processi di una chiamata: si fermano con `stop`.
@@ -325,7 +353,7 @@ mod tests {
         let (w, h) = (640u32, 480u32);
         let mut data = vec![10u8; (w * h) as usize];
         data.extend(vec![128u8; (w * h / 2) as usize]);
-        let (nw, nh, out) = shrink_i420(&data, w, h).unwrap();
+        let (nw, nh, out) = shrink_i420(&data, w, h, LOCAL_MAX_W).unwrap();
         assert_eq!((nw, nh), (320, 240));
         assert_eq!(out.len(), (nw * nh * 3 / 2) as usize);
         assert_eq!(out[0], 10);

@@ -19,7 +19,6 @@ use base64::Engine;
 use tokio::sync::mpsc;
 use whatsapp_rust::prelude::*;
 use whatsapp_rust::wacore::download::MediaType;
-use whatsapp_rust::waproto::buffa::Message as _;
 
 use crate::i18n::tr;
 use crate::model::{DialogInfo, HistoryRow, MediaRef, ReactionItem, RowKind};
@@ -260,15 +259,15 @@ pub fn dialog_of(store: &Store, jid: &str) -> Option<DialogInfo> {
 pub async fn download(client: &Client, media: &MediaRef) -> Result<Vec<u8>, String> {
     let m = &media.get::<WaMedia>().ok_or("media non WhatsApp")?.msg;
     let res = if let Some(x) = m.image_message.as_option() {
-        client.download(x).await
+        client.download(x, Default::default()).await
     } else if let Some(x) = m.sticker_message.as_option() {
-        client.download(x).await
+        client.download(x, Default::default()).await
     } else if let Some(x) = m.video_message.as_option() {
-        client.download(x).await
+        client.download(x, Default::default()).await
     } else if let Some(x) = m.audio_message.as_option() {
-        client.download(x).await
+        client.download(x, Default::default()).await
     } else if let Some(x) = m.document_message.as_option() {
-        client.download(x).await
+        client.download(x, Default::default()).await
     } else {
         return Err(tr("media non supportato").into());
     };
@@ -311,6 +310,9 @@ pub async fn fetch_raw(client: &Client, media: &MediaRef) -> Result<std::path::P
         Some(v) => v.jpeg_thumbnail.clone().ok_or("video senza miniatura")?,
         None => download(client, media).await?,
     };
+    if bytes.is_empty() {
+        return Err("download: file vuoto".into());
+    }
     // prima un file provvisorio: a metà non deve sembrare pronto
     let part = path.with_extension("part");
     tokio::fs::write(&part, bytes).await.map_err(|e| format!("cache: {e}"))?;
@@ -337,7 +339,7 @@ pub async fn upload_message(client: &Client, path: &std::path::Path, caption: &s
     let caption = (!caption.trim().is_empty()).then(|| caption.to_string());
     let mut msg = wa::Message::default();
     if photo {
-        msg.image_message = MessageField::some(wa::message::ImageMessage {
+        msg.image_message = MessageField::some(proto!(wa::message::ImageMessage {
             url: Some(up.url),
             direct_path: Some(up.direct_path),
             media_key: Some(up.media_key.to_vec()),
@@ -346,12 +348,11 @@ pub async fn upload_message(client: &Client, path: &std::path::Path, caption: &s
             file_length: Some(up.file_length),
             media_key_timestamp: Some(up.media_key_timestamp),
             mimetype: Some(mime.into()),
-            caption,
-            ..Default::default()
-        });
+            caption: caption,
+        }));
     } else {
         let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "file".into());
-        msg.document_message = MessageField::some(wa::message::DocumentMessage {
+        msg.document_message = MessageField::some(proto!(wa::message::DocumentMessage {
             url: Some(up.url),
             direct_path: Some(up.direct_path),
             media_key: Some(up.media_key.to_vec()),
@@ -362,9 +363,8 @@ pub async fn upload_message(client: &Client, path: &std::path::Path, caption: &s
             mimetype: Some(mime.into()),
             file_name: Some(name.clone()),
             title: Some(name),
-            caption,
-            ..Default::default()
-        });
+            caption: caption,
+        }));
     }
     Ok(msg)
 }
@@ -376,7 +376,7 @@ pub async fn voice_message(client: &Client, path: &std::path::Path, seconds: u32
         .upload(data, MediaType::Audio, Default::default())
         .await
         .map_err(|e| format!("upload: {e}"))?;
-    let audio = wa::message::AudioMessage {
+    let audio = proto!(wa::message::AudioMessage {
         url: Some(up.url),
         direct_path: Some(up.direct_path),
         media_key: Some(up.media_key.to_vec()),
@@ -393,10 +393,8 @@ pub async fn voice_message(client: &Client, path: &std::path::Path, seconds: u32
                 .into_iter()
                 .map(|v| (u32::from(v) * 100 / u32::from(crate::model::WAVE_MAX)) as u8)
                 .collect()
-        }),
-        ..Default::default()
-    };
-    Ok(wa::Message { audio_message: MessageField::some(audio), ..Default::default() })
+        }) });
+    Ok(proto!(wa::Message { audio_message: MessageField::some(audio) }))
 }
 
 // ---------------- accesso e avvio --------------------------------------
@@ -432,6 +430,26 @@ pub fn terminal_sink() -> PairSink {
 /// Esiste già una sessione WhatsApp su questo PC (abbinata in passato)?
 pub fn has_session() -> bool {
     crate::paths::data_dir().join("whatsapp").join("whatsapp.db").exists()
+}
+
+/// La libreria 0.9 aggiorna il formato del suo archivio, e quella di prima
+/// poi non lo leggerebbe più: la prima volta se ne tiene una copia in
+/// `prima-0.9/`, per poter tornare indietro senza abbinare di nuovo.
+fn keep_old_db(dir: &std::path::Path) -> std::io::Result<()> {
+    let copy = dir.join("prima-0.9");
+    if copy.exists() || !dir.join("whatsapp.db").exists() {
+        return Ok(());
+    }
+    // con un nome provvisorio: una copia a metà non deve sembrare buona
+    let part = dir.join("prima-0.9.part");
+    let _ = std::fs::remove_dir_all(&part);
+    crate::paths::ensure_private_dir(&part)?;
+    for name in ["whatsapp.db", "whatsapp.db-wal", "whatsapp.db-shm"] {
+        if dir.join(name).exists() {
+            std::fs::copy(dir.join(name), part.join(name))?;
+        }
+    }
+    std::fs::rename(&part, &copy)
 }
 
 /// Disegna il QR dell'abbinamento nel terminale (mezzi blocchi Unicode).
@@ -470,7 +488,8 @@ pub async fn start_with(
     crate::paths::ensure_private_dir(&dir)?;
     let store = Arc::new(Mutex::new(Store::open(&dir)?));
     let db = dir.join("whatsapp.db");
-    let backend = whatsapp_rust_sqlite_storage::SqliteStore::new(db.to_string_lossy().as_ref()).await?;
+    keep_old_db(&dir).map_err(|e| format!("copia di sicurezza di whatsapp.db: {e}"))?;
+    let backend = whatsapp_rust_sqlite_storage::SqliteStore::open(db.to_string_lossy().as_ref()).await?;
 
     let (ready_tx, mut ready_rx) = mpsc::unbounded_channel::<Result<(), String>>();
     let calls = call::WaCalls::new(res_tx.clone());
@@ -517,7 +536,7 @@ pub async fn start_with(
         None => return Err(tr("connessione a WhatsApp chiusa").into()),
     }
     let wa = Wa { client: Arc::clone(&client), store, calls: Arc::clone(&calls) };
-    calls.register_shutdown(&client);
+    calls.register_shutdown();
     let contacts = wa.store().dialogs();
     let me = client.push_name();
     worker::run_worker(wa, req_rx, res_tx);
@@ -529,24 +548,18 @@ mod tests {
     use super::*;
 
     fn text(t: &str) -> wa::Message {
-        wa::Message { conversation: Some(t.into()), ..Default::default() }
+        proto!(wa::Message { conversation: Some(t.into()) })
     }
 
     #[test]
     fn testo_e_risposta() {
         let m = stored_from(&text("ciao"), "ID1", false, "1@s.whatsapp.net", "Anna", 7).unwrap();
         assert_eq!((m.kind.as_str(), m.text.as_str(), m.ts), ("text", "ciao", 7));
-        let reply = wa::Message {
-            extended_text_message: MessageField::some(wa::message::ExtendedTextMessage {
+        let reply = proto!(wa::Message {
+            extended_text_message: MessageField::some(proto!(wa::message::ExtendedTextMessage {
                 text: Some("sì".into()),
-                context_info: MessageField::some(wa::ContextInfo {
-                    stanza_id: Some("ID1".into()),
-                    ..Default::default()
-                }),
-                ..Default::default()
-            }),
-            ..Default::default()
-        };
+                context_info: MessageField::some(proto!(wa::ContextInfo {
+                    stanza_id: Some("ID1".into()) })) })) });
         let r = stored_from(&reply, "ID2", true, "", "", 8).unwrap();
         assert_eq!(r.text, "sì");
         assert_eq!(r.reply.as_deref(), Some("ID1"));
@@ -554,15 +567,11 @@ mod tests {
 
     #[test]
     fn la_foto_porta_il_media_e_torna_indietro() {
-        let m = wa::Message {
-            image_message: MessageField::some(wa::message::ImageMessage {
+        let m = proto!(wa::Message {
+            image_message: MessageField::some(proto!(wa::message::ImageMessage {
                 mimetype: Some("image/jpeg".into()),
                 caption: Some("al mare".into()),
-                direct_path: Some("/v/t62/x".into()),
-                ..Default::default()
-            }),
-            ..Default::default()
-        };
+                direct_path: Some("/v/t62/x".into()) })) });
         let s = stored_from(&m, "ID3", false, "", "", 9).unwrap();
         assert_eq!((s.kind.as_str(), s.text.as_str()), ("image", "al mare"));
         let media = media_ref("1@s.whatsapp.net", &s).unwrap();
@@ -578,22 +587,47 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("rondine-wa-db-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let db = dir.join("whatsapp.db");
-        let store = whatsapp_rust_sqlite_storage::SqliteStore::new(db.to_string_lossy().as_ref()).await;
+        let store = whatsapp_rust_sqlite_storage::SqliteStore::open(db.to_string_lossy().as_ref()).await;
         assert!(store.is_ok(), "{:?}", store.err());
         drop(store);
-        assert!(whatsapp_rust_sqlite_storage::SqliteStore::new(db.to_string_lossy().as_ref()).await.is_ok());
+        assert!(whatsapp_rust_sqlite_storage::SqliteStore::open(db.to_string_lossy().as_ref()).await.is_ok());
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// L'archivio vero, in copia: `RONDINE_PROVA_DB=/percorso/copia.db cargo
+    /// test … -- --ignored archivio_vero` dopo un cambio di versione.
+    #[tokio::test]
+    #[ignore = "vuole la copia di un archivio vero"]
+    async fn archivio_vero_si_aggiorna() {
+        use whatsapp_rust::wacore::store::traits::DeviceStore;
+        let db = std::env::var("RONDINE_PROVA_DB").expect("RONDINE_PROVA_DB");
+        let store = whatsapp_rust_sqlite_storage::SqliteStore::open(&db).await.unwrap();
+        assert!(store.exists().await.unwrap(), "il dispositivo abbinato c'è ancora");
+        let dev = store.load().await.unwrap().expect("dispositivo");
+        assert!(dev.pn.is_some() && dev.lid.is_some());
+    }
+
+    #[test]
+    fn la_copia_dell_archivio_si_fa_una_volta_sola() {
+        let dir = std::env::temp_dir().join(format!("rondine-wa-copia-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        keep_old_db(&dir).unwrap();
+        assert!(!dir.join("prima-0.9").exists(), "senza archivio niente copia");
+        std::fs::write(dir.join("whatsapp.db"), "vecchio").unwrap();
+        std::fs::write(dir.join("whatsapp.db-wal"), "wal").unwrap();
+        keep_old_db(&dir).unwrap();
+        std::fs::write(dir.join("whatsapp.db"), "nuovo").unwrap();
+        keep_old_db(&dir).unwrap();
+        let read = |n: &str| std::fs::read_to_string(dir.join("prima-0.9").join(n)).unwrap();
+        assert_eq!((read("whatsapp.db").as_str(), read("whatsapp.db-wal").as_str()), ("vecchio", "wal"));
         std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
     fn reazioni_e_protocollo_non_sono_righe() {
-        let m = wa::Message {
-            reaction_message: MessageField::some(wa::message::ReactionMessage {
-                text: Some("👍".into()),
-                ..Default::default()
-            }),
-            ..Default::default()
-        };
+        let m = proto!(wa::Message {
+            reaction_message: MessageField::some(proto!(wa::message::ReactionMessage {
+                text: Some("👍".into()) })) });
         assert!(stored_from(&m, "ID4", false, "", "", 1).is_none());
     }
 }

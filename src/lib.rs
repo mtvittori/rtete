@@ -18,6 +18,7 @@ pub mod send;
 pub mod starred;
 pub mod sync;
 pub mod translate;
+pub mod updates;
 pub mod worker;
 
 /// Il backend Telegram (grammers), col nome breve di sempre.

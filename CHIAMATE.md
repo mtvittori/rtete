@@ -1,5 +1,23 @@
 # Chiamate e videochiamate: consegne per il prossimo agente
 
+## Aggiornamento del 27 dicembre 2026 (vale su quanto segue)
+
+- **WhatsApp:** whatsapp-rust 0.9.0. Le videochiamate partono e si accettano
+  come tali (prima: voce, poi webcam); in arrivo si sceglie «Rispondi» o
+  «Solo voce». Spegnere la webcam non spegne il video dell'altro. L'immagine
+  si raddrizza se l'altro gira il telefono; i fotogrammi portano l'ora di
+  ripresa; se se ne perde uno si chiede subito un fotogramma intero.
+- La 0.9 aggiorna il formato di `whatsapp.db`: al primo avvio se ne salva una
+  copia in `prima-0.9/`, accanto. Per tornare a un binario vecchio vanno
+  rimessi quei file (a Rondine chiusa). Migrazione provata su una copia
+  dell'archivio vero (test `archivio_vero_si_aggiorna`).
+- **Telegram:** ntgcalls 4.0.0-rc04, video dell'altro fino a 640 px (prima
+  320) e raddrizzato. `tgcall/prova_locale.py` fa chiamarsi due motori in
+  locale con microfono e webcam finti: audio e video passano nei due versi.
+- **Da provare dal vivo:** tutto il resto; nessuna chiamata vera fatta con
+  queste versioni. `calls.log` ora chiude ogni chiamata WhatsApp coi contatori.
+- Librerie nuove: Impostazioni → Librerie, oppure `misc/librerie.py`.
+
 ## Stato al 13 dicembre 2026
 
 Scritto, compilato, test passati, installato in `~/.local/bin`. **Nessuna

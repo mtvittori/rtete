@@ -42,6 +42,14 @@ misc/build.sh --release        # build completa per i rilasci
 misc/build.sh --help           # tutte le opzioni
 ```
 
+Le librerie di Telegram, WhatsApp e delle chiamate: Rondine guarda una volta
+al giorno se ne sono uscite di nuove e avvisa (Impostazioni → Librerie).
+
+```sh
+misc/librerie.py               # versioni in uso e ultime uscite
+misc/librerie.py --pull tg     # passa all'ultima (tg, wa, chiamate, tutte) e prova a compilare
+```
+
 Il binario finisce in `target/fast/rondine-gui`. Per solo controllare che
 compili, `cargo check` è ancora più rapido. Usa `release` per i rilasci.
 

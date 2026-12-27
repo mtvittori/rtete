@@ -207,7 +207,11 @@ pub enum Request {
         video: bool,
     },
     /// risponde alla chiamata in arrivo `id`
-    CallAccept { id: String },
+    CallAccept {
+        id: String,
+        /// anche con la mia webcam
+        video: bool,
+    },
     /// rifiuta la chiamata in arrivo `id`
     CallReject { id: String },
     /// chiude la chiamata in corso o in uscita

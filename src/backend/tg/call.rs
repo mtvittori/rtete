@@ -669,9 +669,11 @@ impl TgCalls {
                 };
                 let w = ev.get("w").and_then(Value::as_u64).unwrap_or(0) as u32;
                 let h = ev.get("h").and_then(Value::as_u64).unwrap_or(0) as u32;
+                // quarti di giro per raddrizzarlo (telefono in verticale)
+                let turn = ev.get("turn").and_then(Value::as_u64).unwrap_or(0) as u8;
                 if let Some(px) = ev.get("i420").and_then(Value::as_str).and_then(|s| B64.decode(s).ok()) {
                     // la conversione non blocca la lettura degli eventi
-                    let _ = tokio::task::spawn_blocking(move || crate::call_video::put_i420(slot, w, h, &px)).await;
+                    let _ = tokio::task::spawn_blocking(move || crate::call_video::put_i420(slot, w, h, &px, turn)).await;
                 }
             }
             "exit" => {

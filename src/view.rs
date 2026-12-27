@@ -1416,30 +1416,16 @@ pub fn history_lines(app: &App, width: usize) -> Vec<HistoryLine> {
             model::RowKind::Sticker {
                 media,
                 emoji,
-                animated,
+                ..
             } => {
+                // quelli animati qui stanno fermi sul primo fotogramma
                 lines.push(HistoryLine {
-                    text: format!(
-                        "{label}sticker {emoji}{}",
-                        if *animated {
-                            tr(" (tgs animato, non renderizzato)")
-                        } else {
-                            ""
-                        }
-                    ),
-                    color: if *animated {
-                        WARNING
-                    } else {
-                        ACCENT
-                    },
-                    sticker: !*animated,
-                    animated: *animated,
+                    text: format!("{label}sticker {emoji}"),
+                    color: ACCENT,
+                    sticker: true,
+                    animated: false,
                     sticker_media: Some(media.clone()),
-                    rows: if *animated {
-                        1
-                    } else {
-                        band_rows(false) + 1
-                    },
+                    rows: band_rows(false) + 1,
                     frac: 50,
                     id: row.id,
                     links: Vec::new(),

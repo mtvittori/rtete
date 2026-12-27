@@ -136,13 +136,7 @@ pub async fn download_avatar(client: &Client, peer: ChatRef, photo_id: i64) -> R
             },
         ),
     };
-    // scarica in un temporaneo: un file a metà non deve sembrare in cache
-    let part = dest.with_extension("part");
-    client
-        .download_media(&photo, &part)
-        .await
-        .map_err(|e| e.to_string())?;
-    std::fs::rename(&part, &dest).map_err(|e| e.to_string())?;
+    fetch_to(client, &photo, &dest).await?;
     Ok(dest)
 }
 
@@ -488,6 +482,63 @@ pub fn drop_connections() {
     }
 }
 
+/// Sessione e connessioni in uso, per `renew_dc`. Le prepara `connect`.
+type Pool = (Arc<SqliteSession>, grammers_client::sender::SenderPoolHandle);
+static POOL: std::sync::Mutex<Option<Pool>> = std::sync::Mutex::new(None);
+
+/// Il data center non riconosce più la chiave salvata: succede a quelli
+/// secondari (dove stanno molti sticker e foto) dopo un nuovo accesso.
+/// grammers rimedia da solo ad AUTH_KEY_UNREGISTERED, non a questo.
+fn revoked(e: &InvocationError) -> bool {
+    matches!(e, InvocationError::Rpc(r) if matches!(r.name.as_str(), "SESSION_REVOKED" | "SESSION_EXPIRED" | "AUTH_KEY_INVALID"))
+}
+
+/// Quali chiavi rifare: quella di `dc`, o se non si sa (foto profilo) tutte
+/// quelle salvate. Mai quella di casa: è l'accesso dell'utente.
+fn dcs_to_renew(dc: Option<i32>, home: i32, saved: impl Fn(i32) -> bool) -> Vec<i32> {
+    match dc {
+        Some(dc) => vec![dc],
+        None => (1..=5).filter(|&d| saved(d)).collect(),
+    }
+    .into_iter()
+    .filter(|&d| d != home)
+    .collect()
+}
+
+/// Rifà la chiave di un data center secondario e la fa autorizzare da
+/// quello di casa. Più download falliti insieme la rifanno una volta sola.
+async fn renew_dc(client: &Client, dc: Option<i32>) -> Result<(), String> {
+    use grammers_client::session::Session;
+    use std::collections::HashMap;
+    use std::time::{Duration, Instant};
+    static DONE: tokio::sync::Mutex<Option<HashMap<i32, Instant>>> = tokio::sync::Mutex::const_new(None);
+    let mut done = DONE.lock().await;
+    let done = done.get_or_insert_with(HashMap::new);
+    let (session, pool) = POOL.lock().ok().and_then(|g| g.clone()).ok_or("sessione non pronta")?;
+    let home = session.home_dc_id().map_err(|e| e.to_string())?;
+    let saved = |d| session.dc_option(d).ok().flatten().is_some_and(|o| o.auth_key.is_some());
+    for dc in dcs_to_renew(dc, home, saved) {
+        if done.get(&dc).is_some_and(|t| t.elapsed() < Duration::from_secs(60)) {
+            continue;
+        }
+        done.insert(dc, Instant::now());
+        let mut opt = session.dc_option(dc).map_err(|e| e.to_string())?.ok_or("data center sconosciuto")?;
+        opt.auth_key = None;
+        session.set_dc_option(&opt).await.map_err(|e| e.to_string())?;
+        pool.disconnect_from_dc(dc);
+        let tl::enums::auth::ExportedAuthorization::Authorization(auth) = client
+            .invoke(&tl::functions::auth::ExportAuthorization { dc_id: dc })
+            .await
+            .map_err(|e| format!("rinnovo dc {dc}: {e}"))?;
+        client
+            .invoke_in_dc(dc, &tl::functions::auth::ImportAuthorization { id: auth.id, bytes: auth.bytes })
+            .await
+            .map_err(|e| format!("rinnovo dc {dc}: {e}"))?;
+        crate::worker::media_log(&format!("rinnovata la chiave del data center {dc}"));
+    }
+    Ok(())
+}
+
 /// Connect the backend: sqlite session + runner task + client handle.
 /// Returns the updates receiver (to give to `client.stream_updates`).
 pub async fn connect(
@@ -530,6 +581,9 @@ pub async fn connect(
         *g = Some(Box::new(move || (1..=5).for_each(|dc| {
             thin.disconnect_from_dc(dc);
         })));
+    }
+    if let Ok(mut g) = POOL.lock() {
+        *g = Some((Arc::clone(&session), handle.thin.clone()));
     }
     let client = Client::new(handle);
     Ok((session, client, updates))
@@ -1783,18 +1837,60 @@ pub async fn download_media_to(
             .unwrap_or_else(|| PathBuf::from(".")),
     )
     .map_err(|e| e.to_string())?;
-    client
-        .download_media(media, dest.clone())
-        .await
-        .map_err(|e| e.to_string())
+    let mut res = client.download_media(media, dest.clone()).await;
+    if res.as_ref().is_err_and(revoked) {
+        renew_dc(client, grammers_client::media::Downloadable::dc_id(media)).await?;
+        res = client.download_media(media, dest.clone()).await;
+    }
+    res.map_err(|e| e.to_string())
 }
 
 /// Scarica in un file provvisorio e poi lo rinomina: chiudendo l'app a metà
 /// non resta in cache un'immagine tronca.
+///
+/// Non usa `download_media`: quella torna prima che i byte siano sul disco
+/// (il file tokio si chiude senza flush) e uno sticker, piccolo, risultava
+/// ancora vuoto.
 async fn fetch_to<D: grammers_client::media::Downloadable>(client: &Client, what: &D, dest: &Path) -> Result<(), String> {
+    let mut res = fetch_bytes(client, what).await;
+    if res.as_ref().is_err_and(revoked) {
+        renew_dc(client, what.dc_id()).await?;
+        res = fetch_bytes(client, what).await;
+    }
+    let data = res.map_err(|e| format!("download (dc {:?}): {e}", what.dc_id()))?;
+    // vuoto = non arrivato: in cache sembrerebbe a posto per sempre
+    if data.is_empty() {
+        return Err(format!("download (dc {:?}, {:?} byte): file vuoto", what.dc_id(), what.size()));
+    }
     let part = dest.with_extension("part");
-    client.download_media(what, &part).await.map_err(|e| format!("download: {e}"))?;
-    std::fs::rename(&part, dest).map_err(|e| format!("cache: {e}"))
+    tokio::fs::write(&part, data).await.map_err(|e| format!("cache: {e}"))?;
+    tokio::fs::rename(&part, dest).await.map_err(|e| format!("cache: {e}"))
+}
+
+async fn fetch_bytes<D: grammers_client::media::Downloadable>(client: &Client, what: &D) -> Result<Vec<u8>, InvocationError> {
+    let mut data = Vec::new();
+    let mut parts = client.iter_download(what);
+    while let Some(chunk) = parts.next().await? {
+        data.extend(chunk);
+    }
+    Ok(data)
+}
+
+/// Lo stesso sticker ripreso dal suo set, con un riferimento fresco: quello
+/// arrivato col messaggio può non valere più.
+async fn sticker_from_set(client: &Client, st: &grammers_client::media::Sticker) -> Result<Media, String> {
+    let set = client
+        .invoke(&tl::functions::messages::GetStickerSet { stickerset: st.raw_attrs.stickerset.clone(), hash: 0 })
+        .await
+        .map_err(|e| format!("set: {e}"))?;
+    let docs = match set {
+        tl::enums::messages::StickerSet::Set(full) => full.documents,
+        tl::enums::messages::StickerSet::NotModified => Vec::new(),
+    };
+    docs.into_iter()
+        .filter_map(media_from_doc)
+        .find(|m| media_id(m) == st.document.id())
+        .ok_or_else(|| "set: lo sticker non c'è più".into())
 }
 
 /// Scarica l'originale nella cache (se assente) e ne restituisce il
@@ -1839,7 +1935,11 @@ pub async fn fetch_raw(client: &Client, media: &MediaRef) -> Result<PathBuf, Str
     if !raw_path.exists() {
         ensure_private_dir(&crate::paths::media_dir())
             .map_err(|e| format!("cache dir: {e}"))?;
-        fetch_to(client, inner, &raw_path).await?;
+        if let Err(e) = fetch_to(client, inner, &raw_path).await {
+            let Media::Sticker(st) = inner else { return Err(e) };
+            let fresh = sticker_from_set(client, st).await.map_err(|e2| format!("{e}; {e2}"))?;
+            fetch_to(client, &fresh, &raw_path).await.map_err(|e2| format!("{e}; dal set: {e2}"))?;
+        }
     }
     Ok(raw_path)
 }
@@ -1964,6 +2064,14 @@ mod tests {
     use super::*;
 
     // ---------- tipi neutri ----------
+    #[test]
+    fn la_chiave_di_casa_non_si_rifa() {
+        let saved = |d: i32| d != 3;
+        assert_eq!(dcs_to_renew(Some(2), 4, saved), [2]);
+        assert!(dcs_to_renew(Some(4), 4, saved).is_empty());
+        assert_eq!(dcs_to_renew(None, 4, saved), [1, 2, 5]);
+    }
+
     #[test]
     fn chat_id_andata_e_ritorno() {
         for pid in [

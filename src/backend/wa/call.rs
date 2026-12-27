@@ -1,4 +1,4 @@
-//! Chiamate vocali 1:1 su WhatsApp tramite `whatsapp-rust` (VoIP MLOW PCM).
+//! Chiamate e videochiamate 1:1 su WhatsApp tramite `whatsapp-rust` (VoIP MLOW PCM).
 //!
 //! Tiene lo stato delle offerte in arrivo (`ringing`) e della chiamata attiva
 //! o in uscita (`active`), collega i canali PCM locali (`CallAudio`) al motore
@@ -10,7 +10,9 @@ use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use tokio::sync::mpsc;
 use whatsapp_rust::prelude::*;
-use whatsapp_rust::voip::{CallEvent as WaCallEvent, CallHandle, VideoFrame, VideoUpgradeToken};
+use whatsapp_rust::voip::{
+    CallEvent as WaCallEvent, CallHandle, KeyframeUrgency, TimedVideoFrame, VideoFrame, VideoSource, VideoUpgradeToken,
+};
 use whatsapp_rust::wacore::types::call::VideoState;
 use whatsapp_rust::wacore::types::call::{
     CallAction, CallEndedElsewhere, ElsewhereOutcome, IncomingCall, MissedCall,
@@ -18,14 +20,14 @@ use whatsapp_rust::wacore::types::call::{
 
 use super::store::{chat_id_of, Store, STATUS_JID};
 use crate::call_audio::CallAudio;
-use crate::call_video::{Camera, Decoder, Slot, REMOTE_SIDE};
+use crate::call_video::{Camera, Decoder, Shot, Slot, REMOTE_SIDE};
 use crate::i18n::tr;
 use crate::model::{CallEvent, ChatRef};
 use crate::send::Response;
 
 /// Riferimento debole al gestore chiamate attivo, per chiudere pulitamente
 /// un'eventuale chiamata aperta quando Rondine termina.
-static ACTIVE_MGR: OnceLock<Mutex<Option<(Weak<WaCalls>, Weak<Client>)>>> = OnceLock::new();
+static ACTIVE_MGR: OnceLock<Mutex<Option<Weak<WaCalls>>>> = OnceLock::new();
 
 struct ActiveCall {
     id: String,
@@ -40,17 +42,80 @@ struct ActiveCall {
     video_token: Option<VideoUpgradeToken>,
 }
 
-/// Le parti del video acceso: dropparle spegne webcam e decodifica.
+/// Le parti del video: dropparle spegne webcam e decodifica.
 struct VideoParts {
-    _camera: Camera,
+    /// `None`: ho spento la mia webcam, l'altro si continua a vedere
+    camera: Option<Camera>,
     _decoder: Decoder,
-    bridge: tokio::task::JoinHandle<()>,
+    /// la chiamata, per chiedere un fotogramma intero quando se ne perde uno
+    /// (si conosce solo a chiamata partita)
+    handle: Arc<OnceLock<CallHandle>>,
+    bridges: [tokio::task::JoinHandle<()>; 2],
 }
 
 impl Drop for VideoParts {
     fn drop(&mut self) {
-        self.bridge.abort();
+        self.bridges.iter().for_each(|b| b.abort());
     }
+}
+
+/// La mia webcam come la vuole la libreria: fotogrammi con l'ora di ripresa.
+struct CamSource(async_channel::Receiver<TimedVideoFrame>);
+
+impl VideoSource for CamSource {
+    fn frames(&self) -> async_channel::Receiver<Vec<u8>> {
+        // non usato: valgono quelli con l'ora
+        async_channel::bounded(1).1
+    }
+    fn timed_frames(&self) -> Option<async_channel::Receiver<TimedVideoFrame>> {
+        Some(self.0.clone())
+    }
+}
+
+/// Quarti di giro in senso orario per raddrizzare un fotogramma: WhatsApp
+/// conta quelli già fatti dal telefono, nello stesso verso.
+fn upright(orientation: u8) -> u8 {
+    (4 - (orientation & 3)) & 3
+}
+
+/// Accende webcam e decodifica e prepara i due capi per la libreria.
+fn open_video() -> Result<(VideoParts, CamSource, async_channel::Sender<VideoFrame>), String> {
+    let (camera, shots) = Camera::start(true)?;
+    let decoder = Decoder::start(Slot::Remote, REMOTE_SIDE)?;
+    let (src_tx, src_rx) = async_channel::bounded::<TimedVideoFrame>(2);
+    let out = tokio::spawn(async move {
+        let mut first = None;
+        while let Ok(Shot { data, at }) = shots.recv().await {
+            // l'orologio RTP del video: 90 kHz dalla prima ripresa
+            let t0 = *first.get_or_insert(at);
+            let ticks = (at.duration_since(t0).as_micros() * 90 / 1000) as u32;
+            if src_tx.send(TimedVideoFrame::builder().data(data).timestamp(ticks).build()).await.is_err() {
+                break;
+            }
+        }
+    });
+    let (sink_tx, sink_rx) = async_channel::bounded::<VideoFrame>(8);
+    let handle: Arc<OnceLock<CallHandle>> = Arc::default();
+    let (input, turn, call) = (decoder.input.clone(), Arc::clone(&decoder.turn), Arc::clone(&handle));
+    let incoming = tokio::spawn(async move {
+        // il decoder parte solo da un fotogramma intero; se resta indietro
+        // meglio saltare e richiederne uno che accumulare ritardo
+        let mut wait_key = true;
+        while let Ok(f) = sink_rx.recv().await {
+            turn.store(upright(f.orientation), Ordering::Relaxed);
+            wait_key &= !f.keyframe;
+            if !wait_key {
+                wait_key = input.try_send(f.data).is_err();
+            }
+            if wait_key {
+                if let Some(h) = call.get() {
+                    h.request_peer_keyframe(KeyframeUrgency::Immediate);
+                }
+            }
+        }
+    });
+    let parts = VideoParts { camera: Some(camera), _decoder: decoder, handle, bridges: [out, incoming] };
+    Ok((parts, CamSource(src_rx), sink_tx))
 }
 
 struct StartingGuard<'a>(&'a AtomicBool);
@@ -80,10 +145,10 @@ impl WaCalls {
     }
 
     /// Registra questa istanza per la chiusura pulita all'uscita dell'app.
-    pub fn register_shutdown(self: &Arc<Self>, client: &Arc<Client>) {
+    pub fn register_shutdown(self: &Arc<Self>) {
         let slot = ACTIVE_MGR.get_or_init(|| Mutex::new(None));
         if let Ok(mut g) = slot.lock() {
-            *g = Some((Arc::downgrade(self), Arc::downgrade(client)));
+            *g = Some(Arc::downgrade(self));
         }
     }
 
@@ -91,13 +156,16 @@ impl WaCalls {
         let _ = self.out.send(Response::Call(ev));
     }
 
-    /// Avvia una chiamata vocale 1:1 in uscita verso `jid_s`.
+    /// Avvia una chiamata 1:1 in uscita verso `jid_s`. Con `video` è una
+    /// videochiamata vera (il telefono squilla come tale); senza webcam
+    /// diventa una chiamata a voce, e si dice.
     pub async fn start_call(
         self: &Arc<Self>,
         client: &Arc<Client>,
         jid_s: &str,
         peer_ref: ChatRef,
         peer_name: String,
+        video: bool,
     ) {
         if jid_s == STATUS_JID || jid_s.ends_with("@g.us") {
             self.emit(CallEvent::Error(tr("le chiamate di gruppo non sono ancora supportate").into()));
@@ -126,8 +194,15 @@ impl WaCalls {
             }
         };
         let spk = audio.spk_tx.clone();
-        crate::call_audio::call_log("wa: chiamata in uscita");
-        let handle = match client.voip().call(&jid).audio(audio.mic_rx, audio.spk_tx).start().await {
+        let video = if video { self.try_video() } else { None };
+        crate::call_audio::call_log(if video.is_some() { "wa: videochiamata in uscita" } else { "wa: chiamata in uscita" });
+        let voip = client.voip();
+        let call = voip.call(&jid).audio(audio.mic_rx, audio.spk_tx);
+        let (started, parts) = match video {
+            Some((parts, src, sink)) => (call.video(src, sink).start().await, Some(parts)),
+            None => (call.start().await, None),
+        };
+        let handle = match started {
             Ok(h) => h,
             Err(e) => {
                 drop(audio.guard);
@@ -136,6 +211,10 @@ impl WaCalls {
             }
         };
         let id = handle.call_id().to_string();
+        let video_on = parts.is_some();
+        if let Some(p) = &parts {
+            let _ = p.handle.set(handle.clone());
+        }
         {
             let mut g = self.active.lock().unwrap_or_else(|e| e.into_inner());
             *g = Some(ActiveCall {
@@ -143,7 +222,7 @@ impl WaCalls {
                 handle: handle.clone(),
                 _audio: audio.guard,
                 end_reason: None,
-                video: None,
+                video: parts,
                 video_token: None,
             });
         }
@@ -153,11 +232,21 @@ impl WaCalls {
             peer_ref,
             peer_name,
         });
+        if video_on {
+            self.emit(CallEvent::Video { id: id.clone(), on: true });
+        }
         self.spawn_watcher(id, handle, spk);
     }
 
-    /// Accetta una chiamata in arrivo ancora in squillo.
-    pub async fn accept_call(self: &Arc<Self>, client: &Arc<Client>, call_id: &str) {
+    /// Webcam e decodifica, o `None` (con l'avviso) se non partono: la
+    /// chiamata si fa lo stesso, a voce.
+    fn try_video(&self) -> Option<(VideoParts, CamSource, async_channel::Sender<VideoFrame>)> {
+        open_video().map_err(|e| self.emit(CallEvent::Error(e))).ok()
+    }
+
+    /// Accetta una chiamata in arrivo ancora in squillo; con `video` anche
+    /// con la mia webcam, se è una videochiamata.
+    pub async fn accept_call(self: &Arc<Self>, client: &Arc<Client>, call_id: &str, video: bool) {
         if self.active.lock().unwrap_or_else(|e| e.into_inner()).is_some() {
             self.emit(CallEvent::Error(tr("c'è già una chiamata in corso").into()));
             return;
@@ -186,8 +275,16 @@ impl WaCalls {
             }
         };
         let spk = audio.spk_tx.clone();
-        crate::call_audio::call_log("wa: chiamata accettata");
-        let handle = match client.voip().accept(&incoming).audio(audio.mic_rx, audio.spk_tx).start().await {
+        let offered = matches!(incoming.action, CallAction::Offer { is_video: true, .. });
+        let video = if video && offered { self.try_video() } else { None };
+        crate::call_audio::call_log(if video.is_some() { "wa: videochiamata accettata" } else { "wa: chiamata accettata" });
+        let voip = client.voip();
+        let call = voip.accept(&incoming).audio(audio.mic_rx, audio.spk_tx);
+        let (started, parts) = match video {
+            Some((parts, src, sink)) => (call.video(src, sink).start().await, Some(parts)),
+            None => (call.start().await, None),
+        };
+        let handle = match started {
             Ok(h) => h,
             Err(e) => {
                 drop(audio.guard);
@@ -196,6 +293,10 @@ impl WaCalls {
             }
         };
         let id = handle.call_id().to_string();
+        let video_on = parts.is_some();
+        if let Some(p) = &parts {
+            let _ = p.handle.set(handle.clone());
+        }
         {
             let mut g = self.active.lock().unwrap_or_else(|e| e.into_inner());
             *g = Some(ActiveCall {
@@ -203,11 +304,14 @@ impl WaCalls {
                 handle: handle.clone(),
                 _audio: audio.guard,
                 end_reason: None,
-                video: None,
+                video: parts,
                 video_token: None,
             });
         }
         self.emit(CallEvent::Active { id: id.clone() });
+        if video_on {
+            self.emit(CallEvent::Video { id: id.clone(), on: true });
+        }
         self.spawn_watcher(id, handle, spk);
     }
 
@@ -227,7 +331,7 @@ impl WaCalls {
     }
 
     /// Chiude la chiamata attiva o in uscita, inviando `<terminate>` al peer.
-    pub async fn hangup(&self, client: &Arc<Client>) {
+    pub async fn hangup(&self) {
         let active = {
             let mut g = self.active.lock().unwrap_or_else(|e| e.into_inner());
             g.take()
@@ -235,12 +339,10 @@ impl WaCalls {
         let Some(call) = active else { return };
         let id = call.id;
         let handle = call.handle;
-        // spegne subito microfono e altoparlante prima della rete
+        // spegne subito microfono, altoparlante e webcam prima della rete
         drop(call._audio);
-        let peer = handle.peer_jid();
-        let creator = handle.call_creator().clone();
-        let _ = client.voip().terminate(handle.call_id(), &peer, &creator).await;
-        handle.hangup().await;
+        drop(call.video);
+        let _ = handle.terminate().await;
         self.emit(CallEvent::Ended {
             id,
             reason: tr("Chiamata terminata").into(),
@@ -253,14 +355,19 @@ impl WaCalls {
         let (id, handle, token, has) = {
             let g = self.active.lock().unwrap_or_else(|e| e.into_inner());
             let Some(c) = g.as_ref() else { return };
-            (c.id.clone(), c.handle.clone(), c.video_token, c.video.is_some())
+            (c.id.clone(), c.handle.clone(), c.video_token.clone(), c.video.as_ref().is_some_and(|v| v.camera.is_some()))
         };
         if !on {
             if has {
+                // si spegne solo la mia webcam: l'altro si continua a vedere
+                let cam = self
+                    .active
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .as_mut()
+                    .and_then(|c| c.video.as_mut()?.camera.take());
+                drop(cam);
                 let _ = handle.stop_video().await;
-                if let Some(c) = self.active.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
-                    c.video = None;
-                }
             }
             self.emit(CallEvent::Video { id, on: false });
             return;
@@ -268,53 +375,41 @@ impl WaCalls {
         if has {
             return;
         }
-        let (camera, cam_rx) = match Camera::start(true) {
-            Ok(c) => c,
-            Err(e) => {
-                self.emit(CallEvent::Error(e));
-                return;
-            }
-        };
-        let decoder = match Decoder::start(Slot::Remote, REMOTE_SIDE) {
-            Ok(d) => d,
-            Err(e) => {
-                self.emit(CallEvent::Error(e));
-                return;
-            }
-        };
-        let (sink_tx, sink_rx) = async_channel::bounded::<VideoFrame>(8);
-        let input = decoder.input.clone();
-        let bridge = tokio::spawn(async move {
-            while let Ok(f) = sink_rx.recv().await {
-                // decodifica indietro: meglio saltare che accumulare ritardo
-                let _ = input.try_send(f.data);
-            }
-        });
+        // quel che resta del video di prima (la decodifica) si rifà da capo
+        let old = self.active.lock().unwrap_or_else(|e| e.into_inner()).as_mut().and_then(|c| c.video.take());
+        drop(old);
+        let Some((parts, src, sink)) = self.try_video() else { return };
+        let _ = parts.handle.set(handle.clone());
+        // l'altro ha già il video acceso: basta riaggiungere il mio, senza
+        // richiederglielo
+        let peer_on = handle.video_states().is_some_and(|(_, peer)| matches!(peer, VideoState::Enabled | VideoState::Paused));
         let res = match token {
-            Some(t) => handle.accept_video(t, cam_rx, sink_tx).await,
-            None => handle.start_video(cam_rx, sink_tx).await,
+            Some(t) => handle.accept_video(t, src, sink).await,
+            None if peer_on => handle.resume_video(src, sink).await,
+            None => handle.start_video(src, sink).await,
         };
         match res {
             Ok(()) => {
                 if let Some(c) = self.active.lock().unwrap_or_else(|e| e.into_inner()).as_mut().filter(|c| c.id == id) {
                     c.video_token = None;
-                    c.video = Some(VideoParts { _camera: camera, _decoder: decoder, bridge });
+                    c.video = Some(parts);
                 }
                 self.emit(CallEvent::Video { id, on: true });
             }
-            Err(e) => {
-                bridge.abort();
-                self.emit(CallEvent::Error(e.to_string()));
-            }
+            Err(e) => self.emit(CallEvent::Error(e.to_string())),
         }
     }
 
     /// Silenzia o riattiva il microfono della chiamata attiva.
-    pub fn set_muted(&self, muted: bool) {
-        let g = self.active.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some(call) = g.as_ref() {
-            call.handle.set_muted(muted);
-            self.emit(CallEvent::Muted { id: call.id.clone(), muted });
+    pub async fn set_muted(&self, muted: bool) {
+        let call = {
+            let g = self.active.lock().unwrap_or_else(|e| e.into_inner());
+            g.as_ref().map(|c| (c.id.clone(), c.handle.clone()))
+        };
+        let Some((id, handle)) = call else { return };
+        match handle.set_muted(muted).await {
+            Ok(()) => self.emit(CallEvent::Muted { id, muted }),
+            Err(e) => self.emit(CallEvent::Error(e.to_string())),
         }
     }
 
@@ -429,7 +524,10 @@ impl WaCalls {
     fn spawn_watcher(self: &Arc<Self>, id: String, handle: CallHandle, spk: async_channel::Sender<Vec<i16>>) {
         let mgr = Arc::clone(self);
         tokio::spawn(async move {
-            let events = handle.events();
+            let mut events = handle.take_events();
+            // contatori della chiamata: gli ultimi vanno nel registro
+            let mut every = tokio::time::interval(std::time::Duration::from_secs(5));
+            let mut stats = String::new();
             let mut diag_reason: Option<String> = None;
             // l'audio che l'altro manda in Opus standard (le app ufficiali lo
             // fanno spesso): il motore PCM non lo decodifica, lo facciamo noi
@@ -438,9 +536,15 @@ impl WaCalls {
             loop {
                 tokio::select! {
                     _ = handle.wait_ended() => break,
-                    ev = events.recv() => {
-                        let Ok(ev) = ev else { continue };
-                        if !matches!(ev, WaCallEvent::ForeignAudio(_)) {
+                    _ = every.tick() => stats = format!("{:?}", handle.media_stats()),
+                    ev = async { events.as_mut().expect("controllato").recv().await }, if events.is_some() => {
+                        let Ok(ev) = ev else {
+                            // niente più eventi: si aspetta solo la fine
+                            events = None;
+                            continue;
+                        };
+                        // audio e rapporti RTCP arrivano di continuo
+                        if !matches!(ev, WaCallEvent::ForeignAudio(_) | WaCallEvent::RtcpReceived { .. }) {
                             crate::call_audio::call_log(&format!("wa: {}", short_event(&ev)));
                         }
                         match ev {
@@ -466,7 +570,7 @@ impl WaCalls {
                             WaCallEvent::AudioFormatMismatch { .. } => {
                                 diag_reason = Some(tr("Formato audio non compatibile").into());
                             }
-                            WaCallEvent::VideoStateChanged { state, upgrade_token, .. } => {
+                            WaCallEvent::PeerVideoStateChanged { state, upgrade_token, .. } => {
                                 mgr.on_video_state(&id, state, upgrade_token);
                             }
                             _ => {}
@@ -477,6 +581,7 @@ impl WaCalls {
             crate::call_audio::call_log(&format!(
                 "wa: fine chiamata, audio Opus decodificato {foreign_ok}, errori {foreign_err}"
             ));
+            crate::call_audio::call_log(&format!("wa: contatori {stats}"));
             // Se hangup() l'ha già rimossa, non mandiamo un secondo Ended
             let removed = {
                 let mut g = mgr.active.lock().unwrap_or_else(|e| e.into_inner());
@@ -488,6 +593,7 @@ impl WaCalls {
             };
             if let Some(call) = removed {
                 drop(call._audio);
+                drop(call.video);
                 let reason = call
                     .end_reason
                     .or(diag_reason)
@@ -505,7 +611,7 @@ impl WaCalls {
             VideoState::UpgradeRequest | VideoState::UpgradeRequestV2 => {
                 let asked = {
                     let mut g = self.active.lock().unwrap_or_else(|e| e.into_inner());
-                    match g.as_mut().filter(|c| c.id == id && c.video.is_none()) {
+                    match g.as_mut().filter(|c| c.id == id && c.video.as_ref().is_none_or(|v| v.camera.is_none())) {
                         Some(c) if token.is_some() => {
                             c.video_token = token;
                             true
@@ -537,12 +643,9 @@ impl WaCalls {
 
 /// Chiude un'eventuale chiamata WhatsApp attiva (usata all'uscita da Rondine).
 pub async fn hangup_active() {
-    let pair = ACTIVE_MGR
-        .get()
-        .and_then(|m| m.lock().ok())
-        .and_then(|g| g.as_ref().and_then(|(w, c)| Some((w.upgrade()?, c.upgrade()?))));
-    if let Some((mgr, client)) = pair {
-        mgr.hangup(&client).await;
+    let mgr = ACTIVE_MGR.get().and_then(|m| m.lock().ok()).and_then(|g| g.as_ref()?.upgrade());
+    if let Some(mgr) = mgr {
+        mgr.hangup().await;
     }
 }
 
@@ -613,5 +716,11 @@ mod opus_tests {
             }
         }
         assert!(loud >= 3, "l'audio decodificato deve sentirsi");
+    }
+
+    #[test]
+    fn telefono_girato_si_raddrizza() {
+        // 1 = girato di un quarto in senso orario: servono gli altri tre
+        assert_eq!([0, 1, 2, 3, 5].map(super::upright), [0, 3, 2, 1, 3]);
     }
 }

@@ -79,7 +79,8 @@ impl MediaPrefs {
     /// l'anteprima di questa riga parte da sola?
     pub fn auto(&self, kind: &model::RowKind) -> bool {
         match kind {
-            model::RowKind::Sticker { animated, .. } => !animated,
+            // pesano poche decine di kB, anche quelli animati
+            model::RowKind::Sticker { .. } => true,
             model::RowKind::Photo { .. } => self.photos,
             model::RowKind::Video { gif: true, .. } => self.photos,
             model::RowKind::Video { .. } => self.video_thumbs,
@@ -953,7 +954,7 @@ impl App {
     pub fn refresh_preview_queue(&mut self, req: &mpsc::UnboundedSender<Request>) {
         let mut medias: Vec<MediaRef> = Vec::new();
         if let Some(ring) = self.open_history() {
-            // tgs/webm non convertibili; foto e video secondo le preferenze
+            // foto e video secondo le preferenze
             let prefs = self.media_prefs;
             medias.extend(
                 ring.iter()
@@ -962,10 +963,12 @@ impl App {
             );
         }
         if self.show_sticker && self.set_level {
+            // prima quelli del pannello aperto, tutti: un tetto sull'insieme
+            // lasciava senza immagine i set lunghi (o interi, se la chat
+            // aveva già molte foto)
             if let Some(docs) = self.open_set.and_then(|id| self.set_docs.get(&id)).cloned() {
-                medias.extend(docs);
+                medias.splice(0..0, docs);
             }
-            medias.truncate(24);
         }
         self.ensure_previews(req, medias.iter());
     }
