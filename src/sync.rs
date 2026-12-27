@@ -215,10 +215,10 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
             // riletta da sola e niente di nuovo: né letture da mandare né
             // segno «da leggere» da togliere (può averlo messo l'utente)
             let unread = app.current_chat().is_some_and(|c| c.unread > 0);
+            if is_open && !refresh {
+                app.status = String::new();
+            }
             if is_open && !app.away && (!refresh || news || unread) {
-                if !refresh {
-                    app.status = String::new();
-                }
                 // la storia è arrivata e la chat è a fuoco: il badge
                 // unread della barra sparisce, e anche il segno «da leggere»
                 for d in app.contacts.iter_mut() {
@@ -234,6 +234,8 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
                 if let Some(chat) = app.current_chat() {
                     mark_read(req, chat.peer_ref);
                 }
+            }
+            if is_open {
                 let prefs = app.media_prefs;
                 let medias: Vec<MediaRef> = app
                     .histories
@@ -670,7 +672,13 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
                     .and_then(|s| app.contacts.iter().position(|c| model::same_peer(c.peer_id, s)))
                     .unwrap_or(0);
             }
-            Err(err) => app.status = trf!("lista chat: {}", err),
+            Err(err) => {
+                // il worker ha già ritentato: la testata non resta appesa
+                if app.net == crate::send::Net::Updating {
+                    app.net = crate::send::Net::Online;
+                }
+                app.status = trf!("lista chat: {}", err);
+            }
         },
         Response::Call(ev) => handle_call(app, ev),
         Response::Privacy(res) => match res {
@@ -845,6 +853,44 @@ mod list_tests {
             comments: None,
         };
         Live::NewMessage { chat, row, dialog: None }
+    }
+
+    /// Finestra dietro: il messaggio si vede ma resta da leggere finché non
+    /// si torna; davanti, è letto subito.
+    #[test]
+    fn letto_solo_con_la_finestra_davanti() {
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        let chat = ChatId(5);
+        let Live::NewMessage { row, .. } = message(chat) else { unreachable!() };
+        let dialog = model::DialogInfo {
+            name: "Anna".into(),
+            peer_ref: model::ChatRef { id: chat, auth: 0 },
+            peer_id: chat,
+            is_group: false,
+            unread: 0,
+            pinned: false,
+            last: Some(model::LastMsg::from_row(&row)),
+            read_out: 0,
+            photo_id: None,
+            seen: model::Seen::Unknown,
+            broadcast: false,
+            contact: false,
+            bot: false,
+            mute_set: false,
+            muted: false,
+            archived: false,
+            unread_mark: false,
+        };
+        let mut app = App { contacts: vec![dialog], open: Some(chat), away: true, ..App::default() };
+        handle_live(&mut app, message(chat), &tx);
+        assert_eq!((app.contacts[0].unread, app.histories[&chat].len()), (1, 1));
+        assert!(rx.try_recv().is_err(), "nessuna lettura mandata");
+        app.away = false;
+        app.read_open(&tx);
+        assert_eq!(app.contacts[0].unread, 0);
+        assert!(matches!(rx.try_recv(), Ok(Request::MarkRead(_))));
+        app.read_open(&tx);
+        assert!(rx.try_recv().is_err(), "una volta sola");
     }
 
     /// Il gruppo dei commenti di un canale scrive di continuo: non entra in

@@ -1381,7 +1381,24 @@ fn unigram_chat_item<'a>(g: &Gui, app: &App, d: &model::DialogInfo, env: Env) ->
             (ic, clean.to_string(), muted)
         }
     };
+    // un messaggio a metà passa davanti all'ultimo della chat (quella aperta
+    // nell'altro ambiente lo ha ancora nel suo campo di scrittura)
+    let draft = if open || app.typing_in(d.peer_id).is_some() {
+        None
+    } else if app.open == Some(d.peer_id) {
+        Some(app.compose.as_str()).filter(|_| app.editing.is_none())
+    } else {
+        app.drafts.get(&d.peer_id).map(|x| x.text.as_str())
+    };
+    let draft = draft.map(str::trim).filter(|t| !t.is_empty());
     let mut bottom = Row::new().spacing(5).align_y(Center);
+    let (preview_icon, preview_text, preview_max) = match draft {
+        Some(t) => {
+            bottom = bottom.push(text(tr("Bozza:")).size(style::fs(UNIGRAM_PREVIEW_PX)).color(p.danger));
+            (None, t.to_string(), preview_max.saturating_sub(7))
+        }
+        None => (preview_icon, preview_text, preview_max),
+    };
     if let Some(ic) = preview_icon {
         bottom = bottom.push(icon(ic, color, 13.0));
     }
@@ -1656,6 +1673,9 @@ fn chat(g: &Gui) -> Element<'_, Msg> {
     body = body.push(banners(app));
     // gli stati si guardano soltanto
     if chat.peer_id != model::WA_STATUS {
+        if let Some(pop) = g.emoji_pop.as_ref().filter(|_| g.rec.is_none()) {
+            body = body.push(emoji_pop(pop));
+        }
         body = body.push(match &g.rec {
             Some(r) => recorder(r),
             None => composer(app, true),
@@ -2687,7 +2707,7 @@ fn unigram_composer<'a>(app: &'a App, stickers: bool, placeholder: &'a str) -> E
             .id(COMPOSE)
             .on_input(Msg::Compose)
             .on_paste(Msg::Pasted)
-            .on_submit(Msg::Submit)
+            .on_submit(Msg::Enter)
             .padding(UNIGRAM_COMPOSE_PAD)
             .width(Fill),
     );
@@ -2981,6 +3001,29 @@ const EMOJI: &[(&str, &[&str])] = &[
         "🏠", "🏖️", "⏰", "📅", "✅", "❌", "❗", "❓", "⚠️", "🚫", "🆗", "🆕", "➡️", "⬅️", "🔝", "🔴",
     ]),
 ];
+
+/// Le emoji proposte scrivendo `:nome`, sopra la barra di scrittura.
+fn emoji_pop(pop: &crate::shortcode::Popup) -> Element<'_, Msg> {
+    let p = style::p();
+    let rows = pop.hits.iter().enumerate().map(|(i, h)| {
+        button(
+            row![
+                container(text(h.emoji).size(18).line_height(GLYPH_LINE_HEIGHT)).center(26),
+                text(format!(":{}:", h.name)).size(style::fs(13.5)),
+            ]
+            .spacing(8)
+            .align_y(Center),
+        )
+        .on_press(Msg::EmojiPick(i))
+        .padding([2, 10])
+        .width(Fill)
+        .style(style::flat(i == pop.sel))
+        .into()
+    });
+    container(container(Column::with_children(rows)).width(300).padding(6).style(style::card(p.header)))
+        .padding(iced::Padding { top: 6.0, right: 16.0, bottom: 0.0, left: 16.0 })
+        .into()
+}
 
 /// La scheda delle emoji: un clic aggiunge l'emoji al testo.
 fn emoji_grid<'a>() -> Element<'a, Msg> {

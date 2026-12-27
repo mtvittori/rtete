@@ -13,6 +13,7 @@ mod notify;
 mod popover;
 mod rec;
 mod settings;
+mod shortcode;
 mod style;
 mod ui;
 
@@ -101,6 +102,12 @@ pub enum Msg {
     EmojiTab,
     /// aggiunge un'emoji al testo che si sta scrivendo
     Emoji(&'static str),
+    /// Invio nel campo di scrittura: l'emoji proposta, o il messaggio
+    Enter,
+    /// una delle emoji proposte scrivendo `:nome`
+    EmojiPick(usize),
+    /// Esc nel campo di scrittura: chiude le emoji proposte
+    EmojiClose,
     OpenSet(i64),
     SetsBack,
     SendSticker(usize),
@@ -435,6 +442,8 @@ pub struct Gui {
     /// conta i click sui messaggi: un `SelectNow` vecchio non vale più
     click_seq: u64,
     pub epoch: std::time::Instant,
+    /// emoji proposte scrivendo `:nome`
+    pub emoji_pop: Option<shortcode::Popup>,
     /// finestra a fuoco: la chat aperta non notifica
     focused: bool,
     /// ultima rilettura al ritorno sulla finestra: chat aperta e lista.
@@ -640,6 +649,7 @@ fn boot() -> Gui {
         anim_order: Vec::new(),
         anim_t0: std::time::Instant::now(),
         epoch: std::time::Instant::now(),
+        emoji_pop: None,
         focused: true,
         chat_read_at: None,
         list_read_at: None,
@@ -720,6 +730,13 @@ impl Gui {
                         && key.as_ref() == keyboard::Key::Character("v") =>
                 {
                     Some(Msg::PasteKey)
+                }
+                // iced lo tiene per sé (toglie il fuoco dal campo)
+                iced::Event::Keyboard(keyboard::Event::KeyPressed { key, .. })
+                    if status == iced::event::Status::Captured
+                        && key == keyboard::Key::Named(keyboard::key::Named::Escape) =>
+                {
+                    Some(Msg::EmojiClose)
                 }
                 // da qualunque campo
                 iced::Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
@@ -807,6 +824,10 @@ impl Gui {
         self.now = std::time::Instant::now();
         let (was_sticker, was_sel) = (self.app.show_sticker, self.app.msg_cursor);
         let mut task = self.handle(msg);
+        // testo cambiato per altre vie (invio, altra chat): proposte vecchie
+        if self.emoji_pop.as_ref().is_some_and(|p| p.text != self.app.compose) {
+            self.emoji_pop = None;
+        }
         // videochiamata avviata: a chiamata connessa si accende la webcam
         if let Some(env) = self.want_video {
             match self.active_call() {
@@ -849,6 +870,19 @@ impl Gui {
             }
             Msg::Focus(on) => {
                 self.focused = on;
+                if let Some(req) = self.req() {
+                    if on {
+                        self.app.away = false;
+                        self.app.read_open(&req);
+                    } else if std::mem::take(&mut self.app.read_mark_pending) {
+                        // arrivati con la finestra davanti: letti, anche se
+                        // la soglia ne aveva rimandato l'avviso
+                        if let Some(c) = self.app.current_chat() {
+                            let _ = req.send(Request::MarkRead(c.peer_ref));
+                        }
+                    }
+                }
+                self.app.away = !on;
                 if on {
                     self.recheck_theme();
                     self.refresh_chats();
@@ -984,10 +1018,32 @@ impl Gui {
             }
             Msg::Compose(s) => {
                 let cap = self.app.compose_cap();
-                self.app.compose = s.chars().take(cap).collect();
+                let new: String = s.chars().take(cap).collect();
+                let old = std::mem::replace(&mut self.app.compose, new);
+                self.emoji_pop = None;
+                let task = match shortcode::on_edit(&old, &self.app.compose) {
+                    shortcode::Edit::Replace(text, at) => {
+                        self.app.compose = text;
+                        operation::move_cursor_to(COMPOSE, at)
+                    }
+                    shortcode::Edit::Suggest(p) => {
+                        self.emoji_pop = Some(p);
+                        Task::none()
+                    }
+                    shortcode::Edit::None => Task::none(),
+                };
                 self.typed();
-                Task::none()
+                task
             }
+            Msg::Enter => match self.emoji_pop.as_ref().map(|p| p.sel) {
+                Some(i) => self.pick_emoji(i),
+                None => self.submit(),
+            },
+            Msg::EmojiPick(i) => self.pick_emoji(i),
+            Msg::EmojiClose => match self.emoji_pop.take() {
+                Some(p) => operation::focus(COMPOSE).chain(operation::move_cursor_to(COMPOSE, p.cursor())),
+                None => Task::none(),
+            },
             Msg::Submit => self.submit(),
             Msg::Scrolled(v) => {
                 // ancorata in fondo: offset() = distanza dal fondo,
@@ -2175,7 +2231,19 @@ impl Gui {
                 Task::none()
             }
             Msg::Key(keyboard::Event::KeyPressed { key, modifiers, .. }) => {
-                if key == keyboard::Key::Named(keyboard::key::Named::Escape) {
+                if let Some(p) = &mut self.emoji_pop {
+                    use keyboard::key::Named;
+                    match key {
+                        keyboard::Key::Named(Named::ArrowUp) => p.step(false),
+                        keyboard::Key::Named(Named::ArrowDown) => p.step(true),
+                        keyboard::Key::Named(Named::Tab) => {
+                            let i = p.sel;
+                            return self.pick_emoji(i);
+                        }
+                        keyboard::Key::Named(Named::Escape) => self.emoji_pop = None,
+                        _ => {}
+                    }
+                } else if key == keyboard::Key::Named(keyboard::key::Named::Escape) {
                     self.cancel();
                 }
                 // Ctrl+1 / Ctrl+2: Telegram o WhatsApp, anche senza la barra
@@ -2733,7 +2801,7 @@ impl Gui {
         self.app.starred = std::mem::take(&mut p.app.starred);
         // la chat aperta di là non si vede più: i nuovi arrivati contano
         p.app.away = true;
-        self.app.away = false;
+        self.app.away = !self.focused;
         self.parked = Some(p);
         self.env = to;
         let now = std::time::Instant::now();
@@ -2917,7 +2985,7 @@ impl Gui {
         self.click_seq += 1;
         self.hover_msg = None;
         self.strip = None;
-        self.app.open = Some(pid);
+        let prev = self.app.open.replace(pid);
         // i sensori della chat vecchia spariscono senza avvisare
         self.anim_visible.clear();
         self.jump = None;
@@ -2931,18 +2999,33 @@ impl Gui {
         self.info_more = false;
         let a = &mut self.app;
         a.status = tr("carico la cronologia…").into();
-        a.editing = None;
-        a.replying = None;
         a.disarm_delete();
         a.msg_cursor = None;
-        a.discard_pending_photo();
-        a.compose.clear();
+        match prev {
+            Some(prev) => a.stash_draft(prev),
+            // nessuna chat: non c'è a chi tenerlo
+            None => {
+                a.editing = None;
+                a.discard_pending_photo();
+            }
+        }
+        a.restore_draft(pid);
         a.show_sticker = false;
         self.confirm = None;
         if self.show_info {
             self.load_info(true);
         }
-        Task::batch([self.snap_bottom(), operation::focus(COMPOSE)])
+        Task::batch([self.snap_bottom(), operation::focus(COMPOSE).chain(operation::move_cursor_to_end(COMPOSE))])
+    }
+
+    /// Mette l'emoji proposta `i` al posto del nome.
+    fn pick_emoji(&mut self, i: usize) -> Task<Msg> {
+        let Some((text, at)) = self.emoji_pop.take().and_then(|p| p.accept(i)) else {
+            return Task::none();
+        };
+        self.app.compose = text;
+        self.typed();
+        operation::focus(COMPOSE).chain(operation::move_cursor_to(COMPOSE, at))
     }
 
     /// Invio nel campo di scrittura: foto in attesa, modifica o testo nuovo.

@@ -123,8 +123,19 @@ pub enum TrState {
 /// messaggi recenti tradotti aprendo una chat a traduzione automatica
 pub const AUTO_TRANSLATE_LAST: usize = 20;
 
+/// Un messaggio lasciato a metà cambiando chat (solo in memoria).
+#[derive(Default)]
+pub struct Draft {
+    pub text: String,
+    pub replying: Option<i32>,
+    pub photo: Option<String>,
+    pub file: Option<PathBuf>,
+}
+
 #[derive(Default)]
 pub struct App {
+    /// messaggi a metà delle chat non aperte
+    pub drafts: HashMap<ChatId, Draft>,
     pub contacts: Vec<model::DialogInfo>,
     pub contact_cursor: usize,
     pub open: Option<ChatId>,
@@ -196,8 +207,8 @@ pub struct App {
     /// lettura saltata dalla soglia: va mandata appena scade, sennò quei
     /// messaggi restano non letti sul server e il contatore torna
     pub read_mark_pending: bool,
-    /// ambiente nascosto dietro l'altro (GUI con due ambienti): la sua chat
-    /// aperta non si vede, quindi i nuovi arrivati restano da leggere
+    /// ambiente nascosto dietro l'altro o finestra non a fuoco (GUI): la
+    /// chat aperta non si vede, quindi i nuovi arrivati restano da leggere
     pub away: bool,
     /// chat aperta che si sta rileggendo da sola (finestra di nuovo davanti,
     /// rete tornata): se non c'è niente di nuovo non si tocca nulla
@@ -358,6 +369,42 @@ impl App {
             let _ = std::fs::remove_file(p);
         }
         self.pending_file = None;
+    }
+
+    /// Si lascia la chat: quello che si stava scrivendo diventa la sua bozza.
+    /// Una modifica a metà no: il testo è di un messaggio già inviato.
+    pub fn stash_draft(&mut self, peer: ChatId) {
+        let text = std::mem::take(&mut self.compose);
+        let draft = Draft {
+            text: if self.editing.take().is_some() { String::new() } else { text },
+            replying: self.replying.take(),
+            photo: self.pending_photo.take(),
+            file: self.pending_file.take(),
+        };
+        let empty = draft.text.trim().is_empty() && draft.replying.is_none() && draft.photo.is_none() && draft.file.is_none();
+        if empty {
+            self.drafts.remove(&peer);
+        } else {
+            self.drafts.insert(peer, draft);
+        }
+    }
+
+    /// Si apre la chat: la sua bozza torna nel campo di scrittura.
+    pub fn restore_draft(&mut self, peer: ChatId) {
+        let d = self.drafts.remove(&peer).unwrap_or_default();
+        self.compose = d.text;
+        self.replying = d.replying;
+        self.pending_photo = d.photo;
+        self.pending_file = d.file;
+    }
+
+    /// La finestra torna davanti: la chat aperta ora si vede, quindi è letta.
+    pub fn read_open(&mut self, req: &mpsc::UnboundedSender<Request>) {
+        let Some(open) = self.current_chat().map(|c| c.peer_id) else { return };
+        if let Some(d) = self.contacts.iter_mut().find(|d| d.peer_id == open && d.unread > 0) {
+            d.unread = 0;
+            let _ = req.send(Request::MarkRead(d.peer_ref));
+        }
     }
 
     /// Chiede le foto profilo che mancano (una volta per foto).
@@ -868,6 +915,9 @@ impl App {
         self.contact_cursor = sel
             .and_then(|s| self.contacts.iter().position(|c| model::same_peer(c.peer_id, s)))
             .unwrap_or(0);
+        if let Some(p) = self.drafts.remove(&peer).and_then(|d| d.photo) {
+            let _ = std::fs::remove_file(p);
+        }
         self.histories.remove(&peer);
         self.quoted.remove(&peer);
         self.older_done.remove(&peer);
@@ -978,6 +1028,23 @@ mod tests {
         assert_eq!(merged(&[1, 2], &[8, 9]), (vec![8, 9], true));
         // pagina vuota: non si butta niente
         assert_eq!(merged(&[1, 2], &[]), (vec![1, 2], false));
+    }
+
+    #[test]
+    fn ogni_chat_tiene_la_sua_bozza() {
+        let (a, b) = (ChatId(1), ChatId(2));
+        let mut app = App { compose: "a metà".into(), replying: Some(7), ..App::default() };
+        app.stash_draft(a);
+        app.restore_draft(b);
+        assert!(app.compose.is_empty() && app.replying.is_none());
+        // una modifica lasciata a metà non diventa una bozza
+        app.compose = "già inviato".into();
+        app.editing = Some(3);
+        app.stash_draft(b);
+        assert!(!app.drafts.contains_key(&b) && app.editing.is_none());
+        app.restore_draft(a);
+        assert_eq!((app.compose.as_str(), app.replying), ("a metà", Some(7)));
+        assert!(app.drafts.is_empty());
     }
 
     #[test]

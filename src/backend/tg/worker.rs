@@ -408,7 +408,16 @@ pub fn run_worker(
                 Request::TranslateTest(cfg) => translate_test_job(cfg, out),
                 Request::Dialogs => {
                     tokio::spawn(async move {
-                        let res = super::load_dialogs(&cl).await.map_err(|e| e.to_string());
+                        // appena tornata la rete può fallire: si riprova un po'
+                        let mut res = super::load_dialogs(&cl).await;
+                        for wait in [2, 5, 10] {
+                            if res.is_ok() || out.is_closed() {
+                                break;
+                            }
+                            tokio::time::sleep(std::time::Duration::from_secs(wait)).await;
+                            res = super::load_dialogs(&cl).await;
+                        }
+                        let res = res.map_err(|e| e.to_string());
                         let _ = out.send(Response::Dialogs(res));
                     });
                 }
