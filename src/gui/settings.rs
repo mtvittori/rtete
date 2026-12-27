@@ -64,6 +64,9 @@ pub enum UiStyle {
 pub enum EnvMark {
     /// l'etichetta col logo accanto al nome
     Chip,
+    /// un alone del colore del servizio intorno alla foto, al posto delle
+    /// etichette (anche nella lista)
+    Halo,
     /// la barra in alto col colore del servizio
     Bar,
     /// le mie bolle col colore del servizio
@@ -73,7 +76,7 @@ pub enum EnvMark {
 }
 
 impl EnvMark {
-    pub const ALL: [EnvMark; 4] = [EnvMark::Chip, EnvMark::Bar, EnvMark::Bubbles, EnvMark::Theme];
+    pub const ALL: [EnvMark; 5] = [EnvMark::Chip, EnvMark::Halo, EnvMark::Bar, EnvMark::Bubbles, EnvMark::Theme];
 
     fn bit(self) -> u8 {
         1 << self as u8
@@ -82,6 +85,7 @@ impl EnvMark {
     fn code(self) -> &'static str {
         match self {
             EnvMark::Chip => "etichetta",
+            EnvMark::Halo => "alone",
             EnvMark::Bar => "barra",
             EnvMark::Bubbles => "bolle",
             EnvMark::Theme => "tema",
@@ -235,6 +239,12 @@ impl Settings {
     pub fn set_mark(&mut self, m: EnvMark, on: bool) {
         if on {
             self.env_marks |= m.bit();
+            // l'alone sta al posto delle etichette: uno dei due
+            match m {
+                EnvMark::Halo => self.env_marks &= !EnvMark::Chip.bit(),
+                EnvMark::Chip => self.env_marks &= !EnvMark::Halo.bit(),
+                _ => {}
+            }
         } else {
             self.env_marks &= !m.bit();
         }
@@ -444,6 +454,17 @@ mod tests {
     /// Serializza i test che cambiano `XDG_CONFIG_HOME`: senza il lock girano in
     /// parallelo e leggono o cancellano la cartella di un altro test.
     static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    #[test]
+    fn alone_ed_etichetta_si_escludono() {
+        let mut s = Settings::default();
+        assert!(s.has_mark(EnvMark::Chip) && !s.has_mark(EnvMark::Halo));
+        s.set_mark(EnvMark::Bubbles, true);
+        s.set_mark(EnvMark::Halo, true);
+        assert!(s.has_mark(EnvMark::Halo) && s.has_mark(EnvMark::Bubbles) && !s.has_mark(EnvMark::Chip));
+        s.set_mark(EnvMark::Chip, true);
+        assert!(!s.has_mark(EnvMark::Halo));
+    }
 
     #[test]
     fn ogni_stile_tiene_il_suo_tema() {

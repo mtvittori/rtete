@@ -1109,7 +1109,7 @@ fn sidebar(g: &Gui, compact: bool) -> Element<'_, Msg> {
         let here = move |m: Msg| if env == g.env { m } else { Msg::InEnv(env, Box::new(m)) };
         let is_open = env == g.env && open.is_some_and(|o| model::same_peer(o, d.peer_id));
         let face_of = |size: f32| -> Element<'_, Msg> {
-            if feed { env_badge(avatar(app, d, size), env, size) } else { avatar(app, d, size) }
+            if feed { env_badge(g, avatar(app, d, size), env, size) } else { avatar(app, d, size) }
         };
         if compact {
             let mut face = iced::widget::Stack::new().push(face_of(44.0));
@@ -1341,7 +1341,7 @@ fn unigram_chat_item<'a>(g: &Gui, app: &App, d: &model::DialogInfo, env: Env) ->
     let open = env == g.env && g.app.open.is_some_and(|o| model::same_peer(o, d.peer_id));
     let here = move |m: Msg| if env == g.env { m } else { Msg::InEnv(env, Box::new(m)) };
     let face: Element<'a, Msg> = if g.feed() {
-        env_badge(avatar_dot(app, d, UNIGRAM_ITEM_AVATAR, iced::Top), env, UNIGRAM_ITEM_AVATAR)
+        env_badge(g, avatar_dot(app, d, UNIGRAM_ITEM_AVATAR, iced::Top), env, UNIGRAM_ITEM_AVATAR)
     } else {
         avatar(app, d, UNIGRAM_ITEM_AVATAR)
     };
@@ -1439,8 +1439,25 @@ fn unigram_chat_item<'a>(g: &Gui, app: &App, d: &model::DialogInfo, env: Env) ->
         .into()
 }
 
-/// Col feed unico: il servizio della chat nell'angolo della foto.
-fn env_badge<'a>(face: Element<'a, Msg>, env: Env, size: f32) -> Element<'a, Msg> {
+/// Un leggero alone del colore del servizio intorno a una foto tonda.
+fn env_halo<'a>(face: Element<'a, Msg>, env: Env, size: f32) -> Element<'a, Msg> {
+    let color = brand(env).0;
+    container(face)
+        .width(size)
+        .height(size)
+        .style(move |t| container::Style {
+            shadow: iced::Shadow { color: color.scale_alpha(0.9), offset: iced::Vector::ZERO, blur_radius: 9.0 },
+            ..style::rounded(color, size / 2.0)(t)
+        })
+        .into()
+}
+
+/// Col feed unico: il servizio della chat, nell'angolo della foto o come
+/// alone intorno.
+fn env_badge<'a>(g: &Gui, face: Element<'a, Msg>, env: Env, size: f32) -> Element<'a, Msg> {
+    if env_mark(g, EnvMark::Halo) {
+        return env_halo(face, env, size);
+    }
     // un filo del colore della lista intorno, per staccarlo dalla foto
     let dot = container(env_pill(env, 8.0)).padding(2).style(style::rounded(style::p().sidebar, 10));
     iced::widget::Stack::new()
@@ -1698,9 +1715,13 @@ fn chat(g: &Gui) -> Element<'_, Msg> {
 /// pulsante info vettoriale, con filo divisorio in basso.
 fn unigram_chat_header<'a>(g: &'a Gui, chat: &'a model::DialogInfo) -> Element<'a, Msg> {
     let p = style::p();
+    let mut face = avatar(&g.app, chat, UNIGRAM_CHAT_AVATAR);
+    if env_mark(g, EnvMark::Halo) {
+        face = env_halo(face, g.env, UNIGRAM_CHAT_AVATAR);
+    }
     let who = mouse_area(
         row![
-            avatar(&g.app, chat, UNIGRAM_CHAT_AVATAR),
+            face,
             column![
                 env_chip(
                     g,
@@ -3991,6 +4012,7 @@ fn env_rail_choice(g: &Gui) -> Element<'_, Msg> {
         for m in EnvMark::ALL {
             let label = match m {
                 EnvMark::Chip => tr("Etichetta col logo"),
+                EnvMark::Halo => tr("Alone colorato intorno alla foto, al posto delle etichette"),
                 EnvMark::Bar => tr("Barra colorata"),
                 EnvMark::Bubbles => tr("Bolle colorate"),
                 EnvMark::Theme => tr("Colori del servizio (ognuno il suo tema, come separati)"),
@@ -4007,7 +4029,7 @@ fn env_rail_choice(g: &Gui) -> Element<'_, Msg> {
         );
     }
     let hint = if mixed {
-        tr("Nella lista il servizio si vede dal logo sulla foto; nella chat aperta dai segni accesi qui sopra (celeste Telegram, verde WhatsApp). Account e dispositivi in queste impostazioni sono quelli dell'ultima chat aperta (Ctrl+1 Telegram, Ctrl+2 WhatsApp).")
+        tr("Nella lista il servizio si vede dalla foto (sigla o alone); nella chat aperta dai segni accesi qui sopra (celeste Telegram, verde WhatsApp). Account e dispositivi in queste impostazioni sono quelli dell'ultima chat aperta (Ctrl+1 Telegram, Ctrl+2 WhatsApp).")
     } else {
         tr("Senza selettore: Ctrl+1 Telegram, Ctrl+2 WhatsApp. Per averli come due app separate: rondine-gui --telegram e rondine-gui --whatsapp.")
     };
