@@ -173,7 +173,7 @@ pub(crate) async fn handle_event(
                 // orizzontale: solo nel pannello sticker (→ = l, ← = h)
                 // nel pannello reazioni: ←/→ muovono la scelta
                 KeyCode::Right if app.react_open => {
-                    let max = model::QUICK_REACTIONS.len() - 1;
+                    let max = model::quick_reactions(app.open).len() - 1;
                     app.react_idx = (app.react_idx + 1).min(max);
                 }
                 KeyCode::Left if app.react_open => {
@@ -212,9 +212,9 @@ pub(crate) async fn handle_event(
                     // to_digit, non `c - '1'` su usize: con '0' la
                     // sottrazione underflowerava e passava la guardia
                     let n = c.to_digit(10).unwrap_or(0) as usize;
-                    if (1..=model::QUICK_REACTIONS.len()).contains(&n) {
+                    if (1..=model::quick_reactions(app.open).len()).contains(&n) {
                         app.react_idx = n - 1;
-                        app.status = trf!("reazioni: {} (Invio per applicare)", model::QUICK_REACTIONS[n - 1]);
+                        app.status = trf!("reazioni: {} (Invio per applicare)", model::quick_reactions(app.open)[n - 1]);
                     }
                 }
                 KeyCode::Char(c) if !app.show_sticker && !app.react_open => {
@@ -641,7 +641,7 @@ fn enter_set(app: &mut App, req: &mpsc::UnboundedSender<Request>) {
 pub(crate) async fn on_enter(app: &mut App, req: &mpsc::UnboundedSender<Request>) {
     // reazioni veloci aperte: Invio toggle sull'emoji corrente
     if app.react_open {
-        let emoticon = model::QUICK_REACTIONS[app.react_idx].to_string();
+        let emoticon = model::quick_reactions(app.open)[app.react_idx].to_string();
         let mid = app.msg_cursor;
         let peer = app
             .current_chat()
@@ -651,7 +651,7 @@ pub(crate) async fn on_enter(app: &mut App, req: &mpsc::UnboundedSender<Request>
             let mine_already = app
                 .open_history()
                 .and_then(|ring| ring.iter().find(|r| r.id == mid))
-                .map(|r| r.reactions.iter().any(|i| i.mine && i.emoticon == emoticon))
+                .map(|r| r.reactions.iter().any(|i| i.mine && model::same_emoji(&i.emoticon, &emoticon)))
                 .unwrap_or(false);
             let _ = req.send(Request::React {
                 peer_ref,

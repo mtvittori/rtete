@@ -367,10 +367,15 @@ pub fn handle_response(app: &mut App, resp: Response, req: &mpsc::UnboundedSende
             Ok(label) => app.status = label,
             Err(err) => app.status = trf!("riproduzione: {}", err),
         },
-        Response::Reacted(res) => match res {
-            Ok(()) => app.status = tr("reazione salvata").into(),
-            Err(err) => app.status = trf!("reazione: {}", err),
-        },
+        Response::Reacted { peer, msg, res } => {
+            app.settle_reaction(peer, msg, res.is_ok());
+            app.status = match res {
+                Ok(()) => tr("reazione salvata").into(),
+                // la chat ammette solo alcune reazioni, o nessuna
+                Err(err) if err.contains("REACTION_INVALID") => tr("reazione non ammessa in questa chat").into(),
+                Err(err) => trf!("reazione: {}", err),
+            };
+        }
         Response::Clipboard(hit) => handle_clipboard(app, hit),
         Response::Link(res) => match res {
             Ok(model::LinkHit::Chat { dialog, post }) => {

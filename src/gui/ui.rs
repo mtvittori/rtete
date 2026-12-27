@@ -102,6 +102,11 @@ const UNIGRAM_BUBBLE_PAD: iced::Padding = iced::Padding {
     bottom: 7.0,
     left: 12.0,
 };
+/// attorno a foto e video la bolla è una cornice sottile
+const MEDIA_BUBBLE_PAD: iced::Padding = iced::Padding { top: 4.0, right: 4.0, bottom: 4.0, left: 4.0 };
+const MEDIA_RADIUS: f32 = 12.0;
+/// fondo di ora, durata e pulsanti sopra le foto
+const OVER_MEDIA: iced::Color = iced::Color { r: 0.0, g: 0.0, b: 0.0, a: 0.55 };
 /// barra di scrittura fluttuante: altezza e spaziature
 const UNIGRAM_COMPOSE_H: f32 = 52.0;
 const UNIGRAM_COMPOSE_BAR_PAD: [u16; 2] = [0, 6];
@@ -1980,7 +1985,8 @@ fn author_row<'a>(
 }
 
 /// ora, «modificato» e spunte in fondo alla bolla
-fn meta<'a>(g: &Gui, r: &HistoryRow) -> Row<'a, Msg> {
+/// `over`: sopra una foto, tutto in bianco
+fn meta<'a>(g: &Gui, r: &HistoryRow, over: bool) -> Row<'a, Msg> {
     let p = style::p();
     let mut label = String::new();
     if r.edited {
@@ -1993,13 +1999,27 @@ fn meta<'a>(g: &Gui, r: &HistoryRow) -> Row<'a, Msg> {
     if g.app.open.is_some_and(|peer| g.app.is_starred(peer, r.id)) {
         m = m.push(icon(Icon::StarFilled, p.names[3], 10.5));
     }
-    let color = if r.outgoing { style::muted_on(style::out_bg()) } else { p.muted };
+    let color = match (over, r.outgoing) {
+        (true, _) => iced::Color::WHITE,
+        (_, true) => style::muted_on(style::out_bg()),
+        _ => p.muted,
+    };
     m = m.push(text(label).size(style::fs(11.0)).color(color));
     if r.outgoing {
         let read_out = g.app.current_chat().map_or(0, |c| c.read_out);
-        m = m.push(ticks(r.id, read_out, 11.0));
+        m = m.push(if over {
+            crate::marks::ticks(r.id > 0 && r.id <= read_out, iced::Color::WHITE, 11.0)
+        } else {
+            ticks(r.id, read_out, 11.0)
+        });
     }
     m
+}
+
+/// Foto e video: la bolla è la loro cornice, e il testo che li accompagna
+/// ha un margine suo.
+fn is_visual(kind: &RowKind) -> bool {
+    matches!(kind, RowKind::Photo { .. } | RowKind::Video { round: false, .. })
 }
 
 fn message<'a>(
@@ -2018,36 +2038,50 @@ fn message<'a>(
     let flashing = g.flash.is_some_and(|(id, _)| id == r.id);
     let group = app.current_chat().is_some_and(|c| c.is_group && !c.broadcast);
     let mut content = Column::new().spacing(4);
+    let visual = is_visual(&r.kind);
+    let inset = |e: Element<'a, Msg>| -> Element<'a, Msg> {
+        if visual { container(e).padding([2, 8]).into() } else { e }
+    };
     if first && group && !r.outgoing && !r.from.is_empty() {
-        content = content.push(
+        content = content.push(inset(
             text(r.from.as_str())
                 .size(style::fs(13.0))
                 .font(BOLD)
-                .color(style::name_color(&r.from)),
-        );
+                .color(style::name_color(&r.from))
+                .into(),
+        ));
     }
     if let Some(f) = &r.fwd {
         // autore nascosto: solo «inoltrato»
         let label = if f.is_empty() { tr("inoltrato").to_string() } else { trf!("inoltrato da {}", f) };
-        content = content.push(
+        content = content.push(inset(
             row![icon(Icon::Forward, p.link, 12.0), text(label).size(style::fs(12.0)).color(p.link)]
                 .spacing(5)
-                .align_y(Center),
-        );
+                .align_y(Center)
+                .into(),
+        ));
     }
     if r.reply_to.is_some() {
-        content = content.push(quote(app, ring, r));
+        content = content.push(inset(quote(app, ring, r)));
     }
     let bare = matches!(r.kind, RowKind::Sticker { .. } | RowKind::Video { round: true, .. });
     // testo: l'ora sta in fondo a destra accanto all'ultima riga e la
     // bolla è larga quanto il messaggio; media: l'ora va sotto
     content = match &r.kind {
         RowKind::Text(t) => content.push(
-            row![container(linked(t)).max_width(UNIGRAM_BUBBLE_W - 90.0), meta(g, r)]
+            row![container(linked(t)).max_width(UNIGRAM_BUBBLE_W - 90.0), meta(g, r, false)]
                 .spacing(10)
                 .align_y(iced::Bottom),
         ),
-        _ => content.push(column![body(g, r), meta(g, r)].spacing(4).align_x(Alignment::End)),
+        // senza didascalia l'ora sta sulla foto, come in Telegram
+        RowKind::Photo { caption, .. } | RowKind::Video { caption, round: false, .. } if caption.is_empty() => {
+            let time = container(meta(g, r, true)).padding([2, 7]).style(style::pill(OVER_MEDIA));
+            content.push(iced::widget::stack![
+                body(g, r),
+                container(time).padding(6).align_right(Fill).align_bottom(Fill),
+            ])
+        }
+        _ => content.push(column![body(g, r), inset(meta(g, r, false).into())].spacing(4).align_x(Alignment::End)),
     };
     // la traduzione sotto il testo, con la lingua d'origine
     if let (RowKind::Text(_), Some(peer)) = (&r.kind, app.open) {
@@ -2079,20 +2113,13 @@ fn message<'a>(
     }
     if !r.reactions.is_empty() {
         let chips = r.reactions.iter().map(|it| {
-            let emoticon = model::QUICK_REACTIONS
-                .iter()
-                .find(|q| **q == it.emoticon)
-                .copied();
-            let b = button(text(format!("{} {}", it.emoticon, it.count)).size(style::fs(12.0)).line_height(GLYPH_LINE_HEIGHT))
+            button(text(format!("{} {}", it.emoticon, it.count)).size(style::fs(12.0)).line_height(GLYPH_LINE_HEIGHT))
                 .padding([2, 8])
-                .style(style::reaction(it.mine));
-            match emoticon {
-                Some(e) => b.on_press(Msg::React(r.id, e)),
-                None => b,
-            }
-            .into()
+                .style(style::reaction(it.mine))
+                .on_press(Msg::React(r.id, it.emoticon.clone()))
+                .into()
         });
-        content = content.push(Row::with_children(chips).spacing(4));
+        content = content.push(inset(Row::with_children(chips).spacing(4).wrap().into()));
     }
     if let Some(n) = r.comments {
         let label = match n {
@@ -2101,7 +2128,7 @@ fn message<'a>(
             n => trf!("{} commenti", n),
         };
         let line = container(space()).width(Fill).height(1).style(style::fill(iced::Color { a: 0.20, ..p.text }));
-        content = content.push(column![
+        content = content.push(inset(column![
             line,
             button(
                 row![icon(Icon::Comment, p.link, 13.0), text(label).size(style::fs(12.5)).color(p.link)]
@@ -2112,7 +2139,8 @@ fn message<'a>(
             .padding([3, 0])
             .style(|_: &iced::Theme, _| button::Style::default()),
         ]
-        .spacing(4));
+        .spacing(4)
+        .into()));
     }
 
     let bubble: Element<'a, Msg> = if bare {
@@ -2120,7 +2148,7 @@ fn message<'a>(
     } else {
         container(content)
             .max_width(UNIGRAM_BUBBLE_W)
-            .padding(UNIGRAM_BUBBLE_PAD)
+            .padding(if visual { MEDIA_BUBBLE_PAD } else { UNIGRAM_BUBBLE_PAD })
             .style(style::bubble(r.outgoing, selected || flashing, first, last))
             .into()
     };
@@ -2164,21 +2192,24 @@ fn react_button<'a>(g: &Gui, r: &HistoryRow) -> Element<'a, Msg> {
         return space().width(REACT_BTN).height(REACT_BTN).into();
     }
     let p = style::p();
-    let face = text(model::QUICK_REACTIONS[0]).size(13).line_height(GLYPH_LINE_HEIGHT);
+    let face = text(model::quick_reactions(g.app.open)[0]).size(13).line_height(GLYPH_LINE_HEIGHT);
     let btn = mouse_area(container(face).center(REACT_BTN).style(style::card(p.sidebar)))
         .on_enter(Msg::StripOpen(id))
         .on_press(Msg::StripOpen(id))
         .interaction(iced::mouse::Interaction::Pointer);
     let strip = open.then(|| {
-        let all = model::QUICK_REACTIONS.iter().map(|e| {
-            let mine = r.reactions.iter().any(|it| it.mine && it.emoticon == *e);
+        if g.strip_all {
+            return all_reactions(g, r);
+        }
+        let quick = model::quick_reactions(g.app.open).iter().map(|e| {
+            let mine = my_reaction(r, e);
             button(text(*e).size(18).line_height(GLYPH_LINE_HEIGHT))
-                .on_press(Msg::React(id, e))
+                .on_press(Msg::React(id, e.to_string()))
                 .padding([3, 6])
                 .style(style::flat(mine))
                 .into()
         });
-        mouse_area(container(Row::with_children(all).spacing(2)).padding(4).style(style::card(p.sidebar)))
+        mouse_area(container(Row::with_children(quick).push(more_reactions(id, 18, [3, 9])).spacing(2)).padding(4).style(style::card(p.sidebar)))
             .on_exit(Msg::StripClose(id))
             // la rotella chiude: sotto si può tornare a scorrere
             .on_scroll(move |_| Msg::StripClose(id))
@@ -2186,6 +2217,39 @@ fn react_button<'a>(g: &Gui, r: &HistoryRow) -> Element<'a, Msg> {
             .into()
     });
     crate::popover::popover(btn, strip, r.outgoing)
+}
+
+/// Il «+» in fondo alle reazioni veloci: apre l'elenco completo.
+fn more_reactions<'a>(id: i32, size: u32, pad: [u16; 2]) -> Element<'a, Msg> {
+    button(text("+").size(size).line_height(GLYPH_LINE_HEIGHT).color(style::p().muted))
+        .on_press(Msg::StripAll(id))
+        .padding(pad)
+        .style(style::flat(false))
+        .into()
+}
+
+fn my_reaction(r: &HistoryRow, emoji: &str) -> bool {
+    r.reactions.iter().any(|it| it.mine && model::same_emoji(&it.emoticon, emoji))
+}
+
+/// Tutte le reazioni possibili: su Telegram quelle standard, su WhatsApp
+/// ogni emoji del pannello.
+fn all_reactions<'a>(g: &Gui, r: &HistoryRow) -> Element<'a, Msg> {
+    const COLUMNS: f32 = 8.0;
+    let id = r.id;
+    let pick = |e: &'static str| (Msg::React(id, e.to_string()), my_reaction(r, e));
+    let grid = if g.app.open.is_some_and(model::is_wa) {
+        emoji_groups(pick)
+    } else {
+        emoji_cells(model::TG_REACTIONS, pick)
+    };
+    // a destra resta il posto per la barra di scorrimento
+    let grid = container(grid).width(COLUMNS * (EMOJI_CELL + EMOJI_GAP) + 10.0);
+    let card = container(vscroll(grid)).max_height(300).padding(6).style(style::card(style::p().sidebar));
+    mouse_area(card)
+        .on_exit(Msg::StripClose(id))
+        .interaction(iced::mouse::Interaction::Idle)
+        .into()
 }
 
 /// la riga di citazione sopra una risposta
@@ -2256,13 +2320,13 @@ fn author<'a>(app: &'a App, r: &'a HistoryRow) -> &'a str {
 
 /// La GIF che si anima da sola in loop (come in Telegram): finché non è
 /// decodificata si vede l'anteprima ferma. `src` è il file da decodificare.
-/// Le GIF piccole si ingrandiscono alla larghezza della bolla (`Contain`
-/// scala anche in su), quelle alte si fermano a 1,25 volte la larghezza.
+/// Riempie `size` (vedi `media_box`); gli sticker ci stanno dentro interi.
 fn animated<'a>(
     g: &'a Gui,
     media: &MediaRef,
     src: std::path::PathBuf,
-    px: f32,
+    size: iced::Size,
+    fit: iced::ContentFit,
     poster: Option<&std::path::PathBuf>,
 ) -> Element<'a, Msg> {
     let key = media.key().to_string();
@@ -2272,19 +2336,80 @@ fn animated<'a>(
         (None, None) => None,
     };
     let shown: Element<'a, Msg> = match handle {
-        Some(h) => container(
-            image(h).width(px).content_fit(iced::ContentFit::Contain).border_radius(8),
-        )
-        .max_width(px)
-        .max_height(px * 1.25)
-        .into(),
-        None => container(space()).width(px).height(px * 0.6).into(),
+        Some(h) => image(h).width(size.width).height(size.height).content_fit(fit).border_radius(MEDIA_RADIUS).into(),
+        None => container(space()).width(size.width).height(size.height).into(),
     };
     let hide = Msg::AnimHide(key.clone());
     iced::widget::sensor(shown)
         .on_show(move |_| Msg::AnimShow(key.clone(), src.clone()))
         .on_hide(hide)
         .into()
+}
+
+/// Il riquadro di una foto o di un video: le sue proporzioni, dentro `px` di
+/// larghezza e 1,25 volte tanto di altezza. Le immagini piccole crescono al
+/// più del doppio; quelle strettissime o bassissime si tagliano un po'.
+fn media_box((w, h): (u32, u32), px: f32) -> iced::Size {
+    const MIN: iced::Size = iced::Size::new(130.0, 90.0);
+    let (w, h, max_h) = (w.max(1) as f32, h.max(1) as f32, px * 1.25);
+    let k = (px / w).min(max_h / h).min(2.0);
+    iced::Size::new((w * k).clamp(MIN.width, px).round(), (h * k).clamp(MIN.height, max_h).round())
+}
+
+/// Il riquadro di uno sticker che si muove: il lato lungo è `STICKER_PX`.
+fn sticker_box(media: &MediaRef) -> iced::Size {
+    let (w, h) = media.dims().unwrap_or((1, 1));
+    let k = STICKER_PX / w.max(h) as f32;
+    iced::Size::new(w as f32 * k, h as f32 * k)
+}
+
+/// Le misure di un media: quelle dichiarate, o quelle dell'anteprima;
+/// finché non si sa niente, un 4:3.
+fn media_dims(app: &App, media: &MediaRef) -> (u32, u32) {
+    media
+        .dims()
+        .or_else(|| crate::imgcache::dims(app.previews.get(media.key())?))
+        .unwrap_or((4000, 3000))
+}
+
+/// Il lato lungo a cui decodificare un'immagine per riempire `size` su uno
+/// schermo a scala 1,6. Non di più: sopra i 2 MB iced la carica in ritardo
+/// e la bolla resta vuota per un attimo.
+fn side_for((w, h): (u32, u32), size: iced::Size) -> u32 {
+    let (w, h) = (w.max(1) as f32, h.max(1) as f32);
+    let k = (size.width / w).max(size.height / h);
+    (w.max(h) * k * 1.6).ceil() as u32
+}
+
+/// Un'anteprima che riempie il suo riquadro, o il riquadro vuoto con
+/// `empty` in mezzo finché non c'è.
+fn framed<'a>(app: &App, media: &MediaRef, size: iced::Size, empty: Element<'a, Msg>) -> Element<'a, Msg> {
+    match app.previews.get(media.key()) {
+        Some(path) => image(crate::imgcache::thumb(path, side_for(media_dims(app, media), size)))
+            .width(size.width)
+            .height(size.height)
+            .content_fit(iced::ContentFit::Cover)
+            .border_radius(MEDIA_RADIUS)
+            .into(),
+        None => {
+            let p = style::p();
+            let tint = style::mix(p.bubble_in, p.text, 0.06);
+            container(empty)
+                .center_x(size.width)
+                .center_y(size.height)
+                .style(move |_: &iced::Theme| container::Style {
+                    background: Some(tint.into()),
+                    border: iced::border::rounded(MEDIA_RADIUS),
+                    ..Default::default()
+                })
+                .into()
+        }
+    }
+}
+
+/// La didascalia sotto una foto o un video: va a capo alla sua larghezza.
+fn caption_under(caption: &str, size: iced::Size) -> Element<'_, Msg> {
+    container(linked(caption)).padding([0, 8]).max_width(size.width.max(240.0)).into()
 }
 
 fn preview<'a>(app: &App, media: &MediaRef, px: f32) -> Option<Element<'a, Msg>> {
@@ -2305,7 +2430,7 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
             if rondine::loader::cache_raw(media.key(), "mp4").exists() =>
         {
             // GIF di Telegram: loop muto nella bolla, click = player
-            let px = g.settings.photo_px as f32;
+            let size = media_box(media_dims(app, media), g.settings.photo_px as f32);
             let src = rondine::loader::cache_raw(media.key(), "mp4");
             // poche risorse: ferma finché non la si avvia
             let still = g.settings.low_power && !g.anims.contains_key(media.key());
@@ -2314,7 +2439,7 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
                 .padding([1, 6])
                 .style(style::pill(iced::Color::from_rgba(0.0, 0.0, 0.0, 0.55)));
             let clip = iced::widget::stack![
-                animated(g, media, src, px, app.previews.get(media.key())),
+                animated(g, media, src, size, iced::ContentFit::Cover, app.previews.get(media.key())),
                 container(badge).padding(6).align_left(Fill).align_top(Fill),
             ];
             let mut c = column![mouse_area(clip)
@@ -2322,32 +2447,24 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
                 .interaction(iced::mouse::Interaction::Pointer)]
             .spacing(6);
             if !caption.is_empty() {
-                c = c.push(linked(caption));
+                c = c.push(caption_under(caption, size));
             }
             c.into()
         }
         RowKind::Video { media, seconds, caption, round, .. } => {
-            let p = style::p();
-            let px = if *round { 220.0 } else { g.settings.photo_px as f32 };
-            let thumb: Element<'a, Msg> = match app.previews.get(media.key()) {
-                Some(path) => {
-                    let img = image(crate::imgcache::handle(path)).width(px);
-                    if *round {
-                        img.height(px)
-                            .content_fit(iced::ContentFit::Cover)
-                            .border_radius(px / 2.0)
-                            .into()
-                    } else {
-                        img.content_fit(iced::ContentFit::ScaleDown).border_radius(8).into()
-                    }
-                }
-                None => container(icon(Icon::Video, p.muted, 34.0))
-                    .width(px)
-                    .height(px * 0.6)
-                    .align_x(Center)
-                    .align_y(Center)
-                    .style(style::pill(p.bubble_in))
+            let size = if *round {
+                iced::Size::new(220.0, 220.0)
+            } else {
+                media_box(media_dims(app, media), g.settings.photo_px as f32)
+            };
+            let thumb: Element<'a, Msg> = match app.previews.get(media.key()).filter(|_| *round) {
+                Some(path) => image(crate::imgcache::handle(path))
+                    .width(size.width)
+                    .height(size.height)
+                    .content_fit(iced::ContentFit::Cover)
+                    .border_radius(size.width / 2.0)
                     .into(),
+                None => framed(app, media, size, space().into()),
             };
             let play = button(container(icon(Icon::Play, iced::Color::WHITE, 20.0)).center(44))
                 .on_press(Msg::Play(r.id))
@@ -2366,14 +2483,15 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
             let dur = container(text(model::fmt_secs(*seconds)).size(style::fs(11.0)).color(iced::Color::WHITE))
                 .padding([1, 6])
                 .style(style::pill(iced::Color::from_rgba(0.0, 0.0, 0.0, 0.55)));
+            let dur: Element<'a, Msg> = if *seconds > 0 { dur.into() } else { space().into() };
             let mut c = column![iced::widget::stack![
                 thumb,
                 container(play).center(Fill),
-                container(dur).padding(6).align_left(Fill).align_bottom(Fill),
+                container(dur).padding(6).align_left(Fill).align_top(Fill),
             ]]
             .spacing(6);
             if !caption.is_empty() {
-                c = c.push(linked(caption));
+                c = c.push(caption_under(caption, size));
             }
             c.into()
         }
@@ -2384,7 +2502,7 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
                 let key = media.key();
                 let still = g.settings.low_power && !g.anims.contains_key(key);
                 if g.anims.contains_key(key) || app.previews.contains_key(key) {
-                    let clip = animated(g, media, src.clone(), STICKER_PX, app.previews.get(key));
+                    let clip = animated(g, media, src.clone(), sticker_box(media), iced::ContentFit::Contain, app.previews.get(key));
                     return if still {
                         mouse_area(clip)
                             .on_press(Msg::AnimPlay(key.to_string(), src))
@@ -2400,48 +2518,37 @@ fn body<'a>(g: &'a Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
         RowKind::Photo { media, caption, gif } => {
             let mut c = Column::new().spacing(6);
             // click sulla foto: visore a tutta finestra con zoom
-            let px = g.settings.photo_px as f32;
-            let pic = preview(app, media, px).map(|img| -> Element<'a, Msg> {
-                let src = rondine::loader::cache_raw(media.key(), "gif");
+            let size = media_box(media_dims(app, media), g.settings.photo_px as f32);
+            let p = style::p();
+            let src = rondine::loader::cache_raw(media.key(), "gif");
+            let pic: Element<'a, Msg> = if app.previews.contains_key(media.key()) {
                 let img = if *gif && src.exists() {
-                    animated(g, media, src, px, app.previews.get(media.key()))
+                    animated(g, media, src, size, iced::ContentFit::Cover, app.previews.get(media.key()))
                 } else {
-                    img
+                    framed(app, media, size, space().into())
                 };
                 mouse_area(img)
                     .on_press(Msg::View(r.id))
                     .interaction(iced::mouse::Interaction::ZoomIn)
                     .into()
-            });
-            c = c.push(pic.unwrap_or_else(|| {
-                let p = style::p();
+            } else if !app.media_prefs.photos && !app.pending.contains(media.key()) {
                 // download automatico spento: la foto arriva con un click
-                if !app.media_prefs.photos && !app.pending.contains(media.key()) {
-                    return button(
-                        row![
-                            icon(Icon::Download, p.text, 15.0),
-                            text(if *gif { tr("Mostra la GIF") } else { tr("Mostra la foto") }).size(style::fs(13.0)),
-                        ]
-                        .spacing(8)
-                        .align_y(Center),
-                    )
-                    .on_press(Msg::LoadPreview(r.id))
-                    .padding([9, 14])
-                    .style(style::flat(true))
-                    .into();
-                }
-                row![
-                    icon(Icon::Image, p.muted, 15.0),
-                    text(if *gif { tr("GIF in caricamento…") } else { tr("foto in caricamento…") })
-                        .size(style::fs(13.0))
-                        .color(p.muted),
+                let ask = row![
+                    icon(Icon::Download, p.text, 15.0),
+                    text(if *gif { tr("Mostra la GIF") } else { tr("Mostra la foto") }).size(style::fs(13.0)),
                 ]
-                .spacing(6)
-                .align_y(Center)
-                .into()
-            }));
+                .spacing(8)
+                .align_y(Center);
+                mouse_area(framed(app, media, size, ask.into()))
+                    .on_press(Msg::LoadPreview(r.id))
+                    .interaction(iced::mouse::Interaction::Pointer)
+                    .into()
+            } else {
+                framed(app, media, size, icon(Icon::Image, p.muted, 28.0).into())
+            };
+            c = c.push(pic);
             if !caption.is_empty() {
-                c = c.push(linked(caption));
+                c = c.push(caption_under(caption, size));
             }
             c.into()
         }
@@ -2575,15 +2682,16 @@ fn actions<'a>(g: &Gui, r: &'a HistoryRow) -> Element<'a, Msg> {
         .style(style::flat(false))
     };
     let mut bar = Row::new().spacing(2).align_y(Center);
-    for e in model::QUICK_REACTIONS {
-        let mine = r.reactions.iter().any(|it| it.mine && it.emoticon == e);
+    for e in model::quick_reactions(g.app.open) {
+        let mine = my_reaction(r, e);
         bar = bar.push(
-            button(text(e).size(16).line_height(GLYPH_LINE_HEIGHT))
-                .on_press(Msg::React(r.id, e))
+            button(text(*e).size(16).line_height(GLYPH_LINE_HEIGHT))
+                .on_press(Msg::React(r.id, e.to_string()))
                 .padding([2, 6])
                 .style(style::flat(mine)),
         );
     }
+    bar = bar.push(more_reactions(r.id, 16, [2, 8]));
     bar = bar.push(space().width(6)).push(act(Icon::Reply, tr("Rispondi"), Msg::Reply(r.id)));
     if r.outgoing && matches!(r.kind, RowKind::Text(_)) {
         bar = bar.push(act(Icon::Edit, tr("Modifica"), Msg::Edit(r.id)));
@@ -3062,26 +3170,41 @@ fn emoji_pop(pop: &crate::shortcode::Popup) -> Element<'_, Msg> {
         .into()
 }
 
+const EMOJI_CELL: f32 = 36.0;
+const EMOJI_GAP: f32 = 2.0;
+
+/// Emoji in fila, a capo da sole. `pick`: il messaggio del clic e se
+/// l'emoji è quella scelta.
+fn emoji_cells<'a>(list: &[&'static str], pick: impl Fn(&'static str) -> (Msg, bool)) -> Element<'a, Msg> {
+    Row::with_children(list.iter().map(|&e| {
+        let (msg, on) = pick(e);
+        button(container(text(e).size(24).line_height(GLYPH_LINE_HEIGHT)).center(EMOJI_CELL))
+            .on_press(msg)
+            .padding(0)
+            .style(style::flat(on))
+            .into()
+    }))
+    .spacing(EMOJI_GAP)
+    .wrap()
+    .into()
+}
+
 /// La scheda delle emoji: un clic aggiunge l'emoji al testo.
 fn emoji_grid<'a>() -> Element<'a, Msg> {
+    scrollable(emoji_groups(|e| (Msg::Emoji(e), false))).height(Fill).width(Fill).into()
+}
+
+/// Tutte le emoji del pannello, coi titoli dei gruppi.
+fn emoji_groups<'a>(pick: impl Fn(&'static str) -> (Msg, bool)) -> Element<'a, Msg> {
     let p = style::p();
     let mut col = Column::new().spacing(4);
     // i titoli scritti per esteso: il test delle traduzioni li trova solo così
     let titles = [tr("Faccine"), tr("Gesti"), tr("Cuori"), tr("Natura e cibo"), tr("Oggetti e simboli")];
     for ((_, list), title) in EMOJI.iter().zip(titles) {
         col = col.push(text(title).size(style::fs(12.0)).color(p.muted));
-        let cells = Row::with_children(list.iter().map(|&e| {
-            button(container(text(e).size(24).line_height(GLYPH_LINE_HEIGHT)).center(36))
-                .on_press(Msg::Emoji(e))
-                .padding(0)
-                .style(style::flat(false))
-                .into()
-        }))
-        .spacing(2)
-        .wrap();
-        col = col.push(cells).push(space().height(6));
+        col = col.push(emoji_cells(list, &pick)).push(space().height(6));
     }
-    scrollable(col).height(Fill).width(Fill).into()
+    col.into()
 }
 
 /// `wa`: WhatsApp, che non ha set né preferiti: emoji e sticker recenti.
@@ -5356,4 +5479,24 @@ fn forward_picker(g: &Gui) -> Element<'_, Msg> {
     .height(Fill)
     .style(style::panel(p.bg))
     .into()
+}
+
+#[cfg(test)]
+mod media_tests {
+    use super::media_box;
+
+    #[test]
+    fn il_riquadro_segue_le_proporzioni() {
+        let b = |w, h| {
+            let s = media_box((w, h), 320.0);
+            (s.width, s.height)
+        };
+        assert_eq!(b(1920, 1080), (320.0, 180.0));
+        assert_eq!(b(1080, 1920), (225.0, 400.0));
+        assert_eq!(b(1000, 1000), (320.0, 320.0));
+        // piccola: al più il doppio; strettissima e bassissima: si tagliano
+        assert_eq!(b(100, 100), (200.0, 200.0));
+        assert_eq!(b(300, 3000), (130.0, 400.0));
+        assert_eq!(b(4000, 200), (320.0, 90.0));
+    }
 }

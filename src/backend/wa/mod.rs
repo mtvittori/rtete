@@ -152,9 +152,22 @@ fn media_ext(m: &StoredMsg) -> &'static str {
 pub(crate) fn media_ref(jid: &str, m: &StoredMsg) -> Option<MediaRef> {
     let bytes = base64::engine::general_purpose::STANDARD.decode(m.media.as_deref()?).ok()?;
     let msg = wa::Message::decode_from_slice(&bytes).ok()?;
-    let key = format!("{:x}", md5::compute(format!("wa:{jid}:{}", m.wa)));
+    // «v2»: le vecchie anteprime dei video in cache erano di 72 pixel
+    let kind = if m.kind == "video" { "wa:v2" } else { "wa" };
+    let key = format!("{:x}", md5::compute(format!("{kind}:{jid}:{}", m.wa)));
     let emoji = if m.kind == "sticker" { "🙂".to_string() } else { String::new() };
-    Some(MediaRef::new(key, media_ext(m), emoji, WaMedia { msg }))
+    Some(MediaRef::with_dims(key, media_ext(m), emoji, dims_of(&msg), WaMedia { msg }))
+}
+
+/// Le misure dichiarate di foto, video e sticker.
+fn dims_of(msg: &wa::Message) -> Option<(u32, u32)> {
+    if let Some(x) = msg.image_message.as_option() {
+        x.width.zip(x.height)
+    } else if let Some(x) = msg.video_message.as_option() {
+        x.width.zip(x.height)
+    } else {
+        msg.sticker_message.as_option().and_then(|x| x.width.zip(x.height))
+    }
 }
 
 /// Una riga dell'archivio come la vede l'app.
@@ -174,7 +187,7 @@ pub fn row_of(store: &mut Store, jid: &str, m: &StoredMsg) -> HistoryRow {
     let reply_to = m.reply.as_deref().and_then(|wa| store.by_wa(jid, wa)).map(|r| r.id);
     let mut reactions: Vec<ReactionItem> = Vec::new();
     for (who, emoji) in &m.reactions {
-        match reactions.iter_mut().find(|r| &r.emoticon == emoji) {
+        match reactions.iter_mut().find(|r| crate::model::same_emoji(&r.emoticon, emoji)) {
             Some(r) => {
                 r.count += 1;
                 r.mine |= who == "me";
@@ -285,13 +298,15 @@ pub async fn download_to(client: &Client, media: &MediaRef, dest: std::path::Pat
     tokio::fs::write(&dest, bytes).await.map_err(|e| e.to_string())
 }
 
-/// L'originale per l'anteprima, in cache: dei video la miniatura che
-/// viaggia già dentro il messaggio, degli altri il file intero.
-/// L'anteprima JPEG che le foto WhatsApp portano nel messaggio, già in PNG
-/// (sfocata, ma subito): `None` se manca o non è una foto.
+/// L'anteprima JPEG che foto e video WhatsApp portano nel messaggio, già in
+/// PNG (sfocata, ma subito): `None` se manca.
 pub async fn inline_preview(key: &str, media: &MediaRef) -> Option<std::path::PathBuf> {
     let m = &media.get::<WaMedia>()?.msg;
-    let jpeg = m.image_message.as_option()?.jpeg_thumbnail.clone().filter(|b| !b.is_empty())?;
+    let jpeg = match m.video_message.as_option() {
+        Some(v) => v.jpeg_thumbnail.clone(),
+        None => m.image_message.as_option()?.jpeg_thumbnail.clone(),
+    };
+    let jpeg = jpeg.filter(|b| !b.is_empty())?;
     let tkey = format!("{key}-t");
     let raw = crate::loader::cache_raw(&tkey, "jpg");
     if !raw.exists() {
@@ -301,16 +316,25 @@ pub async fn inline_preview(key: &str, media: &MediaRef) -> Option<std::path::Pa
     crate::loader::convert_to_png(&tkey, async { Ok(raw) }).await.ok()
 }
 
+/// Fin qui un video si scarica per ricavarne un fotogramma nitido; oltre
+/// resta la miniatura del messaggio (72 pixel).
+const POSTER_MAX_BYTES: u64 = 10 * 1024 * 1024;
+
+/// L'originale per l'anteprima, in cache. Dei video piccoli il file intero
+/// (`.mp4`: chi chiama lo butta quando ha il fotogramma), degli altri la
+/// miniatura che viaggia nel messaggio.
 pub async fn fetch_raw(client: &Client, media: &MediaRef) -> Result<std::path::PathBuf, String> {
-    let path = crate::loader::cache_raw(media.key(), media.ext());
+    let video = media.get::<WaMedia>().and_then(|m| m.msg.video_message.as_option());
+    let small = video.is_some_and(|v| v.file_length.is_some_and(|n| n <= POSTER_MAX_BYTES));
+    let path = crate::loader::cache_raw(media.key(), if small { "mp4" } else { media.ext() });
     if path.exists() {
         return Ok(path);
     }
     crate::paths::ensure_private_dir(&crate::paths::media_dir()).map_err(|e| format!("cache dir: {e}"))?;
     let m = &media.get::<WaMedia>().ok_or("media non WhatsApp")?.msg;
     let bytes = match m.video_message.as_option() {
-        Some(v) => v.jpeg_thumbnail.clone().ok_or("video senza miniatura")?,
-        None => download(client, media).await?,
+        Some(v) if !small => v.jpeg_thumbnail.clone().ok_or("video senza miniatura")?,
+        _ => download(client, media).await?,
     };
     if bytes.is_empty() {
         return Err("download: file vuoto".into());

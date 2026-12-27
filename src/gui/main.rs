@@ -78,12 +78,14 @@ pub enum Msg {
     /// le reazioni che escono dal pulsantino accanto al messaggio
     StripOpen(i32),
     StripClose(i32),
+    /// il «+»: tutte le reazioni possibili
+    StripAll(i32),
     Reply(i32),
     Edit(i32),
     AskDelete(i32),
     ConfirmDelete,
     Cancel,
-    React(i32, &'static str),
+    React(i32, String),
     Copy(i32),
     Save(i32),
     Play(i32),
@@ -452,6 +454,8 @@ pub struct Gui {
     /// messaggio sotto il mouse, e quello con le reazioni aperte
     pub hover_msg: Option<i32>,
     pub strip: Option<i32>,
+    /// la barra delle reazioni è aperta per intero
+    pub strip_all: bool,
     /// conta i click sui messaggi: un `SelectNow` vecchio non vale più
     click_seq: u64,
     pub epoch: std::time::Instant,
@@ -663,6 +667,7 @@ fn boot() -> Gui {
         flash: None,
         hover_msg: None,
         strip: None,
+        strip_all: false,
         click_seq: 0,
         anims: Default::default(),
         anim_visible: Default::default(),
@@ -1164,7 +1169,15 @@ impl Gui {
                 return Task::none();
             }
             Msg::StripOpen(id) => {
+                if self.strip != Some(id) {
+                    self.strip_all = false;
+                }
                 self.strip = Some(id);
+                return Task::none();
+            }
+            Msg::StripAll(id) => {
+                self.strip = Some(id);
+                self.strip_all = true;
                 return Task::none();
             }
             Msg::StripClose(id) => {
@@ -1242,16 +1255,16 @@ impl Gui {
                     .app
                     .open_history()
                     .and_then(|ring| ring.iter().find(|r| r.id == id))
-                    .is_some_and(|r| r.reactions.iter().any(|i| i.mine && i.emoticon == emoticon));
+                    .is_some_and(|r| r.reactions.iter().any(|i| i.mine && model::same_emoji(&i.emoticon, &emoticon)));
                 if let (Some(chat), Some(req)) = (self.app.current_chat(), self.req()) {
                     let _ = req.send(Request::React {
                         peer_ref: chat.peer_ref,
                         msg_id: id,
-                        emoticon: (!mine_already).then(|| emoticon.to_string()),
+                        emoticon: (!mine_already).then(|| emoticon.clone()),
                     });
                     // optimistic_react lavora sul cursore di selezione
                     let cursor = self.app.msg_cursor.replace(id);
-                    self.app.optimistic_react(emoticon);
+                    self.app.optimistic_react(&emoticon);
                     self.app.msg_cursor = cursor;
                     self.strip = None;
                 }
@@ -2365,7 +2378,7 @@ impl Gui {
         if self.confirm.take().is_some() {
             return;
         }
-        if self.chat_menu.take().is_some() {
+        if self.chat_menu.take().is_some() || self.strip.take().is_some() {
             return;
         }
         if std::mem::take(&mut self.show_starred) {

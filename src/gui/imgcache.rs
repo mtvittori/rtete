@@ -116,6 +116,20 @@ pub fn ready(path: &Path, side: u32) -> Option<Handle> {
     None
 }
 
+/// Larghezza e altezza di un'immagine su disco, lette dall'intestazione una
+/// volta sola (le chiede ogni ridisegno).
+pub fn dims(path: &Path) -> Option<(u32, u32)> {
+    static SEEN: Mutex<Option<HashMap<PathBuf, Option<(u32, u32)>>>> = Mutex::new(None);
+    let mut seen = SEEN.lock().ok()?;
+    let seen = seen.get_or_insert_default();
+    if let Some(d) = seen.get(path) {
+        return *d;
+    }
+    let d = image::ImageReader::open(path).ok()?.with_guessed_format().ok()?.into_dimensions().ok();
+    seen.insert(path.to_path_buf(), d);
+    d
+}
+
 /// lato delle foto profilo nelle liste (quelle di Telegram sono già così)
 pub const AVATAR_SIDE: u32 = 160;
 

@@ -59,7 +59,29 @@ pub fn to_media_ref(media: Media) -> MediaRef {
     let key = media_key(&media);
     let ext = raw_ext(&media);
     let emoji = sticker_emoji(&media);
-    MediaRef::new(key, ext, emoji, media)
+    MediaRef::with_dims(key, ext, emoji, dims_of(&media), media)
+}
+
+/// Le misure di una foto (la copia più grande) o di un video.
+fn dims_of(media: &Media) -> Option<(u32, u32)> {
+    let (w, h) = match media {
+        Media::Photo(p) => {
+            let Some(tl::enums::Photo::Photo(p)) = &p.raw.photo else { return None };
+            p.sizes
+                .iter()
+                .filter_map(|s| match s {
+                    tl::enums::PhotoSize::Size(s) => Some((s.w, s.h)),
+                    tl::enums::PhotoSize::Progressive(s) => Some((s.w, s.h)),
+                    tl::enums::PhotoSize::PhotoCachedSize(s) => Some((s.w, s.h)),
+                    _ => None,
+                })
+                .max_by_key(|(w, _)| *w)?
+        }
+        Media::Document(d) => d.resolution()?,
+        Media::Sticker(s) => s.document.resolution()?,
+        _ => return None,
+    };
+    Some((w.try_into().ok()?, h.try_into().ok()?))
 }
 
 /// Il media grammers di un `MediaRef` creato da questo backend.

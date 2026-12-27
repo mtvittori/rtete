@@ -48,6 +48,7 @@ fn retract(row: &mut model::HistoryRow, mine_on: impl Fn(&model::ReactionItem) -
         Some(i) => {
             let entry = &mut row.reactions[i];
             entry.count = entry.count.saturating_sub(1);
+            entry.mine = false;
             if entry.count <= 0 {
                 row.reactions.remove(i);
             }
@@ -203,8 +204,10 @@ pub struct App {
     pub net: crate::send::Net,
     /// pannello reazioni veloci aperto sul messaggio selezionato.
     pub react_open: bool,
-    /// indice nella lista model::QUICK_REACTIONS.
+    /// indice nella lista model::quick_reactions.
     pub react_idx: usize,
+    /// reazioni com'erano prima del mio tocco, finché il server non risponde
+    pub react_undo: HashMap<(ChatId, i32), Vec<model::ReactionItem>>,
     /// ultimo mark_as_read mandato: soglia anti-tempesta sui burst di
     /// messaggi nuovi nella chat aperta.
     pub read_mark: Option<Instant>,
@@ -601,6 +604,17 @@ impl App {
         if let Some(row) = ring.iter_mut().find(|r| r.id == msg_id) {
             row.reactions = items;
         }
+        // il server ha detto la sua: non si torna più indietro
+        self.react_undo.remove(&(peer_id, msg_id));
+    }
+
+    /// Risposta a una mia reazione: se è stata rifiutata, le reazioni del
+    /// messaggio tornano com'erano.
+    pub fn settle_reaction(&mut self, peer: ChatId, msg: i32, ok: bool) {
+        let before = self.react_undo.remove(&(peer, msg));
+        if let Some(items) = before.filter(|_| !ok) {
+            self.apply_reactions(peer, msg, items);
+        }
     }
 
     /// Toggle locale immediato di una reazione sull'ultimo cursore (il
@@ -619,15 +633,16 @@ impl App {
         let Some(row) = ring.iter_mut().find(|r| r.id == mid) else {
             return;
         };
+        self.react_undo.entry((pid, mid)).or_insert_with(|| row.reactions.clone());
         // Telegram senza Premium ammette una sola reazione per messaggio:
         // se il mio voto sta già su questa emoji la tolgo; se sta su
         // un'altra cambia bersaglio; il mio voto non resta mai su due item
-        if retract(row, |r| r.mine && r.emoticon == emoticon) {
+        if retract(row, |r| r.mine && model::same_emoji(&r.emoticon, emoticon)) {
             return;
         }
         // cambio bersaglio: il mio voto vecchio cala (item via se resta a zero)
-        retract(row, |r| r.mine && r.emoticon != emoticon);
-        match row.reactions.iter_mut().find(|r| r.emoticon == emoticon) {
+        retract(row, |r| r.mine);
+        match row.reactions.iter_mut().find(|r| model::same_emoji(&r.emoticon, emoticon)) {
             Some(item) => {
                 item.count += 1;
                 item.mine = true;
@@ -1056,6 +1071,33 @@ mod tests {
             asked.push(photo_id);
         }
         assert_eq!(asked, [-71, -72]);
+    }
+
+    #[test]
+    fn reazione_rifiutata_torna_com_era() {
+        let pid = ChatId(1);
+        let mut app = App { contacts: vec![dialog("Anna", 1, false)], open: Some(pid), msg_cursor: Some(7), ..App::default() };
+        let mut r = row(7, "x");
+        r.reactions = vec![model::ReactionItem { emoticon: "❤".into(), count: 2, mine: true }];
+        app.histories.insert(pid, [r].into());
+        let seen = |app: &App| -> Vec<(String, i32, bool)> {
+            app.histories[&pid][0].reactions.iter().map(|i| (i.emoticon.clone(), i.count, i.mine)).collect()
+        };
+        app.optimistic_react("🦄");
+        assert_eq!(seen(&app), [("❤".into(), 1, false), ("🦄".into(), 1, true)]);
+        app.settle_reaction(pid, 7, false);
+        assert_eq!(seen(&app), [("❤".into(), 2, true)]);
+        // lo stesso cuore, scritto col selettore: si toglie, non si aggiunge
+        app.optimistic_react("❤️");
+        app.settle_reaction(pid, 7, true);
+        assert_eq!(seen(&app), [("❤".into(), 1, false)]);
+    }
+
+    #[test]
+    fn le_reazioni_veloci_di_telegram_sono_ammesse() {
+        for e in model::quick_reactions(Some(ChatId(1))) {
+            assert!(model::TG_REACTIONS.contains(e), "{e}");
+        }
     }
 
     #[test]

@@ -173,6 +173,9 @@ playback: {}
 reazione salvata
 reaction saved
 
+reazione non ammessa in questa chat
+reaction not allowed in this chat
+
 reazione: {}
 reaction: {}
 
@@ -786,9 +789,6 @@ Photos, stickers and thumbnails
 Foto, sticker e miniature salvati sul disco vengono cancellati; si riscaricano quando servono.
 Photos, stickers and thumbnails saved on disk are deleted; they're downloaded again when needed.
 
-GIF in caricamento…
-GIF loading…
-
 Gli sticker restano sempre visibili; i media condivisi nella scheda della chat si scaricano quando la apri.
 Stickers are always shown; shared media in the chat profile are downloaded when you open it.
 
@@ -1146,9 +1146,6 @@ Favorites
 
 Recenti
 Recent
-
-foto in caricamento…
-photo loading…
 
 Abbandona canale
 Leave channel

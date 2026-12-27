@@ -690,7 +690,8 @@ pub fn run_worker(wa: Wa, mut req_rx: mpsc::UnboundedReceiver<Request>, out: mps
                 }
                 Request::React { peer_ref, msg_id, emoticon } => {
                     tokio::spawn(async move {
-                        let _ = out.send(Response::Reacted(wa.react(peer_ref, msg_id, emoticon).await));
+                        let res = wa.react(peer_ref, msg_id, emoticon).await;
+                        let _ = out.send(Response::Reacted { peer: peer_ref.id, msg: msg_id, res });
                     });
                 }
                 Request::Search { peer_ref, query } => {
@@ -731,7 +732,10 @@ pub fn run_worker(wa: Wa, mut req_rx: mpsc::UnboundedReceiver<Request>, out: mps
                             }
                         }
                         let _gate = permits.acquire_owned().await;
+                        let clip = crate::loader::cache_raw(&key, "mp4");
                         conv_job(key, fetch_raw(&wa.client, &media), &out).await;
+                        // del video serviva solo il fotogramma
+                        let _ = tokio::fs::remove_file(clip).await;
                     });
                 }
                 Request::Save { media, name } => {

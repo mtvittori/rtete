@@ -50,6 +50,8 @@ struct MediaInner {
     key: String,
     ext: &'static str,
     emoji: String,
+    /// larghezza e altezza dichiarate nel messaggio
+    dims: Option<(u32, u32)>,
     inner: Box<dyn Any + Send + Sync>,
 }
 
@@ -57,7 +59,25 @@ impl MediaRef {
     /// `key`: nome stabile per la cache; `ext`: estensione dell'originale
     /// ("jpg", "png", "webp", "gif" o "bin"); `emoji`: quella dello sticker.
     pub fn new<T: Any + Send + Sync>(key: String, ext: &'static str, emoji: String, inner: T) -> Self {
-        Self(Arc::new(MediaInner { key, ext, emoji, inner: Box::new(inner) }))
+        Self::with_dims(key, ext, emoji, None, inner)
+    }
+
+    /// Come `new`, con le misure dell'immagine o del video: la bolla prende
+    /// la forma giusta prima ancora che arrivi l'anteprima.
+    pub fn with_dims<T: Any + Send + Sync>(
+        key: String,
+        ext: &'static str,
+        emoji: String,
+        dims: Option<(u32, u32)>,
+        inner: T,
+    ) -> Self {
+        let dims = dims.filter(|(w, h)| *w > 0 && *h > 0);
+        Self(Arc::new(MediaInner { key, ext, emoji, dims, inner: Box::new(inner) }))
+    }
+
+    /// Larghezza e altezza, se il messaggio le dice.
+    pub fn dims(&self) -> Option<(u32, u32)> {
+        self.0.dims
     }
 
     pub fn key(&self) -> &str {
@@ -211,8 +231,40 @@ pub struct ReactionItem {
     pub mine: bool,
 }
 
-/// gli otto empresi veloci della scelta (tasti 1..8).
-pub const QUICK_REACTIONS: [&str; 8] = ["👍", "❤", "🔥", "😂", "🎉", "😮", "🙏", "👎"];
+/// Le reazioni veloci di Telegram (tasti 1..8): solo fra quelle ammesse.
+const QUICK_TG: [&str; 8] = ["👍", "❤", "🔥", "🤣", "🎉", "😱", "🙏", "👎"];
+/// Quelle di WhatsApp, che accetta qualunque emoji.
+const QUICK_WA: [&str; 8] = ["👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "🎉"];
+
+/// Tutte le reazioni standard di Telegram, scritte come le vuole il server
+/// (senza selettore U+FE0F): le altre emoji le rifiuta. L'elenco è quello di
+/// `ReactionTypeEmoji` in core.telegram.org/bots/api.
+pub const TG_REACTIONS: &[&str] = &[
+    "❤", "👍", "👎", "🔥", "🥰", "👏", "😁", "🤔", "🤯", "😱", "🤬", "😢",
+    "🎉", "🤩", "🤮", "💩", "🙏", "👌", "🕊", "🤡", "🥱", "🥴", "😍", "🐳",
+    "❤‍🔥", "🌚", "🌭", "💯", "🤣", "⚡", "🍌", "🏆", "💔", "🤨", "😐", "🍓",
+    "🍾", "💋", "🖕", "😈", "😴", "😭", "🤓", "👻", "👨‍💻", "👀", "🎃", "🙈",
+    "😇", "😨", "🤝", "✍", "🤗", "🫡", "🎅", "🎄", "☃", "💅", "🤪", "🗿",
+    "🆒", "💘", "🙉", "🦄", "😘", "💊", "🙊", "😎", "👾", "🤷‍♂", "🤷", "🤷‍♀",
+    "😡",
+];
+
+/// La chat è di WhatsApp? I suoi id stanno sopra quelli di Telegram
+/// (vedi `chat_id_of` nel backend).
+pub fn is_wa(chat: ChatId) -> bool {
+    chat.0 >= 1 << 41
+}
+
+/// Le otto reazioni veloci della chat.
+pub fn quick_reactions(chat: Option<ChatId>) -> &'static [&'static str; 8] {
+    if chat.is_some_and(is_wa) { &QUICK_WA } else { &QUICK_TG }
+}
+
+/// La stessa emoji, con o senza selettore di variante («❤» e «❤️»).
+pub fn same_emoji(a: &str, b: &str) -> bool {
+    let bare = |c: &char| *c != '\u{fe0f}';
+    a.chars().filter(bare).eq(b.chars().filter(bare))
+}
 
 pub enum RowKind {
     Text(String),

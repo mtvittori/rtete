@@ -264,8 +264,8 @@ pub fn row_meta(row: &model::HistoryRow, tz: &jiff::tz::TimeZone) -> String {
 }
 
 /// La barra delle reazioni veloci: l'emoji scelta tra parentesi quadre.
-pub fn react_bar(idx: usize) -> String {
-    model::QUICK_REACTIONS
+pub fn react_bar(chat: Option<model::ChatId>, idx: usize) -> String {
+    model::quick_reactions(chat)
         .iter()
         .enumerate()
         .map(|(i, e)| {
@@ -694,7 +694,7 @@ fn draw_history(f: &mut Frame, app: &mut App, area: Rect, cmds: &mut Vec<Cmd>) {
     // riquadro di composizione: ambra in modifica, giallo se cancella,
     // l'immagine quando c'è una foto dagli appunti da inviare,
     // la barra delle reazioni quando è aperta (sostituisce il testo)
-    let react_bar = app.react_open.then(|| react_bar(app.react_idx));
+    let react_bar = app.react_open.then(|| react_bar(app.open, app.react_idx));
     let (c_border, c_title): (Color, Option<String>) = if app.react_open {
         (
             ACCENT,

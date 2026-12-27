@@ -264,7 +264,7 @@ pub enum Response {
     Searched { peer: ChatId, res: Result<Vec<SearchHit>, String> },
     Saved(Result<String, String>),
     Played(Result<String, String>),
-    Reacted(Result<(), String>),
+    Reacted { peer: ChatId, msg: i32, res: Result<(), String> },
     Link(Result<LinkHit, String>),
     Forwarded(Result<String, String>),
     Dialogs(Result<Vec<DialogInfo>, String>),

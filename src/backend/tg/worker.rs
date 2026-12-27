@@ -299,7 +299,7 @@ pub fn run_worker(
                         let res = super::send_reaction(&cl, peer_ref, msg_id, emoticon.as_deref())
                             .await
                             .map_err(|e| e.to_string());
-                        let _ = out.send(Response::Reacted(res));
+                        let _ = out.send(Response::Reacted { peer: peer_ref.id, msg: msg_id, res });
                     });
                 }
                 Request::Link(link) => {
