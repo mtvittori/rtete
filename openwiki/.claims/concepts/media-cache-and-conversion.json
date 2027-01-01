@@ -1,24 +1,36 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:18154c6427acf5af771d900b46249ce8f8a0db18757db9b3f3336158c16e33c6",
+  "pageVersion": "sha256:f040623a8d4368928a5b99e6452842d982974cdb6f876ed0b3f4711d25799e3e",
   "claims": [
     {
       "id": "claim_494d74849654496f9d9d9120a6ba6453",
-      "statement": "convert_to_png returns an existing cached PNG immediately, otherwise fetches the original and converts it in spawn_blocking, deleting the partial PNG if conversion fails.",
+      "statement": "convert_to_png returns an existing cached preview immediately (cached_preview), otherwise awaits the fetch future and re-checks, then runs convert_sync in spawn_blocking writing to a temporary .tmp.png; on success it renames the temp file to <key>.png, and on conversion error or panic it deletes the partial temp file so a broken PNG is never left looking ready.",
       "evidence": [
         {
-          "resource": "repo://src/loader.rs#L81-L113",
-          "version": "repo-lines-v1:sha256:19f42ba488a39b57a1c11f388940cb93237caaa6450b3e558d88191086a5cff2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjOGQ2MGMzMmU1MGYwNTQ4ZDY5NDJmNjVlNTU3ZDU1NTBlMWU1NTg2NDQ5NjZmNmU4MzIwYzFlODJmOTE1NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1MDYxYmJhNzdmMDQ2Y2ZiZDQ2Y2I2NTFkOGE4ZTkzMDVkYTgxNDI2ZDdkOGNiY2EzMzhlMmJmMWJkNGY4MGEifQ"
+          "resource": "repo://src/loader.rs#L155-L192",
+          "version": "repo-lines-v1:sha256:8ae304dc836efbf7aec7951ea1a585c371819b6cb70eb30a73b5c5c1676b4791:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjOGQ2MGMzMmU1MGYwNTQ4ZDY5NDJmNjVlNTU3ZDU1NTBlMWU1NTg2NDQ5NjZmNmU4MzIwYzFlODJmOTE1NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1MDYxYmJhNzdmMDQ2Y2ZiZDQ2Y2I2NTFkOGE4ZTkzMDVkYTgxNDI2ZDdkOGNiY2EzMzhlMmJmMWJkNGY4MGEifQ"
+        },
+        {
+          "resource": "repo://src/loader.rs#L56-L65",
+          "version": "repo-lines-v1:sha256:bae4f5d8839bbb6f68602423a75d97adcc455a7304eaf8fb9b27a735f646a466:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZjViM2EyY2E3OGE4YTdmZTNhMDRmODcwYTc3MmM5ZjZhNzBkZWEzYjBjYTQ5MjllMDliNmQ1MzliZGRlNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1NTY5NDQ3OGM4MGZiYjkyZWFhOWNjY2E3ZGJhNWIxZWYzNTIxNWE2OTdhNTBhOWRkNmM4YjIwMDhlNzkzNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmMTNkZmQwNmNiNzgwYzMyNzdkZTQyOTEzMjcwM2M1YjFmYjJkNTIzYmRjMjUwYjdmMGJhODgyNGU0Nzg2ZGYifQ"
         }
       ]
     },
     {
       "id": "claim_960f6a70f6694ba398cd6a9d68f99018",
-      "statement": "loader::convert_sync turns a cached original into a renderable PNG/APNG: a file with the .mp4 extension is handled by ffmpeg as a single-frame poster scaled to at most 640 px wide; for all other inputs the format is sniffed from magic bytes — APNGs (an acTL chunk in the first 1 KiB) are copied unchanged, static PNGs up to 1000 px on the long side are copied, JPEG/WebP/larger PNGs are decoded with the long side capped at 1000 px and re-encoded as RGBA PNG, GIFs ≤ 700 px are re-encoded as APNG (max 80 frames), and larger GIFs contribute only their first frame.",
+      "statement": "loader::convert_sync turns a cached original into a renderable image: a file with the .mp4 extension goes straight to ffmpeg as a single-frame poster scaled to at most 640 px wide; webm files also go to ffmpeg but with -c:v libvpx-vp9 to preserve transparency; tgs (Lottie) files are rendered locally by tgs_poster as a 512 px PNG of the first (or middle, if the first is nearly empty) frame; for other inputs the format is sniffed from magic bytes — APNGs (an acTL chunk in the first 1 KiB) are copied unchanged, static PNGs up to 1000 px on the long side are copied, JPEG/WebP/larger PNGs are decoded with the long side capped at 1000 px and re-encoded as RGBA PNG, GIFs ≤ 700 px are re-encoded as APNG (max 80 frames), and larger GIFs contribute only their first frame.",
       "evidence": [
         {
-          "resource": "repo://src/loader.rs#L165-L218",
-          "version": "repo-lines-v1:sha256:eee5befb43525a6bbf22a2f400985548002c96fca6306d41f2e4a2d3d8d81ade:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNzA1MjJhZDk4NzkyYjZiNzYxNzkwNzcyYWNkZGE3N2M3M2RlZjZlNGY3NWFmYzQwMDUyN2M0YzliYzYwMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZTlkYWU1NDA4YzZhYWZjM2IzMGFjNzUwMGFjY2QzOTIxYTVhZmM4MjMyZWI3OWI2ZDY0MWNjOTBlODRmOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1MWJmZGYyYTQzNWMxNGRjYThhYzA1N2MxNzIzYjczMGQ1YTQ4NmUyYjI4YWVlNjllZGRmYTFkYjgzOGY5NjgifQ"
+          "resource": "repo://src/loader.rs#L296-L309",
+          "version": "repo-lines-v1:sha256:e0cbf97d2e5c9b8d646942c8c0d75d7e68fea9bed59cf03e9b6cefba307b4034:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5ZDBlMzlmMTU0ZjRiNmFkMGExNTQxM2ZkYjIwZTRiYzRmYmY5MDVhNGU1ZDJkYmQyODlhMDE1NWVlNDJmY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhYWYxZDA2NGFhZDNmYzAxMDA4ZTc1Y2Q4MDNmZjZjZjgyNGI4ODA5NzU5NmNlMmFiYzk0ODkxNWUzY2VjZTgifQ"
+        },
+        {
+          "resource": "repo://src/loader.rs#L335-L361",
+          "version": "repo-lines-v1:sha256:4bb24208751e124abb8d434fb03f59ed0a02028b34007ff7bc074716be4b1342:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5NDA3YzFlN2U0ZDIzYWFiYWMyY2VkYWVkNDM4YTIzYzg0MjI2MjE4ZDQ5NjI2MzljZmI0MjU0MzQ2MzViZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZTlkYWU1NDA4YzZhYWZjM2IzMGFjNzUwMGFjY2QzOTIxYTVhZmM4MjMyZWI3OWI2ZDY0MWNjOTBlODRmOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiZmM1ODg4YjA2MTYwYzQ2NzI1ZDYyYWUxMzc2NWM3YzUwZTE1NmFkYjU2ZmZhMDM5MjQ1MTAzODk5M2FmNWIifQ"
+        },
+        {
+          "resource": "repo://src/loader.rs#L363-L402",
+          "version": "repo-lines-v1:sha256:e8afe1899886ed1538f0be23faad68be0efdb7a89713cce99c92849d4867f43d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ZGEwYWI4MTViNzY0NGVmZGVhZDY0YmNmZWYwYzZkOGRmNzg5MjlmMzkyOWQyMTQ3MDlhYjJkMjIwZmZlZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1MWJmZGYyYTQzNWMxNGRjYThhYzA1N2MxNzIzYjczMGQ1YTQ4NmUyYjI4YWVlNjllZGRmYTFkYjgzOGY5NjgifQ"
         }
       ]
     },
@@ -27,11 +39,11 @@
       "statement": "GIFs up to 700 px are re-encoded as APNG with at most 80 frames using a two-pass streaming encoder that keeps one frame in memory at a time; larger GIFs keep only the first frame.",
       "evidence": [
         {
-          "resource": "repo://src/loader.rs#L201-L210",
+          "resource": "repo://src/loader.rs#L385-L394",
           "version": "repo-lines-v1:sha256:be0f6343a6ce202611fe6afb3b8383daa1819d40b383bf971efe9d014527c053:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3NzU1MTFlNTY0MjlmNTRhMTI2MDg5MWZkODgxZjY3OTY2MjVjN2NiZjg1YzZiNjkwMGFjYTkyZmJjOWVjNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4OWY0MjY0NDQ5MzFhYmI4NmZjZWZiZTNjZGZjOWE1YjM3MDY2YjdjNWU1NmE3ZmYwM2ViYWJjNzE0N2E1MDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlNDQ1ZGNhNWIzYmI1OTQ1MDdkMjJiOWY5NWZhYjBhNTBkMTBmODEwN2I5ZjUyNDFhY2M2Yzk1ZjQ2NzNkMDAifQ"
         },
         {
-          "resource": "repo://src/loader.rs#L248-L327",
+          "resource": "repo://src/loader.rs#L432-L511",
           "version": "repo-lines-v1:sha256:f75fadc0d6060cd02e377288191a2b156fc967acee1c84f1c37164a7ae6afd06:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNTJmZjdmMDQyYTFjNGMwNzYyODA3OWU4YjY3YWQ0MDJjZjg2MWIwM2RiM2NiNWM3ZmVmZDM4ZTE0ODJkZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -52,39 +64,47 @@
     },
     {
       "id": "claim_d65e411dc4a34a68a99b7c2676e2702d",
-      "statement": "Cache pruning deletes the oldest regular files in assets/ beyond a byte cap and a file cap of max(200, bytes/64 KiB); the default is 32 MiB and the GUI uses its configured cache size.",
+      "statement": "Cache pruning drops zero-byte files older than 60 s first, then deletes regular files directly inside assets/ beyond a byte cap and a file cap of max(200, bytes/64 KiB) in value order: PNG previews whose original is still present rank first (rebuildable offline), standalone PNGs next, originals last because WhatsApp download links expire; within each group oldest first. The TUI prunes against a hard-coded 512 MiB default (CACHE_MAX_BYTES); the GUI prunes to its configured cache_mb (low-power clamps to 32 MB).",
       "evidence": [
         {
-          "resource": "repo://src/gui/net.rs#L161-L182",
-          "version": "repo-lines-v1:sha256:ce0cfb688c3192d854044622d1a1d0bcc243085b65df478af7a5a7084852c173:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1NTdlMjhkNTZhODZhZDkyOTQwNzAxMmNmZWE1OTA3NzYwMGNiOGJlNWJmYTdlYmRhNTAzYTUzNDQ4ZWFkZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZjRhOGE4MTUwYjQ0MTA2NzRlNTI0YzdjMzIxNDhmZTE5OWJmMTI1ZDVmMjY0MWEyMjY3YmEyMGU2YTVkNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0NzczM2ViNTYwYzllZjhkMTU2MGY1YzA3YzM1NTUxY2JkM2UwM2MwOTRlM2Q2MDQ2OTEzMzJiMTU3MGQ3OTQifQ"
+          "resource": "repo://src/gui/net.rs#L163-L184",
+          "version": "repo-lines-v1:sha256:ce0cfb688c3192d854044622d1a1d0bcc243085b65df478af7a5a7084852c173:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1NTdlMjhkNTZhODZhZDkyOTQwNzAxMmNmZWE1OTA3NzYwMGNiOGJlNWJmYTdlYmRhNTAzYTUzNDQ4ZWFkZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZjRhOGE4MTUwYjQ0MTA2NzRlNTI0YzdjMzIxNDhmZTE5OWJmMTI1ZDVmMjY0MWEyMjY3YmEyMGU2YTVkNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5MmRhOGQ0MDEzYWIyNGM5YzNhMWMzNjU1NzUwN2Q5ZjhkZTU3MTNmNmE4YzJiZGVkZWRkOWIyMzgzY2ZkODIifQ"
         },
         {
-          "resource": "repo://src/gui/settings.rs#L165-L165",
-          "version": "repo-lines-v1:sha256:a7ad1031cc5f17a3f9633de7f26ce447f1f0f77b971db05ee29f48f2535297b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTdhZDEwMzFjYzVmMTdhM2Y5NjMzZGU3ZjI2Y2U0NDdmMWYwZjc3Yjk3MWRiMDVlZTI5ZjQ4ZjI1MzUyOTdiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTdhZDEwMzFjYzVmMTdhM2Y5NjMzZGU3ZjI2Y2U0NDdmMWYwZjc3Yjk3MWRiMDVlZTI5ZjQ4ZjI1MzUyOTdiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzUwOWU3ODJhMTQ2MDJlNWRiOTY5ZTk2Y2RhM2M3ZjNiOWE4MmNhZjY2MzYwMTFiODJlNTYwNThkNjg4MTcyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGYwNDM0ODlhZjEyMGQwZmU4MzRjOWUzOGRjZjRjNDhjMTUyNGY5Yzk5MTFiMGVmYTc1OTMyMDMzMDk4MTk4OSJ9"
+          "resource": "repo://src/gui/settings.rs#L303-L307",
+          "version": "repo-lines-v1:sha256:abd4627d9b995ad63943285f28e6dc63a57462205bf77b4c226d4edb5f899a9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWI2MzM1ZTFkM2RlMGM0YzhiOTJhY2FhMmE4YTUzMDUwNjZhNmY2NzYzY2FlOTEzNWFmYjE2MjkwYTA1MWZmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTg1Y2EwN2U0MTJiOGQ3YjVlZDVmMjQxNGFhZTEwMmFjOTU3MzhhYWE1ZTNhNDRlMDMzNzY2ODk4ZTUzMmM5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzI2MTE1YTc5Yzk1MWRiMWUyNzNiZjNhNDkyNTdkNjA3NTI5MmI4NDNkZmQ1M2M3NTk4ZWVlN2I1OGIyM2JiOSJ9"
         },
         {
-          "resource": "repo://src/loader.rs#L44-L79",
-          "version": "repo-lines-v1:sha256:f6bd826af68de1684184ab2d9c49484d17c702c5b1d9a651df40aeeb6b593c6c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MzMwYjdjZGEzYzIzZmMzNmUyZmY5MWFhMWRlYjcyZjUwZDI5MjBiMzdlYWIyOGU0NGJmOTc4MjQyOTQ3YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4ZTg5NGY4NmRkZjI4MTg2ZTdiOTAyN2QzYTYwYTRlMTRkNWE2MzNiOWJkZWI0NmUzMTg0NWY3ZmY1NjQ3NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmOGYzNzg1NzcwYzE5NDg4ZDk3YWRmYjNmMWRlY2IxMDQ4MzU5NGEyNDQzMTI3M2FjNDNiNjJiMTAyMzgwN2UifQ"
+          "resource": "repo://src/loader.rs#L74-L153",
+          "version": "repo-lines-v1:sha256:8857900f9ff64fea6c9288cf606cf8ae004ad577b5f89212f8eea65324a9bf07:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MzMwYjdjZGEzYzIzZmMzNmUyZmY5MWFhMWRlYjcyZjUwZDI5MjBiMzdlYWIyOGU0NGJmOTc4MjQyOTQ3YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNjQ4NzgzN2JhYTg4OGRjNTc3YjgwMTFjM2MzMjNhNjliMWJlMWFmNDU0ZGI2ODE4MjEzYmYzYTljMWM4OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmOGYzNzg1NzcwYzE5NDg4ZDk3YWRmYjNmMWRlY2IxMDQ4MzU5NGEyNDQzMTI3M2FjNDNiNjJiMTAyMzgwN2UifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L76-L76",
+          "version": "repo-lines-v1:sha256:99bfa2de1919b7df4d61f04967a8ad6b900ad3f28e657583c7c1a7165781eb45:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTliZmEyZGUxOTE5YjdkZjRkNjFmMDQ5NjdhOGFkNmI5MDBhZDNmMjhlNjU3NTgzYzdjMWE3MTY1NzgxZWI0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTliZmEyZGUxOTE5YjdkZjRkNjFmMDQ5NjdhOGFkNmI5MDBhZDNmMjhlNjU3NTgzYzdjMWE3MTY1NzgxZWI0NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTE1NmU2OGMxMTNkMTdkYzg2ZDQyMjYxNjIxZTI1MDliNGVjZTQ5YTAwOTQ1Y2U1OTM5OTgxYmY3YTM2MWYyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDIyNDg3YWQ1YWFlYTEzOTAyYmNlMWFkNmIzZTcyZDg0MzQwMzk5YmNlNjgyNjJhNTUxZDNiM2I1OTZhZWJhOSJ9"
         }
       ]
     },
     {
       "id": "claim_28ff6605fa8d4c739f970c12bd836dc4",
-      "statement": "Telegram avatars are downloaded to a .part file and renamed so incomplete downloads never appear cached.",
+      "statement": "Telegram downloads (including avatars via fetch_to) buffer the bytes fully, reject empty results, write them to a .part file and rename it into place, so an incomplete or truncated download never appears cached.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L111-L137",
-          "version": "repo-lines-v1:sha256:73e108a9195cd8e917a2471bd8b5aea91c5fc67bb98481803d1f7226c531efd1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MjBlM2Q2NmFkZjc5N2I0MmFhYmJlNjY5ZWJiZDEwNjUzZWZjZDFjNzIxMjM2YmY2OThmZGRlY2Y1M2Y4YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1Mzk2OTU0MWIzZjZmMWFlOTFjNzExYjA4Zjc0ZjU4ZTI3ZjIwZjJkZmZhMjUxMjJlMDBlYWZhOGMyMzY4NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhZTQwMGQwOWE1YmUzYWY1YmYyMGE3NWEzMDc5Njc2NjIzZmQ4NzQyNTA2YTIyY2QxYTA1MWY4MDViMmQ3OTAifQ"
+          "resource": "repo://src/backend/tg/mod.rs#L143-L163",
+          "version": "repo-lines-v1:sha256:c5a8981e73742545500a1fb0937c17a0705644ea227b6a7cf2e71fabed80d75a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MjBlM2Q2NmFkZjc5N2I0MmFhYmJlNjY5ZWJiZDEwNjUzZWZjZDFjNzIxMjM2YmY2OThmZGRlY2Y1M2Y4YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1Mzk2OTU0MWIzZjZmMWFlOTFjNzExYjA4Zjc0ZjU4ZTI3ZjIwZjJkZmZhMjUxMjJlMDBlYWZhOGMyMzY4NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhZTQwMGQwOWE1YmUzYWY1YmYyMGE3NWEzMDc5Njc2NjIzZmQ4NzQyNTA2YTIyY2QxYTA1MWY4MDViMmQ3OTAifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/mod.rs#L1892-L1912",
+          "version": "repo-lines-v1:sha256:2889c07cb1f6c2b51febbe61fcf64da65154f05f85aa07bd6ef180036d02999f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5NTdhZjNlNjU5YTJiYTc1NTA4NWFhMjk1NGFkM2UzODgyMzA5ZDM0NTYwMjY0N2ZhZmVkNzY1YjdlNjJhNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1MTZhMjU2MTk5YThhMWY4ZTkwNDBkZTA4NTU2YTc1NTMyMjM4NjEzOTExMmY2OWY1MDE3NjI3MTVkZjdlOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNDdmMmRiNDUzNGEwY2ZmMWZmMGIxOGZhZTY3OTg4YWY1NTJlMGVkODhkYTM3NjM1MjYwMzAzMzE1Y2JhZmUifQ"
         }
       ]
     },
     {
       "id": "claim_f639025397e149a7addb9ba77c7e262b",
-      "statement": "MediaPrefs::auto decides which chat rows auto-convert: animated sticker rows never, static sticker rows always, photo rows and GIF videos (Video { gif: true }) follow the photos flag, ordinary video thumbnails follow video_thumbs, and every other row type is skipped.",
+      "statement": "MediaPrefs::auto decides which chat rows auto-convert: all sticker rows always (they weigh only tens of kB), photo rows and GIF videos (Video { gif: true }) follow the photos flag, ordinary video thumbnails follow video_thumbs, and every other row type is skipped.",
       "evidence": [
         {
-          "resource": "repo://src/app.rs#L78-L89",
-          "version": "repo-lines-v1:sha256:dfd7073c4feb648501eebfc6680ac68676949aa4338ff699f26aec22396d01aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYzc1ODFhYjJhMTMzZjQwNThlZTBmZmExMmRjNzJiOGM1MmIxYmNkZmQ3NDY2N2M2Nzc2N2UwZjVmMWY4ZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmMTU4NzE2Mjg4NTRjNTI1MjRkMjAxOTQxNmY0ZWU1ODQwOTgyZGZmMDg1Mzk4ZGQ3ZTg3YWJlNmU0OTNiNDIifQ"
+          "resource": "repo://src/app.rs#L79-L91",
+          "version": "repo-lines-v1:sha256:d1e59a0d52336b43ea7aa5234329039e83ddc0cdc8100831456ca7dfedda2d2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYzc1ODFhYjJhMTMzZjQwNThlZTBmZmExMmRjNzJiOGM1MmIxYmNkZmQ3NDY2N2M2Nzc2N2UwZjVmMWY4ZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmYzgwMWM4OWVjNDhhMTc2YjQ4ZTEzNDEwYmM2YmVkNDI5NDI1NzMxNTJjYmFlNzk5ODA1ODdiMzQxZDkwMzMifQ"
         }
       ]
     },
@@ -93,26 +113,30 @@
       "statement": "Telegram MediaRef extensions are derived from the media type and MIME (jpg for photos; gif, png, webp, jpg or bin for documents).",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L68-L81",
+          "resource": "repo://src/backend/tg/mod.rs#L92-L105",
           "version": "repo-lines-v1:sha256:db735a47900121a3948c3b66b4e9a064aea593af5256945f5d588744cca6d401:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxYTQ0YmU0ZTIwNDA3M2RmODRiNDhkNWZhMTExY2VhMjc0NzUzOGM1YmJmYWVjNDlhYWQ1M2M2NWQ5ZDc0YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0NmFiMGQ0YzQ5ZGY3ZTI0N2E3YTc4ZmQ2YmEyZWZhMmUyNzJkZTk1ZTk0MDdmOTRhMWU5ZDg4MzExNTk2NTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0YWVjY2UyNWE1N2NjODc3NzY0ZDRiNTVmOGVkYTQxZTE5NzcyOGY4YjY2Njc3NzZkNGVlNmRlOWMzZGFmNDIifQ"
         }
       ]
     },
     {
       "id": "claim_db375b5167034815816711eb0832aed1",
-      "statement": "Telegram GIFs are animated mp4 documents: backend fetch_raw downloads any document with the Animated attribute of at most 8 MiB whole into cache_raw as <key>.mp4, while ordinary videos only get their largest jpg thumbnail; if such a GIF is already cached merely as a static thumbnail, the request dispatcher detects the missing mp4 via wants_gif_file and downloads the full file before converting.",
+      "statement": "Telegram GIFs are animated mp4 documents: backend fetch_raw downloads any document with the Animated attribute of at most 8 MiB (GIF_MAX_BYTES) whole into cache_raw as <key>.mp4, while ordinary videos only get their largest jpg thumbnail; if such a GIF is already cached merely as a static thumbnail, wants_gif_file detects the missing mp4 and the worker dispatches fetch_raw again before converting, letting the row upgrade to a live animation. A failing sticker download is retried once through sticker_from_set, which re-fetches a fresh reference from the sticker's set.",
       "evidence": [
         {
-          "resource": "repo://src/backend/tg/mod.rs#L1684-L1701",
-          "version": "repo-lines-v1:sha256:a8b7af8ab851a1f11a349a055f7c62352da7fe440170238442fd8ff0c9acc475:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwOTVjM2VlN2RiYTc2YjQzYzgxMmY0MGJjYTY3ZmNmYWQxM2E4MzBhZGE1MDFmMzczYmQyZmJiMjM1ODJlMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyNDg1NGRjN2M3MzVmMTM3M2RkNjNjOTkyNjZlMTA1YjU5NmVhNjU4Y2IxMmE1YjllZTNiZTE0MDM5MzQxOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhYjE5ZThjOGJlMWE5ZDczNDBmMTJlZmUyN2U1OTA1YjM4MzNhNDk0OThmMmMwMTdmNTdmOTRjMjdiNWYxZWQifQ"
+          "resource": "repo://src/backend/tg/mod.rs#L1923-L1938",
+          "version": "repo-lines-v1:sha256:bd9ed6153745dd00d00f67ccb4ff68b395912c8f2d5b74cd1a4632f6bed66cf6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MTZjZmVhY2I2NmQ2ZjY5NDg0ZGU2YmIwMjAxNWU4ZDA4MjY1NWI3MzVkODUzYzM3NjNjZGIxNjBjYWMwNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyMDAzNDhkMjAxNzJjYTY2MmNiNTA1YzdiOThjNWVmMmUxN2Y3NDQ4ZWI4NzRkYTllMjIzMTg5MjdiYTc5MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkZjU4OTJmYTcwMTViOWExYTQ1NzEzYWY3OWFmYjQ3YjU4OTRhYTRkNTdkOGM0YjZiNWFlOTYwMTY1ZWEzYjEifQ"
         },
         {
-          "resource": "repo://src/backend/tg/mod.rs#L232-L250",
+          "resource": "repo://src/backend/tg/mod.rs#L1940-L1989",
+          "version": "repo-lines-v1:sha256:19078fdf299d9103918b108fe7868cf3162bbced2480e922432229580925a5b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNGY5MzIxZjU3NmI3NzMwZjUyZDQwYzk2OGIwZTIyZmJmNmIyZTdlYTljNDczYjI3MzdhZDA0ZDQ3ODc4MWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNGVlNzBiZTc0YjI1NGY4NGIxMTk4MDBkNGQ5NzhkYjZkYzNmYWMyZGFkZTcwZjFhMGQ3OTM0MmQ3YTEzM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5MDI4NmVkMjg3YmNkYWU0MTM5YjFkMmZkNmYwNjRjOGY4MzYwNTdjZmY1OGNjMGU2MTg5NTBhYmM3ZGFlYWEifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/mod.rs#L350-L368",
           "version": "repo-lines-v1:sha256:55ab09733db3c2eb444efc8c1646abce69767c8c6e52ac6215a2c468d9cc6384:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MWMxYmNjYzQ3MmE1NTVlNmU0NWY2NTAwZjAyMGM5MmJlMzc3YmU5NDQ4ZjZkNGExYWJiMGI3N2RiMmI3OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ZGMwMTIwZTJiYTQ2ZjMxZTNkYzdjOTUwZDhmN2FiNzAyZjAzZjcyM2Q2Mjk0ZTJlNTEwOGQ2M2U5ZTlmN2IifQ"
         },
         {
-          "resource": "repo://src/backend/tg/worker.rs#L122-L131",
-          "version": "repo-lines-v1:sha256:4403ea6b4ecd6c9e1a7766d1b66f90d868781b67a960c71c271c0617b974a024:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NzQyNTA0MjA1MjgzYTNmODRkNDAwMjE5MzkxM2U4NDA0YjBlZmM4N2ViMWNkYjczZWJiNGIyMjQ1YWI5NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZWViNDc3OTNkMDE4NDIyYzNkMmUzNTA5NDA1OTE2ZmZmYmU2YjFlZjAxZDdhY2UyMDc3OTQ5MTJiZDY1MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViZjFhMDlkMWNkZmNlZTg4MWUxZjk5MDRkZGI3NDM1Y2M2MzdhN2RmMDdmYzhmNDQxZjRhYWExOTMwNmU3MWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyODZkZDkwYjg5YTA1NzA5ZjNlYjNiYTg5NWJkYWIzOTFmOGJmZDQxMWJhNGZjZmM2ZmNkZjczMThlYWVlYzcifQ"
+          "resource": "repo://src/backend/tg/worker.rs#L182-L192",
+          "version": "repo-lines-v1:sha256:a497e6c67eed3b7eaa0a35284ab3b22c0b29f9aff7f8717c017a605ca239ab68:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NzQyNTA0MjA1MjgzYTNmODRkNDAwMjE5MzkxM2U4NDA0YjBlZmM4N2ViMWNkYjczZWJiNGIyMjQ1YWI5NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViZjFhMDlkMWNkZmNlZTg4MWUxZjk5MDRkZGI3NDM1Y2M2MzdhN2RmMDdmYzhmNDQxZjRhYWExOTMwNmU3MWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNGEyM2YwZWJhMDRiMTZlMGI1ZjI1MzU2NzVlMjEwNDFkYjg5MmEzNjI0OTA4NmZmOGViOWViNzA1YTI2YWQifQ"
         }
       ]
     },
@@ -121,28 +145,126 @@
       "statement": "The GUI derives MediaPrefs from its settings and forces all three flags (photos, video_thumbs, avatars) off when low-power mode is on, regardless of the individual toggles; the TUI keeps the default of all enabled.",
       "evidence": [
         {
-          "resource": "repo://src/app.rs#L72-L76",
+          "resource": "repo://src/app.rs#L73-L77",
           "version": "repo-lines-v1:sha256:70aa6f8b57d828caed0018cc8475b742d08036f0693a19a9f828b2b72f4af903:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjE4YzcwMTgyYTEwYmFkYmMxMDcwOWFkNTViNTRlNDIwZjNlM2NhODVlY2E0YzAyN2M1N2M3YTljMzk3ZGI0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWFhOWMxN2FhYjUzODFjMDFmZDA4MGI5NzYxMTA2NGM1ODdhOGYzYzY1YjI3YmIyNzA2NWI0YWIxOTIwNTVmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjg3ODg4MjZiOTMyOGIzYjE1YjJkNWZjMmY2MGVmZDg3YTlmMDU1N2U4NjdhMDJkN2M1NmZhMTJlNTFlYjI3ZCJ9"
         },
         {
-          "resource": "repo://src/gui/settings.rs#L260-L268",
+          "resource": "repo://src/gui/settings.rs#L288-L296",
           "version": "repo-lines-v1:sha256:2fb96ae8a224cf279afde5434626ed224e84c6e13c5ccd8af6fc42a4baf40f06:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2E4YTZiNWRjNGU5OGI0N2JjZjdmNTZmZGQxNTRkNDE0MTNhNDE1ZmZkOWMyOTJmNDcxNWQwMTQzOTlhZGI2NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk5YmRlZmVlYWNhNjM0MGUwMjkwZGM4NmU4ODljODlkNWUxODlhYTViYTQ0YjU4NWIzYjcwNzM0ZjRhNjJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWNkMDI5N2RiMTA2MDdmOTkyMzU2NDU2NThjYzhjNDNhMmNiNjcxNjA1MmY1YzA2NzA1OTlmYjc1YjhmMzJhOSJ9"
         }
       ]
     },
     {
       "id": "claim_3b23475fcde44b28ac4a3cac50650a36",
-      "statement": "App::refresh_preview_queue additionally queues conversion of the opened sticker panel's documents (truncated to 24) regardless of MediaPrefs; those docs bypass the per-row preferences filter that applies to chat history rows.",
+      "statement": "App::refresh_preview_queue prepends the opened sticker panel's documents (all of them, no truncation — an earlier overall cap left long sets without images) ahead of the chat-history rows regardless of MediaPrefs; those docs bypass the per-row preferences filter that applies to history rows.",
       "evidence": [
         {
-          "resource": "repo://src/app.rs#L812-L830",
-          "version": "repo-lines-v1:sha256:99b708605e7448469ea782954bcbf0803045ac7cf1360c22f87a218c8ca49ec5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZGQwYzBlNDU5M2FkN2QzMzdiYzc2MzM1NzE3YTE0YzZkNTExMGM5MmNiNDM0MWY1NWRiZGUxNDQ3Zjg1ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMifQ"
+          "resource": "repo://src/app.rs#L978-L998",
+          "version": "repo-lines-v1:sha256:ad64aec158d3cfb330647eac69ba1b4fa79d1ea1a5ddc6667eb9c747a03a4375:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZGQwYzBlNDU5M2FkN2QzMzdiYzc2MzM1NzE3YTE0YzZkNTExMGM5MmNiNDM0MWY1NWRiZGUxNDQ3Zjg1ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1542fab1fa28410fb1f98829f13e375c",
+      "statement": "The GUI enables a JPEG preview mode at startup (loader::show_jpeg): photo previews come straight from the cached original JPEG whenever it really starts with FF D8 FF and is at most 3 MiB (JPEG_MAX_BYTES), skipping the ~3x-larger PNG copy; both cached_preview and convert_to_png consult this mode, so small fresh photo downloads need no conversion pass, and loader::original exposes such cached jpg/png originals for the full-size viewer.",
+      "evidence": [
+        {
+          "resource": "repo://src/gui/main.rs#L555-L556",
+          "version": "repo-lines-v1:sha256:f2ccc938f95af1e9962312ab39c4ec5974d22d02b8b983af6568dbb1227e8d01:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmU3ZTNiZDAzNjhlMTU0YWFiYjI5Yzg3YmRjOTY3ZmM4ZmFhZTFlMTVhN2NkYWNjODZkNmVmODNjOGRiNjI1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJmMzY0YzFmNGIzZjg5YjUwMGY1NGI2YTM0YTE5OGIyMWMyODIyMmZmNzU0ZTk1NjIyYjBiNmIzMTYyYjdlNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzE2NGRkZmNmYjdjMjUzMDhhZWFmZDJiODFkMzY3Y2QzZGEzNDYxOTNmYjQ1NTdkNDIwNGMyOGVhZjNmNWZlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2NlZTA3MWZkMzU2MjFlOGNmMTI1ODAwYTk1ZDk1ZTRjZTI1Yjc2MGNjODNiNTM1NzYyODY1MDY5MjE2NWExMiJ9"
+        },
+        {
+          "resource": "repo://src/loader.rs#L194-L203",
+          "version": "repo-lines-v1:sha256:13f2a6ff3b72f3193adaeb1ff5f0b155a9f3e6e2988b5771a52b04dfe782cc23:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZGQwYzdlN2Y5MzYxNDA0MjM1N2E2NThhNGYyN2FlY2Y5NWE2MWVhNjg3MTU4OTYxNWJlZDBmMGVkYjE3ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjMjUxOTNiMTQ0MzUyMGIwY2YwMjNjOTcxODMzOTQyODc0NGQ2YjAzYjE5OGY0MDdjMTM0YTg0ZjJmYjFmNjcifQ"
+        },
+        {
+          "resource": "repo://src/loader.rs#L44-L72",
+          "version": "repo-lines-v1:sha256:f631524f6faa9dc9ed218e035d99dd9dbda4eed8eb86538ffdba770c4f577abe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkYzE0ZWEwMGU1ZTg0MDZmMmFjM2JmZjRjMDc2MzJkYWJhMGUxNTU5MTFmYzM5MmJkNTAwNTY3NGE1MzQxZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4ZTg5NGY4NmRkZjI4MTg2ZTdiOTAyN2QzYTYwYTRlMTRkNWE2MzNiOWJkZWI0NmUzMTg0NWY3ZmY1NjQ3NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkYjIyYzViZDg3YjNjOGRjYzNlNjYzYzRkODg5NWE2Yjc5ZGFkY2VmMTgyN2RiMTEyZDk1YzU3NGU0NzcxMzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d664eae63a52400eb1070a772e67122d",
+      "statement": "Animated Telegram stickers are not excluded from conversion but from automatic downloading: moving_sticker sniffs the cached file content (tgs/webm/webp-anim, caching per-key verdicts because Telegram does not say so in attributes), MediaPrefs::auto always converts static sticker rows, and the TUI animates TGS files itself frame by frame via its own tlottie-based Tgs renderer.",
+      "evidence": [
+        {
+          "resource": "repo://src/app.rs#L79-L91",
+          "version": "repo-lines-v1:sha256:d1e59a0d52336b43ea7aa5234329039e83ddc0cdc8100831456ca7dfedda2d2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYzc1ODFhYjJhMTMzZjQwNThlZTBmZmExMmRjNzJiOGM1MmIxYmNkZmQ3NDY2N2M2Nzc2N2UwZjVmMWY4ZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmYzgwMWM4OWVjNDhhMTc2YjQ4ZTEzNDEwYmM2YmVkNDI5NDI1NzMxNTJjYmFlNzk5ODA1ODdiMzQxZDkwMzMifQ"
+        },
+        {
+          "resource": "repo://src/loader.rs#L229-L294",
+          "version": "repo-lines-v1:sha256:f5f5cc1d22e3732f1d630238a87914fd5ea6b8f75160a047a9ed9eacebd49e7e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiOWEyODkxMmMwZWI5MjFlYmM5ZjEyZGM5YTdmOGFjOTFmMjU4MGFlNDgzZTkwYzAxMTg2Yzc3NGUxZjExZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1MGQ4NjU3YmM4OTA5YThhNmRjZDVmMjIzZWRjMzk4ZTNlZDdlNmIzNDAzNjI5OTQ3NTk4YmVkZDM0ZWNjY2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9d827bd99c2340019823477580d442f0",
+      "statement": "ensure_previews skips keys already in previews/pending or inside the failure-backoff window, and inserts a previews entry directly from cached_preview when the asset is already on disk without queueing a network job (except GIF-typed rows, which still queue so the mp4 can be fetched later); conversion_failed feeds exponential backoff 1 s → 60 s so refresh_preview_queue running on every layout change cannot re-trigger a broken download endlessly.",
+      "evidence": [
+        {
+          "resource": "repo://src/app.rs#L658-L695",
+          "version": "repo-lines-v1:sha256:f9af62f897035d3ad12bad2448fac8f91a3a453b4da7efa0f1f27f5b15aa82c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMTQ2MzAzZTliYjE0NTkyNWZiZTk0YTY0OGI3MjZjMWI4ZTQ3YmNkOWJkN2Y3NjEyMzhjNDNhZDU1OGRlZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxYzc3OWY2MWU5ZDYyNzU0NzU5Mzc4YjNmZDM2N2NhYTY4OGM3ODI4MDM2OGMwYTQzMWM2ZDM3ZDFmNDA5MzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_795a7621c4f24da2b0a98c233a04666d",
+      "statement": "Both backend workers limit conversions to two concurrent jobs with Semaphore(2) for flat RAM, and the Telegram dispatcher gives avatar downloads their own separate pic_permits Semaphore(2) so the hundreds of avatars requested at startup never block photos of the open chat.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/worker.rs#L158-L192",
+          "version": "repo-lines-v1:sha256:755d9d164bbd3d326bd59c972bd259fb6cdd7a04a197c439c1554d0b121276e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2ZWQ5NWE1ZGQ3MjYzMWMzN2E4YWIwYjE1YWY2NmZlNjg3MzYyOTg2ZDBiZGU5ZTkzOWJhMTIzMDY3OTMzNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmYWI3MTBkZGY3ODU5ZTU3NTc2NGE5MTNhMDAyYzc0NTg1ZmZhNzAwMTUxMGNiODgxMWRhODNkMmNmNzRiMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNGEyM2YwZWJhMDRiMTZlMGI1ZjI1MzU2NzVlMjEwNDFkYjg5MmEzNjI0OTA4NmZmOGViOWViNzA1YTI2YWQifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/worker.rs#L315-L322",
+          "version": "repo-lines-v1:sha256:bcdecf8a7147931a6a4ddb20c0e60d868f2262282bfa1d2feca214150b2d7925:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjhhMTRhMTE5ODFhZWI5ZWJkMDYzMzFlNDQ4YjdhZGM1NjY3NGU1MTg3NDE1ZWQ5YTQ5NzBiNmQ0NTkyMWZkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NDc5Y2MyMzA0NDBmZDQxZTgyMjQyMTg2Nzk2OTg1NTlkMjg5M2JkNjdiNDM4MGFmYWI4MTFiMzhhNTVhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDdlYzQxYTIxZjNiMzU4YTViNGVjZTliMTM2YjRhOWEwZWU0MmUwNDhiNGNkMzNiNWQzZjQyYzJjYWNmZjUxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmVlNmQ0NWU3Mjk3NjYxZmEzMjc3ZGJjYzIzNDhhZDk3OTcxMzJkYzZiY2I4NmNmZmY0NTk2ODJlMmM1NDNmYiJ9"
+        },
+        {
+          "resource": "repo://src/backend/wa/worker.rs#L736-L736",
+          "version": "repo-lines-v1:sha256:7706263e0d93eeb2349a1785300d26673dd64d32a61b20dac127a8bdbf7507ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzcwNjI2M2UwZDkzZWViMjM0OWExNzg1MzAwZDI2NjczZGQ2NGQzMmE2MWIyMGRhYzEyN2E4YmRiZjc1MDdhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzcwNjI2M2UwZDkzZWViMjM0OWExNzg1MzAwZDI2NjczZGQ2NGQzMmE2MWIyMGRhYzEyN2E4YmRiZjc1MDdhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWRiOGE4OTViZTI4MTZhNTQ3ZGU4NTVkNzQ4MDkwYmViODE2MjQxNzhhZjVjMzI1ZmY1ZjQyMWI5ZmM4MGE4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzM0MDZhZjFkMDMyZTgyN2JkZTQ4YzNkZTRiOGE0NTg1ZTI1NGQxOWQ2YmYwNmM0YmE3NDc2MGIyZDMwYmZhZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9b5f7cfab254203938c0fc97dece916",
+      "statement": "WhatsApp fetch_raw uses the message-embedded JPEG thumbnail only for videos above POSTER_MAX_BYTES (10 MiB); smaller videos are downloaded as full .mp4 solely to extract a sharp poster frame, other media are downloaded and decrypted from the CDN, everything is written through a .part temp file, and inline_preview provides a blurred immediate <key>-t.jpg preview converted via convert_to_png.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/wa/mod.rs#L301-L347",
+          "version": "repo-lines-v1:sha256:4c1ea396e30650e6050e4843f8de16039aca19d67708a3714a3941e8c2b93568:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0Mjg1ZjNhZGE1ZGM3NmRjYzM0OWY1ZDlmNDljMmM1MDNjNWY1ZTE0NzQ3M2U4MjFjMDEzMGJmYTc2Njg4ZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMDVjMDFiNjc3ZDlkMWQzY2U0MDhjNGVmODc4ZTAwZTY2NjNmNjAzYzJmMmY2YzIxMjJlNGNkMDZmMWM3MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0NjVlYTI1OWNlYjMzODA3NDc2YjIyMTFjMzQ1ODA5MjFiY2I3MGQxZGE5NWNiNmRkYjA1NzA1NmFjNmU2ZGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_37f6888b76444d7daf97629bea515174",
+      "statement": "request_avatars is gated on MediaPrefs::avatars and collects contact-list avatars, faces of the open chat's senders, and up to MEMBER_PHOTOS (40) members of the member card, sending one Request::Avatar per photo_id not yet known or asked and short-circuiting to the previews map when avatars/<photo_id>.jpg already exists.",
+      "evidence": [
+        {
+          "resource": "repo://src/app.rs#L420-L444",
+          "version": "repo-lines-v1:sha256:a956aaf51d1ef146cd96a287747bfb86c28ceef29b832d1c4253cb4215ca65da:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNmMxMTE1MWYwYjA1M2I2YzUxOGM5ZjQxMWFiMmU3N2JjZTBkZjhjOGFhNTgzYWM4NzY3ZTdiM2FjNmUxYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2YWFiYzMyNjAwYTVkMDIyNDMwZjc2N2Y5N2U2OTc2NWIwMmMzMzYyMDc0MmM5NDViZDE4ZGZjZGMwODE4NmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_577cfb260a6041bcb04b0429044cfb22",
+      "statement": "The GUI keeps an in-memory decode cache (src/gui/imgcache.rs) because iced re-decodes Handle::from_path files on every redraw: it decodes each image once on a background thread with EXIF orientation applied and downscaling to at most 1024 px on the long side, keeps RGBA results under a 128 MiB budget (32 MiB in low-power mode via set_low), evicts least-recently-used entries to three quarters of the cap, falls back to from_path until an entry is decoded, signals redraws through a done() stream, and preloads recent avatar JPEGs at up to a quarter of the budget on a dedicated thread; clearing the disk cache also clears this memory cache.",
+      "evidence": [
+        {
+          "resource": "repo://src/gui/imgcache.rs#L1-L117",
+          "version": "repo-lines-v1:sha256:80c998d31872a75f1a4759c1a8a2b7339a55298d17c97ba4021e3b376e856e05:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMTlmOGJkZmU5MWM4OTgzMzlkNmMxMzhlMjQ5YzBhMTEyMDdlMTFmYTk2NGRiOWUwMWU4NTRmYmU2OTBiZGNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzY2EwYjQzOWU4MmRjNjkxNmM5YTRkYzhmYTMwODBiMzg0NGQ0OTJmZTY3MjQ2MjM2NzgxZGMxNjJkYzZmOTU4In0"
+        },
+        {
+          "resource": "repo://src/gui/imgcache.rs#L133-L161",
+          "version": "repo-lines-v1:sha256:91c5bce449b0eadb127f5f1d849f895ae83b4e864d763b1d382c71225467cd36:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMDBiNWJkM2ZmZGY5NmEyMWFlMDNiZDk5OTE2MzVhY2RjM2U4MDk1M2ZiZjZhYTk0MDhkOTBiNmNiYmZkNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwMmJlYjY2Y2RiOWEyMjE4MGMxYTI0ZTQ4MTA5ZGEwNzkyY2Y3M2Y5YmY3OGEwNWZkOGFmMjEwYWE5NTY4MjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxY2Q1YmY3ZDhkMzRlYjkwMzM0ODExMGY4MTQ4YzBkYmY3ZjM4ZjgxMmUxNjBmYWNhOTNkMzczMWQxN2E0ZGQifQ"
+        },
+        {
+          "resource": "repo://src/gui/imgcache.rs#L227-L263",
+          "version": "repo-lines-v1:sha256:bf7035fe49e31aa286af0c52be3dd9f3820b8bd9c061f526b933386a52188d46:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1MmViZWFkNTg2NzNhOGMzZWU3NzQzOWNkOGFjNjYwYjdhMTE4Y2FmODNkMzQwY2YwNjA1MjAzMGNhZjkzMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNjNjNGQxYWY4Y2Q4OWJiMGJkZDc2NTdmZmNiZjY4MDZhNjEwZDc5ZDZjOGQ0YzMwN2MyNDFkZjM5MDA1MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-12T01:08:11.487Z"
+    "at": "2027-01-01T16:20:42.512Z"
   }
 }

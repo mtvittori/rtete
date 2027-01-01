@@ -1,8 +1,8 @@
 ---
 type: backend
 title: WhatsApp backend (whatsapp-rust)
-description: The optional, unofficial WhatsApp backend built on whatsapp-rust 0.7 — QR or pair-code linking, the whatsapp.db session, the local JSON/JSONL archive with hot-chat cache and id mapping, event handling, presence re-emission, and the request dispatcher. Calls are documented as future work behind disabled voip features.
-tags: [whatsapp, whatsapp-rust, backend, pairing, local-archive, multi-device, presence]
+description: The optional, unofficial WhatsApp backend built on whatsapp-rust 0.9 — QR or pair-code linking, the whatsapp.db session with the 0.9 backup migration, the local JSON/JSONL archive with hot-chat cache and lid→phone merging, event handling, presence re-emission, the request dispatcher, and the VoIP call manager.
+tags: [whatsapp, whatsapp-rust, backend, pairing, local-archive, multi-device, presence, calls]
 sources:
   - id: openwiki-source-36f054f1f38f2197a6af5bca
     resource: repo://build.rs
@@ -12,6 +12,8 @@ sources:
     resource: repo://CHIAMATE.md
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-a9945ce5fb83420d7891467c
+    resource: repo://src/backend/wa/call.rs
   - id: openwiki-source-5282e29a55d4c3315601bfa7
     resource: repo://src/backend/wa/live.rs
   - id: openwiki-source-f8b6ed185c6e26f9b0242389
@@ -20,17 +22,18 @@ sources:
     resource: repo://src/backend/wa/store.rs
   - id: openwiki-source-0a069b3906143584680c8e59
     resource: repo://src/backend/wa/worker.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2027-01-01T16:20:42.512Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
+    at: 2027-01-01T16:20:42.512Z
 ---
 
 # WhatsApp backend (whatsapp-rust)
 
 Compiled only with `--features whatsapp` (`whatsapp = ["dep:whatsapp-rust",
 "dep:whatsapp-rust-sqlite-storage", "dep:serde", "dep:qrcode"]` in
-`Cargo.toml`). Rondine links to an account as a WhatsApp "linked device" using
+`Cargo.toml`, pinned to **whatsapp-rust 0.9.0** with the `voip` feature
+enabled). Rondine links to an account as a WhatsApp "linked device" using
 the multi-device protocol of WhatsApp Web via the pure-Rust `whatsapp-rust`
 crate. It is **not an official client**: the README warns that Meta may suspend
 the account and recommends a secondary number. Like Telegram, it exposes only
@@ -38,10 +41,11 @@ the neutral types of [the protocol](../architecture/request-response-protocol.md
 
 | File | Responsibility |
 | --- | --- |
-| `wa/mod.rs` | `Wa` handle (client + store), protobuf → `StoredMsg`/`HistoryRow` conversion, media download/upload, pairing types, `start`/`start_with`, `has_session` |
+| `wa/mod.rs` | `Wa` handle (client + store + calls), protobuf → `StoredMsg`/`HistoryRow` conversion, media download/upload, pairing types, `start`/`start_with`, `keep_old_db` (0.9 backup), `has_session` |
 | `wa/store.rs` | local archive of chats and messages |
 | `wa/live.rs` | `Shared` event handler: stores events and emits `Live` / `Dialogs` |
 | `wa/worker.rs` | `run_worker` dispatcher and the `Wa` methods behind each request |
+| `wa/call.rs` | `WaCalls`: 1:1 voice/video calls over the `voip` engine |
 
 ## Linking and session
 
@@ -54,11 +58,11 @@ sequenceDiagram
     participant W as wa worker run_worker
 
     TUI->>M: req_rx, res_tx, pair sink, phone
-    M->>M: create data directory and open Store and SqliteStore
+    M->>M: create data directory, open Store, back up old whatsapp.db
     M->>B: builder with on_qr_code, on_event, optional pair code
     M->>B: spawn bot keep handle alive
     M->>S: wait on ready channel
-    B->>S: Event::Connected plus prune lids and contacts
+    B->>S: Event::Connected plus prune statuses and lid resolution
     S-->>M: ready Ok
     M->>W: run_worker(wa, req_rx, res_tx)
     M-->>TUI: dialogs and push name
@@ -67,14 +71,17 @@ sequenceDiagram
 Startup sequence: `start_with(req_rx, res_tx, pair, phone)`
 
 1. creates `<data>/rondine/whatsapp/` (private dir, 0700) and opens the `Store` there;
-2. opens the whatsapp-rust SQLite storage at `whatsapp/whatsapp.db`;
+2. copies the existing `whatsapp.db` (+ `-wal`/`-shm`) once into
+   `whatsapp/prima-0.9/` — see [the 0.9 migration](#the-09-whatsappdb-migration) —
+   then opens the whatsapp-rust SQLite storage at `whatsapp/whatsapp.db`;
 3. builds a `Bot` with `on_qr_code` and `on_event` callbacks; if a phone number
    is supplied, configures pair-code linking (8-character code entered on the
    phone) instead of QR;
 4. spawns the bot and keeps its handle alive for the app's lifetime;
 5. waits for the first `Event::Connected` (signalled through a one-shot "ready"
    channel), or returns the pairing/connection error;
-6. starts `worker::run_worker` and returns the stored dialogs and the push name.
+6. registers the call manager for shutdown, starts `worker::run_worker` and
+   returns the stored dialogs and the push name.
 
 Pairing progress goes to a `PairSink` (`Arc<dyn Fn(Pairing)>`) with variants
 `Qr`, `Code`, `Paired`, `Status`. The TUI uses `terminal_sink`, which renders
@@ -85,6 +92,21 @@ own `Pairing` enum and draws the QR in the window (see
 
 `has_session()` is simply "`whatsapp/whatsapp.db` exists"; the GUI uses it to
 decide whether to connect at startup or show the linking page.
+
+### The 0.9 `whatsapp.db` migration
+
+whatsapp-rust 0.9 upgrades the on-disk format of `whatsapp.db`, and the old
+binary would no longer read the new file. Before opening the storage for the
+first time, `keep_old_db` (`wa/mod.rs`) copies `whatsapp.db`, `whatsapp.db-wal`
+and `whatsapp.db-shm` into `whatsapp/prima-0.9/` next to them — staged through
+`prima-0.9.part` so a half-written copy never looks usable, and only when the
+backup directory does not exist yet (one-shot: a later downgrade never
+overwrites the pre-upgrade copy). To roll back to an old binary, close Rondine
+and put those files back. The migration path was proven on a copy of the real
+archive by the ignored test `archivio_vero_si_aggiorna` (`RONDINE_PROVA_DB=<copy>
+cargo test -- --ignored archivio_vero`), and `la_copia_dell_archivio_si_fa_una_volta_sola`
+checks the one-shot copy semantics. See
+[Storage and paths](../concepts/storage-and-paths.md) for the directory layout.
 
 ### One SQLite in the binary
 
@@ -106,6 +128,7 @@ pairing, then new messages), so Rondine stores everything locally:
 ```
 <data>/rondine/whatsapp/
  ├─ whatsapp.db          whatsapp-rust session (keys, device)
+ ├─ prima-0.9/           one-time backup of the pre-0.9 session
  ├─ chats.json           Meta: chats[], names, lid→phone aliases, address-book names, state_synced
  └─ msgs/<chat_id>.jsonl one StoredMsg per line, per chat
 ```
@@ -154,14 +177,24 @@ falls through to a catch-all `_ => {}`:
 
 | Event | Handling |
 | --- | --- |
-| `Connected` | prune old statuses, set presence "available" (needed to receive online/typing), resolve `@lid` chats to phone numbers, request a one-time full app-state sync of contacts and archive/pin/mute state (`CriticalUnblockLow` + `RegularLow`), signal readiness to `start` |
+| `Connected` | prune old statuses, set presence "available" (needed to receive online/typing), resolve `@lid` chats to phone numbers, request the app-state sync described below, fetch group/channel names (`sync_channels`), signal readiness to `start` |
 | `PairSuccess` / `PairError` / `LoggedOut` / `TemporaryBan` | pairing sink or a failure (before readiness: returned by `start`; after: `Response::LiveErr`) |
 | `Messages` | store each message; reactions and protocol messages (revoke, edit) update the stored message instead of creating a row; emit `Live` events |
-| `Receipt` | whatsapp-rust 0.7 never sets `is_from_me` on receipts, so `receipt()` decides «mine» by the sender matching this account's own PN or LID. A read/played receipt from one of my devices (the phone) means I read incoming messages: the chat is the group in `source.chat`, or else the chat holding those message ids (`Store::chat_of_wa`, hot chats first, then unread chats on disk); the new unread count is the incoming messages after the last id read (`Store::unread_after`), emitted as `Live::ReadInbox`. A read/played receipt from others raises `read_out` on my messages (`Live::ReadOutbox`, double ticks) |
+| `Receipt` | whatsapp-rust never sets `is_from_me` on receipts, so `receipt()` decides «mine» by the sender matching this account's own PN or LID. A read/played receipt from one of my devices (the phone) means I read incoming messages: the chat is the group in `source.chat`, or else the chat holding those message ids (`Store::chat_of_wa`, hot chats first, then unread chats on disk); the new unread count is the incoming messages after the last id read (`Store::unread_after`), emitted as `Live::ReadInbox`. A read/played receipt from others raises `read_out` on my messages (`Live::ReadOutbox`, double ticks) |
 | `ArchiveUpdate`, `PinUpdate`, `MuteUpdate`, `MarkChatAsReadUpdate` | update `ChatMeta` and emit `Live::ChatChanged` |
 | `ChatPresence` | `Live::Typing` ("is typing" / "is recording a voice message"), re-emitted every 5 s for up to 30 s until paused or superseded, because WhatsApp sends it only once |
 | `Presence` | `Live::Seen` (online is reported as valid for one hour) |
 | `HistorySync`, `ContactUpdate`, `PushNameUpdate`, `PictureUpdate` | fill the archive, names and avatars |
+| `IncomingCall`, `MissedCall`, `CallEndedElsewhere` | forwarded to `WaCalls` (see [Calls](#calls-voice-and-video)) |
+| `Disconnected` | sets the down flag, emits `Response::Net(Connecting)` and drains ringing call offers |
+
+On `Connected` the backend also runs a **versioned app-state sync**
+(`sync_contacts`): guarded by `state_sync_ver` (currently 2) in `chats.json`, it
+clears the stored mutation MACs and hash versions of the `CriticalUnblockLow`
+(address book, only the first time), `RegularLow` (archive/pin) and
+`RegularHigh` (mute) patches and forces `MajorSyncTask::AppStateSync { full_sync: true }`
+for each, resolving lid↔pn before and after, so Rondine sees the phone's
+archive/pin/mute state even when whatsapp-rust would skip the snapshot.
 
 Typing re-emission is generation-based: each `ChatPresence` increments a
 per-chat counter, and a background task re-sends the last state every 5 seconds
@@ -184,7 +217,7 @@ and broadcast lists are skipped).
 - `Hist`, `HistOlder`, `Quoted`, `Search`, `Shared`, `Info` and `Dialogs` are
   answered synchronously from the local store. Opening a private chat also
   subscribes to the contact's presence.
-- Conversions use `Semaphore(2)`, translations `Semaphore(3)`, avatar lookups
+- Conversions use `Semaphore(4)`, translations `Semaphore(3)`, avatar lookups
   a separate `Semaphore(4)`.
 - Outgoing messages are archived immediately (`keep_sent`): the sent protobuf
   is stored with the server-assigned id, falling back to the live echo if the
@@ -200,9 +233,31 @@ and broadcast lists are skipped).
   the whole `whatsapp/` directory (session and local archive).
 - `Star` is synced to the phone via `star_message`/`unstar_message`; Telegram
   keeps stars only locally.
-- Media download decrypts from the CDN; previews of videos use the JPEG
-  thumbnail embedded in the message. Uploads send PNG/JPEG as images and other
-  files as documents.
+- `Privacy`/`SetPrivacy` expose WhatsApp privacy categories (last seen, online,
+  profile, status, group add, read receipts, call add, messages, defense mode);
+  `DefaultTimer` sets the disappearing-messages timer; `Folders`,
+  `NotifyDefaults` and `TgSettings` are Telegram-only stubs.
+- Media download decrypts from the CDN. For previews the small JPEG thumbnail
+  embedded in the message is served instantly; the full original arrives via
+  `fetch_raw` — the whole file for videos ≤ 10 MB, otherwise just the
+  thumbnail. Uploads send PNG/JPEG as images and other files as documents.
+
+## Calls (voice and video)
+
+Calls are **implemented** with whatsapp-rust 0.9's `voip` feature:
+`wa/call.rs` holds a `WaCalls` manager (shared between the event handler and
+the `Wa` handle) tracking ringing offers and at most one active call. Outgoing
+(`Request::CallStart`, optionally as video) and incoming calls (`Event::IncomingCall`,
+answered with «Rispondi» or «Solo voce») are 1:1 only — group and status chats
+are rejected. Audio runs through `CallAudio` (PipeWire PCM channels);
+foreign Opus audio from official apps (possibly wrapped as an MLOW "escape") is
+decoded locally (`decode_foreign`, test `opus_dentro_mlow_diventa_audio`).
+Video frames carry a 90 kHz capture timestamp, phone rotation is corrected via
+`upright`, and a lost frame triggers an immediate keyframe request. Turning off
+your own webcam does not turn off the peer's video. `Request::CallAccept/Reject/Hangup/Mute/Video`
+map onto `CallHandle`; every call is logged with counters to `calls.log`. See
+[Storage and paths](../concepts/storage-and-paths.md) for where `calls.log` lives
+and [Unit tests](../testing/unit-tests.md) for the focused call tests.
 
 ## Focus tests
 
@@ -212,23 +267,13 @@ and broadcast lists are skipped).
 `insert_assegna_id_salta_i_doppi_e_rilegge_dal_disco` (dedup, ids, append order),
 `mentions_by_name` and `stati_vecchi_via_dopo_24_ore`. `wa/mod.rs` adds the
 protobuf round-trips (`la_foto_porta_il_media_e_torna_indietro`,
-`testo_e_risposta`, `reazioni_e_protocollo_non_sono_righe`) and the shared-SQLite
-check described above.
-
-## Future work: calls
-
-Calls and video calls are **not implemented** in Rondine today, though
-`CHIAMATE.md` verified that the whatsapp-rust 0.7 already vendored contains VoIP
-code behind two cargo features that are currently disabled: `voip-mlow` and
-`voip-libopus` (`voip` enables both). Adding them pulls `webrtc-dtls`,
-`webrtc-sctp` and friends, which are not in the cargo cache, so the first build
-needs network access. Planned order of work: WhatsApp voice first, then
-Telegram voice, then video. Treat calling as unverified-not-implemented, not a
-current capability.
+`testo_e_risposta`, `reazioni_e_protocollo_non_sono_righe`), the one-shot
+`prima-0.9` backup test, the shared-SQLite check described above, and the
+ignored real-archive migration probe `archivio_vero_si_aggiorna`.
 
 ## README drift
 
 The README's WhatsApp section lists forwarding, blocking, chat deletion,
 profile photo and the GUI as not yet available, but `worker.rs` implements
-`Forward`, `Block`, `DeleteChat`, `ProfilePhoto` and the GUI has a full
-WhatsApp environment. Treat the source as authoritative.
+`Forward`, `Block`, `DeleteChat`, `ProfilePhoto`, `Privacy` and calls, and the
+GUI has a full WhatsApp environment. Treat the source as authoritative.

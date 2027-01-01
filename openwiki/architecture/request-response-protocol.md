@@ -1,17 +1,25 @@
 ---
 type: architecture
 title: Request/Response protocol and neutral model
-description: The contract between Rondine's UI/state and its messaging backends — the Request, Response and SendJob enums in send.rs, the backend-neutral types in model.rs (ChatId, ChatRef, MediaRef, HistoryRow, Live), id-space rules, and how to extend the protocol or add a backend.
-tags: [protocol, model, backend-contract, channels, extension]
+description: The contract between Rondine's UI/state and its messaging backends — the Request, Response and SendJob enums in send.rs, the backend-neutral types in model.rs (ChatId, ChatRef, MediaRef, HistoryRow, Live, CallEvent), id-space rules, call-related requests, and how to extend the protocol or add a backend.
+tags: [protocol, model, backend-contract, channels, calls, extension]
 sources:
   - id: openwiki-source-9fec9d1af408501c9c455161
     resource: repo://src/app.rs
   - id: openwiki-source-f92cc81c6861b9d1940a67cc
     resource: repo://src/asr.rs
+  - id: openwiki-source-497a94ba1603b43ed5429046
+    resource: repo://src/backend/tg/call.rs
+  - id: openwiki-source-911ac49ed677c25780a954d6
+    resource: repo://src/backend/tg/live.rs
   - id: openwiki-source-1317db6898e1cf0daa186e3d
     resource: repo://src/backend/tg/mod.rs
   - id: openwiki-source-52b2e9fac92c4d8e41db7b04
     resource: repo://src/backend/tg/worker.rs
+  - id: openwiki-source-a9945ce5fb83420d7891467c
+    resource: repo://src/backend/wa/call.rs
+  - id: openwiki-source-5282e29a55d4c3315601bfa7
+    resource: repo://src/backend/wa/live.rs
   - id: openwiki-source-f8b6ed185c6e26f9b0242389
     resource: repo://src/backend/wa/mod.rs
   - id: openwiki-source-bc27099a99ce839206d235cb
@@ -28,19 +36,20 @@ sources:
     resource: repo://src/sync.rs
   - id: openwiki-source-89402e3f86a3a076c01e7039
     resource: repo://src/worker.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2027-01-01T16:20:42.512Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
+    at: 2027-01-01T16:20:42.512Z
 ---
 
 # Request/Response protocol and neutral model
 
 Two files define everything a backend must speak:
 
-- `src/send.rs` — the `Request` enum (UI → backend), the `Response` enum
-  (backend → UI, including live events) and the `SendJob`/`SendKind`/`SendDone`
-  types for outgoing messages.
+- `src/send.rs` — the `Request` enum (UI → backend, including the six
+call-related variants), the `Response` enum (backend → UI, including live
+events and `Response::Call(CallEvent)`) and the
+`SendJob`/`SendKind`/`SendDone` types for outgoing messages.
 - `src/model.rs` — the neutral data types. The file's doc comment states the
   rule: no grammers (or WhatsApp) type appears here; each backend converts its
   objects into these and receives them back inside `Request`s.
@@ -107,12 +116,14 @@ Id-space rules:
 ## `MediaRef`: type-erased backend media
 
 `MediaRef` is an `Arc` around a cache key, the original file extension
-(`jpg`, `png`, `webp`, `gif` or `bin`), a sticker emoji and a
-`Box<dyn Any + Send + Sync>` holding the backend's own media object. Only the
-backend that created it can download or re-send it: Telegram stores a grammers
-`Media` and recovers it with `m.get::<Media>()`; WhatsApp stores a `WaMedia`
-wrapping the message protobuf. The key is what the
-[media cache](../concepts/media-cache-and-conversion.md) uses for file names.
+(`jpg`, `png`, `webp`, `gif` or `bin`), a sticker emoji, optional declared
+`dims`, and a `Box<dyn Any + Send + Sync>` holding the backend's own media
+object. `with_dims` drops zero-sized dimensions so bubbles get the right shape
+before the preview arrives. Only the backend that created it can download or
+re-send it: Telegram stores a grammers `Media` and recovers it with
+`m.get::<Media>()`; WhatsApp stores a `WaMedia` wrapping the message protobuf.
+The key is what the [media cache](../concepts/media-cache-and-conversion.md)
+uses for file names.
 
 ## Content types
 
@@ -138,6 +149,8 @@ wrapping the message protobuf. The key is what the
 `Edited`, `Deleted` (chat optional), `Reactions`, `ReadInbox`, `ReadOutbox`,
 `Blocked`, `ChatChanged`, `Seen`, `Typing`. How each is applied is described in
 [App state and sync](app-state-and-sync.md#applying-live-events-handle_live).
+Call signaling is deliberately *not* a `Live` event: it travels as
+`Response::Call` (see [Calls](#calls-callstartcallaccept-and-responsecall)).
 
 ## Requests
 
@@ -148,11 +161,14 @@ wrapping the message protobuf. The key is what the
 | Stickers / media | `Sets`, `SetDocs`, `Conv(MediaRef)`, `Save`, `Play`, `Transcribe { peer, id, media }`, `Avatar` |
 | Chats | `Dialogs`, `Info`, `Members`, `People { query }`, `Comments`, `Block`, `DeleteChat { revoke }`, `ChatAction`, `Star`, `Link(TgLink)`, `Join(hash)` |
 | Account | `Profile`, `SaveProfile`, `ProfilePhoto`, `Sessions`, `EndSession(Option<i64>)` |
+| Privacy / settings | `Privacy`, `SetPrivacy { category, value }`, `DefaultTimer(u32)`, `TgSettings`, `TgSet`, `Folders`, `NotifyDefaults` |
 | Translation | `Translate { auto }`, `TranslateTest` |
+| Calls | `CallStart { video }`, `CallAccept { id, video }`, `CallReject { id }`, `CallHangup`, `CallMute(bool)`, `CallVideo(bool)` |
 
 `SendJob` bundles the target (`peer`, `peer_id`), an optional `reply_to` and a
 `SendKind`: `Text`, `Sticker(MediaRef)`, `Photo { path, caption }` (a
-clipboard temp file, deleted after upload by the Telegram backend),
+clipboard temp file, deleted after a successful upload by both backends —
+Telegram unconditionally, WhatsApp when the path lives under the tmp dir),
 `File { path, caption }` (user file; PNG/JPEG go as photos, everything else as
 documents, the file is kept), `Voice { path, seconds, wave }` (a recorded
 Ogg/Opus temp file with its duration and waveform levels 0..`WAVE_MAX`; both
@@ -166,7 +182,9 @@ floor — the input never waits for the network, and the server-side effects
 (reads, online state, the ~6 s typing flag) are what matters — and ignores
 `Request::Star` because Telegram has no stars. WhatsApp, which keeps its own
 bookkeeping, instead reports `MarkRead` and `Star` failures as
-`Response::LiveErr` rather than adding dedicated variants.
+`Response::LiveErr` rather than adding dedicated variants. The six call
+requests are the largest such family, with a dedicated `Response::Call`
+stream instead (see [Calls](#calls-callstartcallaccept-and-responsecall)).
 
 ## Dispatcher pattern
 
@@ -174,28 +192,33 @@ Both backends implement `run_worker(…, req_rx, out)` the same shape: a spawned
 loop receives each `Request` and usually spawns one task per network job, so
 calls run in parallel. Shared limits:
 
-- preview conversions: `Semaphore::new(2)`; Telegram avatars reuse the
-  conversion semaphore, WhatsApp avatars have their own `Semaphore::new(4)`;
+- preview conversions: `Semaphore::new(2)` on Telegram (its avatar downloads
+  get their own `Semaphore::new(2)` so the hundreds at startup don't starve
+  the open chat), `Semaphore::new(4)` on WhatsApp, which downloads full
+  encrypted photos;
+- avatars: WhatsApp also has its own `Semaphore::new(4)`;
 - translations: `Semaphore::new(3)` (in `worker::translate_job`);
 - transcription: a global `Semaphore::new(1)` in `worker::transcribe_job` —
   local speech-to-text already saturates the cores.
 
 The Telegram dispatcher spawns a task for every request; the WhatsApp
 dispatcher only spawns for work that touches the network — requests served by
-its local archive (`Search`, `Shared`, `Info`, `Dialogs`, `Sets`, `SetDocs`,
-history reads) are answered inline in the loop, where the cost is a store
-lookup.
+its local archive (`Search`, `Shared`, `Info`, `Dialogs`, history reads) are
+answered inline in the loop, where the cost is a store lookup. The Telegram
+dispatcher also answers `Star` with nothing at all (Telegram has no stars) and
+replies `Privacy`/`SetPrivacy`/`DefaultTimer` with a "WhatsApp only" error,
+while WhatsApp rejects `TgSettings`/`TgSet` with the mirror-image "Telegram
+only" error.
 
-WhatsApp answers history, search, shared and info requests synchronously from
-its local archive (and stores every sent message locally via `keep_sent`, so
-`SendDone::New` reflects the archive, not a server round-trip), and returns
-`"non disponibile su WhatsApp"` (via `unsupported()`) for Telegram-only
+WhatsApp stores every sent message locally via `keep_sent`, so
+`SendDone::New` reflects the archive rather than a server round-trip, and
+returns `"non disponibile su WhatsApp"` (via `unsupported()`) for Telegram-only
 features such as link resolution and invite joins; channel comments come back
 as a dedicated `"commenti solo su Telegram"` error. It also fakes the Telegram
 sticker sets (`Sets` returns empty, `SetDocs` only serves the local recent
 stickers) and reports a single "this PC" session, since other devices are only
-visible from the phone; `EndSession` there means unlinking the device and
-wiping the saved archive.
+visible from the phone; `EndSession` there means unlinking the device
+(`client.logout()`) and wiping the saved WhatsApp data directory.
 
 The job bodies that both backends share live in `src/worker.rs`:
 `save_job` (download to a `.part` temp, rename to a unique name), `Player`
@@ -219,6 +242,67 @@ a good template for an async, backend-agnostic job:
 3. The result comes back as `Response::Transcribed { peer, id, res }`;
    `sync::handle_response` inserts the text as `AsrState::Shown`, or on error
    removes the entry and shows the failure in the status line.
+
+## Calls: `CallStart`/`CallAccept` and `Response::Call`
+
+Voice and video calls do not follow the request/response pairing of ordinary
+operations. The six call requests (`CallStart`, `CallAccept`, `CallReject`,
+`CallHangup`, `CallMute`, `CallVideo`) are fire-and-forget commands: they have
+**no** dedicated `Response` variant. Every state change travels the other way
+as `Response::Call(model::CallEvent)`, a backend-pushed stream that the GUI
+sends and `sync::handle_call` folds into a single `App.call: Option<CallInfo>`
+(`CallPhase::Incoming/Outgoing/Ringing/Active/Ended`).
+
+Both backends own a call engine shared between the request dispatcher and the
+live-update stream:
+
+- Telegram (`tg/call.rs`): `TgCalls` holds one `Call` under a `Mutex` (one at
+  a time, 1:1 users only) and speaks the MTProto signaling itself —
+  `requestCall` → `acceptCall`/`confirmCall`/`discardCall` plus the
+  `updatePhoneCall*` updates. The live loop diverts call updates *before*
+  translating them into `Live` events, so a call never appears as a message.
+  The DH exchange and WebRTC are done by the separate NTgCalls engine process
+  (`Helper`), fed over an internal channel; its events become `CallEvent::Active`,
+  `Emojis` (encryption-check emojis), `Video` and `Ended`.
+- WhatsApp (`wa/call.rs`): `WaCalls` translates `whatsapp-rust`'s event bus
+  (`Event::IncomingCall`, `MissedCall`, `CallEndedElsewhere`) into the same
+  `CallEvent` stream and wires local PCM audio (`CallAudio`) to the engine.
+  `Request::CallStart` is answered by resolving the JID; an unknown chat emits
+  `CallEvent::Error` on the same channel.
+
+Failure semantics live in `handle_call`: `CallEvent::Error` lands in the status
+line and ends a live call; `Missed` never rings if no call is open;
+`EndedElsewhere` closes the banner with a "handled on another device" reason;
+an `Incoming` arriving while a call is already live is demoted to a status-line
+notice instead of overwriting `App.call`. The backend also refuses to start a
+second call (`"c'è già una chiamata in corso"`).
+
+```mermaid
+sequenceDiagram
+    participant GUI
+    participant W as Backend dispatcher
+    participant C as Call engine (TgCalls / WaCalls)
+    participant S as Messaging service
+    GUI->>W: Request::CallAccept (id, video)
+    W->>C: accept_call (spawned task)
+    C->>S: signaling (acceptCall / DH exchange)
+    S-->>C: phoneCall active (updates)
+    C-->>GUI: Response::Call (CallEvent::Outgoing, earlier)
+    C-->>GUI: Response::Call (CallEvent::Ringing)
+    C-->>GUI: Response::Call (CallEvent::Active)
+    GUI->>GUI: handle_call builds App.call (CallPhase::Active)
+    GUI->>W: Request::CallVideo(on)
+    W->>C: set_video
+    C-->>GUI: Response::Call (CallEvent::Video)
+    GUI->>W: Request::CallHangup
+    W->>C: hangup (discardCall / terminate)
+    C-->>GUI: Response::Call (CallEvent::Ended with reason)
+    GUI->>GUI: handle_call sets CallPhase::Ended
+```
+
+*One full round trip: commands go in as bare `Request`s, while every call state
+change comes back as `Response::Call(CallEvent)` on the same response channel
+as chat traffic.*
 
 ## Extending the protocol
 
