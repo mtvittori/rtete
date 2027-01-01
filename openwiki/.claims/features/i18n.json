@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6d09ae825a3660de88c047ca10f5fad20375a744f707315be99d86ad65d42e41",
+  "pageVersion": "sha256:6c09d4676bac73c10312ceaadf5d3b02cc8afcfec17ac729222228ad5358e798",
   "claims": [
     {
       "id": "claim_89b6ef0798d74fd4977dfe50588ddb7c",
@@ -65,11 +65,11 @@
       "statement": "The GUI language comes from the 'lingua' setting, with 'auto' resolving to system detection.",
       "evidence": [
         {
-          "resource": "repo://src/gui/main.rs#L429-L429",
+          "resource": "repo://src/gui/main.rs#L521-L521",
           "version": "repo-lines-v1:sha256:eb3fd0ea21c29a4123d6d52c83db96fe200f689f3af2fd1b67bcfa385cc8d522:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIzZmQwZWEyMWMyOWE0MTIzZDZkNTJjODNkYjk2ZmUyMDBmNjg5ZjNhZjJmZDFiNjdiY2ZhMzg1Y2M4ZDUyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIzZmQwZWEyMWMyOWE0MTIzZDZkNTJjODNkYjk2ZmUyMDBmNjg5ZjNhZjJmZDFiNjdiY2ZhMzg1Y2M4ZDUyMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg4ZmYxNzBhYzRkYjhmZTY0NTM3YzA2ZDEzNTFmOGQ4ODIxNTMxOWI2OTJkOWI1NTg2MjRkOTdkZDczODc2ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWQyNGMxNzUxY2JlZDZlMTEwMzJhYmMyYWU5NjlhNzJmZDIyNTc3ZmJlOGRmMGMzMDEwY2FhMjk0N2NkZGQ2OCJ9"
         },
         {
-          "resource": "repo://src/gui/settings.rs#L388-L388",
+          "resource": "repo://src/gui/settings.rs#L424-L424",
           "version": "repo-lines-v1:sha256:686f490a0b335c3f2076f63dd52876c8e5ec8ba0b19e201f0c6874db77c2929c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg2ZjQ5MGEwYjMzNWMzZjIwNzZmNjNkZDUyODc2YzhlNWVjOGJhMGIxOWUyMDFmMGM2ODc0ZGI3N2MyOTI5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg2ZjQ5MGEwYjMzNWMzZjIwNzZmNjNkZDUyODc2YzhlNWVjOGJhMGIxOWUyMDFmMGM2ODc0ZGI3N2MyOTI5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTAyNjM0ZTFjYTdkNGQ3MTVjNjY1YjZjNTc2Y2IyMTk0OTc4ODc3YzVmYmJlOGFmMzUxMDhiOTBkODg4YjI0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTBjOWUyZGY5YjQxZTg4NzI3NTg0MzMzZTIzYTQzYjhjZjAzYTUwMDIxNDlkNzZjOGRlYzA2MTdkMWJmZGRhMSJ9"
         },
         {
@@ -83,11 +83,11 @@
       "statement": "The GUI language setting takes effect live: choosing a language in Settings → Appearance (Msg::Lang) saves gui.conf and calls i18n::set immediately, so the interface switches without a restart.",
       "evidence": [
         {
-          "resource": "repo://src/gui/main.rs#L1322-L1327",
+          "resource": "repo://src/gui/main.rs#L1602-L1607",
           "version": "repo-lines-v1:sha256:14c671dfe8e60f59e572292e738052534e941c079c69addeae1d05e794097d30:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRlYjAwMzk4YWU4NmUyNTkwYWI0MWU0YWFiODc3MTRmNTAwMjUwYjdhMWM4NWI3ZTI4YjRlNjcyNTg5YTg4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTlhMWNlZDQ1YTdkY2UyMDAzNzExZjU0NWYxMjM2OTAyYzFhNTI2MTA5OTk2OWY4ODIzYmI5YmJiZTJlOGZjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNkMWRlOThmZWU2YWZlNDhiNTgzODU4OWE5NmYyMWViM2I5YzYzNzliOWUwNGM2ZjkwZDNlOWQwOTEzN2NmYyJ9"
         },
         {
-          "resource": "repo://src/gui/ui.rs#L3072-L3087",
+          "resource": "repo://src/gui/ui.rs#L3951-L3966",
           "version": "repo-lines-v1:sha256:463d2dbbf5f80e57c5eca0a4fb8afb27159becba00c52b6111811e86d1401cf3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxNDdjYzI0N2JhYjA2YWIwZTk2YmFiOTE4NDI1NzViZDdlMzFkZTNmMzAwN2U1ZDY1YzRiOGM4ZGJlYTU5YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTU3N2RmODZlMDc2NGVjZDc1MjkwYjg4N2MwNWE4YjAxMmYzMTgwZmFiZDdkMzNmZjJhNDM3NTIwMTAwMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhNWY0Yzc3NWVkNTFmMjNiNGJmMmI4MWFkZWJjNDc2NzQ1ZmZjZGE0NmQ2YzVlNWExZDQ1NzdmYjMxNTJlMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwYmMxZDhjNTI0ZmY1NTZjZGVjYWQ3YWJiMzBkNTUwM2M4MzE4MjAzNzM2Njg2MWNjNjExOTYyYzdlYzIwMmQifQ"
         }
       ]
@@ -107,7 +107,7 @@
       "statement": "locales/en.txt contains entries for the local ASR feature, including 'non installata (asr/install.sh)' (not installed) returned by asr::find when rondine-asr or its models are missing, 'audio illeggibile' (unreadable audio) returned by Asr::run when ffmpeg fails to decode, and 'trascrizione: {}', 'trascrivo…', 'Trascrivi', 'Nessuna parola riconosciuta'.",
       "evidence": [
         {
-          "resource": "repo://locales/en.txt#L1912-L1931",
+          "resource": "repo://locales/en.txt#L1908-L1927",
           "version": "repo-lines-v1:sha256:71090e0068789564cefd30adb45a4952eebb3c41ac71aba1831d44dd310208c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0OGVhOWIxZDJmNGNkNDY0NDVkODM0Y2IzNGRiMTdiZDkzMjI2ZDk2YjM3OGZiNjUwZjA4MDhlNDAwMzZkMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYzJhOWFjNDhhOGY0NTNiOGU5MjlmNzdkY2I5MTZlZTI4YmZlNTU0NDFhMGMxZmIxYjUxMGI4MTEwYzQxZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4YTc3NDA3NTk4YjRlYjFiNzBiMGViNmIxMjkzMTg2NjI4NTlhY2QyODMwMDBmYWEwNGY2ZDAwZDJjZTYwMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -129,10 +129,54 @@
           "version": "repo-lines-v1:sha256:f60c348791f913d42b8c35f1afde712ec2d99b0685c13fb9efb688705ca689c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIyMWU4NWZlMTg1MjgyZWIyMDM4OWM3ZDkwOGJmMWYwMTAxMzMwOTRkZTQwNGRhYmNmN2JiZDUyMjUwM2QxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmE5NmE3YWNkYWY1OTJhYzBmNGI1YmNkY2E5NTRhMjZhNDcyNmE3MWZjMDI3NmQxOGI2MWU3OGIxYWRkY2VhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmZhZGJiN2JiZjI4NDljODdmMDA0YmE5NWM2MWQwM2VhZDc0Mzk0Yzk0NGRiZjIzZWQ4M2ZlZmFhMzVjNzFiZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTAwZGIwNDBmMjkwOWJmOTc4ZmYwYTk1NmE1NWU4M2M2NTM0MThkZTZiYjY4ZjgwNDFkYTk3NmY4ZDNkMjI3MCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_9c36892ddafe4810b5dfaf88995db6d0",
+      "statement": "Call-related UI text goes through the same i18n catalog as everything else: src/backend/tg/call.rs translates call errors and PhoneCallDiscardReason mappings with tr, src/backend/tg/mod.rs translates group-call chat summaries, and src/sync.rs builds status lines like 'chiamata in arrivo da {}' with trf!; the separate rondine-tgcall helper program does not use i18n at all — it speaks JSON over stdio and its stderr is appended to calls.log, so every user-visible call string comes from the main application.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/call.rs#L276-L390",
+          "version": "repo-lines-v1:sha256:880aca253c02c257ca0c71c6b479d08a85ea635f3f7af834292eaf00064e4fc3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5MTQ3ZmJlYmJmNTE4NDE0OTE0ZTU1ODNjZmMzYWE2YjMyMTJkZDU2YjdjMDAxMmFkYWUxZmM3NDU3MjQyYjNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MjM0NjVhNTI5ZmNlOTkxZWNkOWJkODI1NTEzZjNkMTZhNmMyZjMxY2UyNWMxNDBkZDE1NjM3ODA3ZmJmNTJhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0MTAwMGYyZjQ4NTFjMjM4NjlhMmM0YmZkNjVlZmFkYzk5M2FjYmI5OTMwNjM5Y2ZhZGE2OWY5N2YxNGQwOWY1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZDRiMWQ4Y2NhN2E0OTczYmJkMmM5ZjAzNmFhY2I1ODIxY2Q1MjNjZGU5ZTA0MzJlNDZmYzJjMWNhZDM0MWU0In0"
+        },
+        {
+          "resource": "repo://src/backend/tg/call.rs#L56-L65",
+          "version": "repo-lines-v1:sha256:0a7eca533a29f4389d0292ce0563d3b694d6806900a1f2bd694dfd1fad124f69:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOWY4ZTQ3YmZjMjEzNjM1NGY3Njc3MWNmNmFkOGNiYjllM2ViOWNmOTg1NmE3N2I1NTQ0NzRiNzQ3YzdjYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMTA5M2VlNjU2ZDFiN2U0YmRmOTgyMjAwZTQ4OTU4MDU2ZDk5YWM1Yjc2YWY2NjNjNGMxMWQwNmZmY2ZmMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjOGQwY2QyZTc3NWVjZjVlZjJlMjM1ZGI1ZWQyNDVjMjk1NDM1NDU0YTI1M2ZhZDUzZDhmMGIzZjJlNTAyYTYifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/call.rs#L572-L581",
+          "version": "repo-lines-v1:sha256:c3c1eac31da4de21f9cc65c32dc09fad684d4509434345426cffc3cdedcf92f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMjdkNmE4NGE1ODQxNzc2MTQ4ZGU5MzBiZjVkM2RmNTk5MTdmMzhmYjEzYjU1M2VkNDM3MjdmYzg0ZjcxMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YWVkM2Q2Njc1OWIwOWZkZDMxNzIzM2I4MDJjY2VjYzEwYjJiMTE2NjVkMzFmNWUzOTNkMDJiNjEyZWM5YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwZDljNzg5M2YxZGNmZWNiNzYwMjg2ODEyNDFjYmMzMTJhZTZiNzliYmI2NWQ4M2FjYTM3MDJkNjBhYjY0YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMjEzZWY4NWNhOGJlNzhkYjFkNjU4NDI2ZWZkZWVlYjJiZDRlMzA5OWE4NDM4MmM1MTQ5OWE4Y2U0M2UxNGEifQ"
+        },
+        {
+          "resource": "repo://src/backend/tg/mod.rs#L192-L193",
+          "version": "repo-lines-v1:sha256:e89dea4a0beca0bade1484f1523b066816c55ada19115047bd16edbf46d65c8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWY2Y2JkNWRlMWJiMmU0NmQ4YTcxNjI2OWM1ODJiOGE5Mjk3NzRmZjljNTJjNTk5OTE3NDlkNzdmNjI2NzlhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjdhMTlhZTM0OTNhMzU1YjA0ODdlMjJmNTZiOWU1YmI3ODRmN2I1OWZmYzJlMmRkMDZmYTg4YzM4MWQ5M2FmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDExNTBhNDEyOGI5OGRhYWUxYmUwMmVkM2EyZTVhOTczM2YwN2M4M2ViODdmY2FkMzg0ZGFkZmRkMzA4MzgxZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGYwZTU0OTgzNGMxZmFmYzg2ZjliZmRiMjVlMDcxNzA5NWY5MGViMjBmMTU0ZDI1YzllZjhmNTFhNDIzM2QzMSJ9"
+        },
+        {
+          "resource": "repo://src/sync.rs#L721-L728",
+          "version": "repo-lines-v1:sha256:d11012729c2e446627df4e9369aa9e1c55b11ea15f4f15da8c34cfb2d9811692:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA5MDA5YmZhOGEyZjIyODNmOGJmNjJiODY1ZGM2MjdiMzk5ZjQ5OWQ1NjljZTUxOGI5YzA0Yjg0NTNjNGM2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ0NTAwNGY1YzY3NTczMmVkMzRhZjc0MjQ4Mzc0MTdhM2I3ZjU0MjNhZjFlY2I2ZWRkNzk1MTlhNmU3MWYzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzFjY2FmNTA5MDNmZGE1NjYyMGQ2M2FmNjg1MWQ4MDRiOWE2OTRkMTlkNzI0OTBhNDlmMThiMzVlYmFkMzhlOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQyNGVhMDg0ZTZjZGYzZDE2MzRkYmNjZTk5NmVhN2NmYWVkZjg5YzE1YzcyM2ZiNDg1YWFjY2VlMmQ4OTI4ZSJ9"
+        },
+        {
+          "resource": "repo://tgcall/src/main.rs#L1-L9",
+          "version": "repo-lines-v1:sha256:df41e230b148f5d8d7a6ac64caf48a24f3f5d2d2802493080d7876cf417e1dbd:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjcwODliNzkyMmVlODJkZDZjZTNhYzg5ZjA0ZGQwNTVhYjk3ZTllNDU3MDUwZTIxOWEyZjA0OThhNzQ3NmM3MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQxOTIwZTAzNWI0NmU4ZjQxYjc3MTQ0NmU5NjQwNGEwN2U2NGRmMjQ1ZWQyMmEyYTFkOWM0MDA2ZjIxMzRhMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWIwMWJlZGJkZTdlZTNkODM3OTBkZmM3OGQ4YmQ1ZDg0MDNkYmQyZTUxMzU3YTM1MWYwNDc5YTFiM2VhM2Y0MCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1648f36e679f46e3b7f2fc1952c4adfa",
+      "statement": "tgcall/prova_locale.py exercises the Telegram call plumbing end to end without a real call: it launches two rondine-tgcall processes that call each other locally, faking microphone (ffmpeg sine tone), speaker (saved WAV) and webcam (ffmpeg test pattern) via RONDINE_TGCALL_MIC/_SPK/_CAM env vars, runs the full DH exchange plus a p2p connect and enables video, and exits 0 only if each side received more than half the requested seconds of audio and more than four remote video frames per second.",
+      "evidence": [
+        {
+          "resource": "repo://tgcall/prova_locale.py#L24-L34",
+          "version": "repo-lines-v1:sha256:e44c15dcdbe9092614edd516c8f01c37f7777cd82d63cfa9d11bcdddc2d50dca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NzE5M2JkNDgwNWIwZTg4ZDQ1YjI5ZGNjODBhNmZlYjE3ODk5YjhjNjJhYmE1MDZmMTJkYzI0Mjk2ZmU3ZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4Zjc4NzY3ODhkNmNhZjExOWE5MmUwZTQ0NjQyOTQ5ODlkYjdjOGNhMTU3MzNhOGJkMmRkMmQ1YzIyMGJjM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4M2VkZWFiNWVmYWE5YmI4ZmZhMzFjY2FlN2Q5MmQ4MDkwMzkzYzQxY2E3ODZkZTM1NjRmMmY0NTg4YzE3MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3NjFmZGEwM2M1MDkwZDI4YzdhNGU1NTkzYzk4NTNkMTQ2MGIzZWMwYTU2MWQ0MTZiNmY0YjlkOWE4ODJhZWEifQ"
+        },
+        {
+          "resource": "repo://tgcall/prova_locale.py#L75-L101",
+          "version": "repo-lines-v1:sha256:6f8f98768022645c702e5512280eb59316cd378cbc84efea94cf63a768d692d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MzdjZGU0ODJmOTZhMzZiODBjZGI0OWFjNjhkN2MyYjYzMDA2NjJiYzk4YWMxNmZhNTE1MzVjZjdiMWUyNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1Y2YwYzg4MGVlMDNhNTE2NDc4MDI2YjJhMDg3ZTUyM2JlM2Y2MDc0OTUyYjNjMTY4ZjRmMDgyMTdlMjE0NTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNGE1YzZlODJhNTEzYTA2ZjJkOTJhN2VlYmZjYTVjNjA3MDljYzI5MTM2NDVmZmU0OTVjN2RkMDc0MzMyMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkM2U1MWZmYjBiNzIzNGE5NWNjYjA5YTIwMWFhZjMxMzJjNmVmYjMzNTFhNWE3NTE4MWYyMTBhNjdlMTk0M2QifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-12T01:08:11.487Z"
+    "at": "2027-01-01T16:20:42.512Z"
   }
 }

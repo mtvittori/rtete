@@ -20,10 +20,10 @@ sources:
     resource: repo://src/translate.rs
   - id: openwiki-source-89402e3f86a3a076c01e7039
     resource: repo://src/worker.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2027-01-01T16:20:42.512Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
+    at: 2027-01-01T16:20:42.512Z
 ---
 
 # Message translation
@@ -97,28 +97,27 @@ target case-insensitively, letting the caller detect "already your language".
 
 ## Request flow
 
-<!-- openwiki: mermaid parse failed and this diagram was converted to a text fence so it does not break rendering. Fix the diagram source and restore the mermaid fence. Parser error: Parse error on line 20: ...e, status error;<br/>if auto -> set_auto Expecting 'NEWLINE', ',', '()', 'SOLID_OPEN_ARROW', 'DOTTED_OPEN_ARROW', 'SOLID_ARROW', 'SOLID_ARROW_TOP', 'SOLID_ARROW_BOTTOM', 'STICK_ARROW_TOP', 'STICK_ARROW_BOTTOM', 'SOLID_ARROW_TOP_DOTTED', 'SOLID_ARROW_BOTTOM_DOTTED', 'STICK_ARROW_TOP_DOTTED', 'STICK_ARROW_BOTTOM_DOTTED', 'SOLID_ARROW_TOP_REVERSE', 'SOLID_ARROW_BOTTOM_REVER -->
-```text
+```mermaid
 sequenceDiagram
-    participant U as UI (TUI Ctrl-G / GUI 🌐)
+    participant U as UI (TUI Ctrl-G, GUI translate button)
     participant A as App state
     participant W as backend worker
     participant S as sync handle_response
 
     U->>A: toggle_translation(peer, id)
-    Note over A: GUI auto toggle -> set_auto +<br/>auto_translate(peer, 20)
-    Note over A: history load / live NewMessage<br/>queue (peer, id, auto=true)
+    Note over A: GUI auto toggle runs set_auto, then auto_translate for 20 messages
+    Note over A: history load and live NewMessage queue (peer, id, auto=true)
     A->>A: flush_translations drains tr_queue
-    Note over A: not ready -> clear queue,<br/>status "configure translation"
+    Note over A: not ready means queue cleared with a configure-translation status
     A->>W: Request::Translate for each queued text row
-    W->>W: Semaphore(3) permit, spawn_blocking translate
-    W-->>S: Response::Translated { peer, id, auto, target, res }
+    W->>W: Semaphore of 3 permits, then spawn_blocking translate
+    W-->>S: Response::Translated carrying peer, id, auto, target and result
     alt already in target language
-        S->>A: TrState::Same (status note only if manual)
+        S->>A: TrState::Same, status note only when manual
     else ok
         S->>A: TrState::Shown
     else error
-        S->>A: remove state, status error;<br/>if auto -> set_auto(peer, false)
+        S->>A: drop state, status error, then set_auto false when auto
     end
 ```
 
@@ -130,11 +129,14 @@ dispatch through `worker::translate_job`, and result handling in
   `Ctrl-G` picks the cursor-selected text message or the last received one;
   pressing again hides the translation (`Shown` ↔ `Hidden` without a new
   request), while `Busy` presses are ignored.
-- Opening an auto chat or turning auto on queues the last
-  `AUTO_TRANSLATE_LAST = 20` incoming, non-empty text messages that have no
-  translation state yet (`App::auto_translate`); afterwards, new incoming
-  messages in auto chats with a loaded history are pushed straight into
-  `tr_queue` by `sync::handle_live`.
+- History arriving in `sync::handle_response` (`Response::Hist`) — which covers
+  opening a chat and re-reads — runs `app.auto_translate(peer,
+  AUTO_TRANSLATE_LAST)`: for an auto-enabled, `ready` chat with a loaded history
+  it queues the last `AUTO_TRANSLATE_LAST = 20` incoming, non-empty text
+  messages that have no translation state yet. The GUI's auto toggle
+  (`Msg::AutoTranslate`) additionally calls `set_auto` + `auto_translate` right
+  away; afterwards, new incoming messages in auto chats with a loaded history
+  are pushed straight into `tr_queue` by `sync::handle_live`.
 - Each backend keeps its own `Semaphore(3)` (`tr_permits`, created in both
   `backend/tg/worker.rs` and `backend/wa/worker.rs`): at most three translations
   run concurrently, so bursts of auto-queued messages stay inside service rate

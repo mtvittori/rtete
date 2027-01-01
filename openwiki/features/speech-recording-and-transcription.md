@@ -3,9 +3,6 @@ type: feature
 title: Voice recording and local transcription
 description: How Rondine records voice messages with ffmpeg/PipeWire into temp Ogg/Opus files and transcribes incoming voice notes entirely on-device through the separate GPL rondine-asr binary (tinyasr), with no network round-trip.
 tags: [voice-messages, recording, transcription, asr, tinyasr, ffmpeg, gui, subprocess]
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-12T01:08:11.487Z
 sources:
   - id: openwiki-source-77655b7d96e344f0b3bb218a
     resource: repo://asr/Cargo.toml
@@ -29,11 +26,16 @@ sources:
     resource: repo://src/gui/rec.rs
   - id: openwiki-source-f49ad8bfdc46902545ddf2aa
     resource: repo://src/gui/ui.rs
+  - id: openwiki-source-cc76cc07825d7eb399a2b402
+    resource: repo://src/model.rs
   - id: openwiki-source-5b1fad98f7b3082039d72750
     resource: repo://src/sync.rs
   - id: openwiki-source-89402e3f86a3a076c01e7039
     resource: repo://src/worker.rs
-generated: { by: "openwiki/0.7.2", at: "2026-12-12T01:08:11.487Z" }
+generated: { by: "openwiki/0.7.2", at: "2027-01-01T16:20:42.512Z" }
+verified:
+  - by: openwiki/0.7.2
+    at: 2027-01-01T16:20:42.512Z
 ---
 
 The speech subsystem has two independent halves that share one external
@@ -69,9 +71,14 @@ The mic is fed through a pipe, so the safety property is structural: if
 Rondine dies — even badly — the pipe breaks and ffmpeg stops capturing on
 its own. Reinforced in code, `Drop for Recording` kills and waits the child,
 joins both threads, and deletes the temp file unless `keep` was set (i.e.
-unless the recording was successfully finished). Cancelling via `Msg::RecCancel`
-or pressing Esc (the GUI `cancel()` chain takes `self.rec`) simply drops the
-`Recording`, and the drop does the cleanup.
+unless the recording was successfully finished). In the updated GUI, at most
+one recording exists at a time in `Gui.rec: Option<rec::Recording>`
+(`src/gui/main.rs`); every cancel path simply sets that field to `None`,
+which drops the `Recording` and lets `Drop` do the cleanup. Besides
+`Msg::RecCancel` and Esc (the `cancel()` chain takes `self.rec`), an
+in-progress recording is also dropped when a call starts or is accepted
+(the microphone is exclusive) and in `leave_chat()`, so a half-recorded
+voice message can never land in a different chat.
 
 ### Live level meter
 
@@ -91,14 +98,51 @@ microfono*. On success it flips `keep` to true and returns a `Voice` carrying
 the temp path, duration (≥ 1 s), wave, environment, chat, and optional
 reply target.
 
-`Msg::RecSend` in `src/gui/main.rs` runs `finish` on a plain thread (ffmpeg
-needs a moment to close the file) and, on success, wraps the result as
-`SendKind::Voice { path, seconds, wave }` inside a `Request::Send`. The
+Before recording can even start, `Msg::RecStart` (`src/gui/main.rs`) refuses
+if a call that `uses_mic()` is active ("microfono in uso nella chiamata") or
+if a recording is already in flight; otherwise it calls
+`rec::Recording::start(env, chat)` with the current chat and any start error
+goes to the status bar. `Msg::RecSend` takes the `Recording` out of
+`Gui.rec`, detaches the pending reply target, runs `finish` on a plain thread
+(ffmpeg needs a moment to close the file), and delivers the result back
+through `Task::perform` as `Msg::Recorded`. On success it wraps the result as
+`SendKind::Voice { path, seconds, wave }` inside a `SendJob` (peer, peer id,
+and `reply_to`) sent as `Request::Send`, routed to the recording's own
+environment via `in_env`; `Msg::Recorded(Err)` just shows the error in the
+status bar. The
 backend worker (`src/backend/tg/worker.rs`) uploads via `send_voice` as an
 `audio/ogg` document with `voice: true`, a duration, and the wave packed
 (`wave_pack(wave_resample(wave, 100))`) — the same Telegram voice-message
 shape — then deletes the local temp file. So the recorder's output is an
 ordinary outgoing attachment: no special transport.
+
+```mermaid
+sequenceDiagram
+    participant C as Composer (Msg::RecStart)
+    participant R as Recording (rec.rs)
+    participant F as ffmpeg
+    participant G as GUI update (Msg::RecSend)
+    participant W as Backend worker
+    participant T as Telegram
+
+    C->>C: reject if a call uses_mic or rec already active
+    C->>R: Recording::start(env, chat)
+    R->>F: spawn, pulse default in, opus 32k on stdout pipe
+    Note over R: copy thread writes voice-millis.ogg, meter thread fills levels
+    G->>R: take rec, finish(reply_to) on a plain thread
+    R->>F: write q to stdin, join copy thread
+    alt under 400 bytes
+        R-->>G: Err (non ho registrato niente) to status bar
+    else ok
+        R-->>G: Voice (path, seconds, wave, env, chat, reply_to)
+        G->>W: Request::Send with SendKind::Voice
+        W->>T: send_voice as audio/ogg document, voice true
+        W->>W: delete the temp file
+    end
+```
+
+Caption: the voice-recording lifecycle — start gate, ffmpeg pipe, the
+graceful `finish`, and the hand-off to the normal send pipeline.
 
 ## Transcribing a voice message on-device
 

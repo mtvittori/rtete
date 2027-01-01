@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c05388563d5b7c8d927f5320543fb887ddbdb4cff2cae77ad987189d19984c16",
+  "pageVersion": "sha256:dc43b156b0399a5e4b905ef1b6187c32bbeeb4d4fb26effe4970e73f21add2fd",
   "claims": [
     {
       "id": "claim_425583f02c2b4edc97685add3bf07926",
@@ -27,7 +27,7 @@
       "statement": "On first run, rtete/ config and data directories and the rtete.db session files are renamed to their rondine equivalents if the new ones do not exist.",
       "evidence": [
         {
-          "resource": "repo://src/gui/main.rs#L426-L428",
+          "resource": "repo://src/gui/main.rs#L518-L520",
           "version": "repo-lines-v1:sha256:488ff170ac4db8fe64537c06d1351f8d88215319b692d9b558624d97dd73876d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y2YWZkNmVjNmI0NTkxMzE4ZGRmYjZjNjgxMTMwZTcyNGY5NTJjNjgxNTAzNGZjNDU3Y2Y2OWQ5MmQ4NzllZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjg4Mjk5MzRjZjA2YTEwOGMwYzc2YjI3OGIxMTA5NGQ3YmFmMzZiMGQxMTdmOTEzNmYzMDVmM2U0MTE4YTVhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWUwN2ZiZjY4M2E3YjJkZmNjODIzYzNiMzc3MDQxNmQ3Y2MzZjBlZWU0MzhhNmMzMTE1MzQwM2M2Njc5NzEzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQ5MzZlYmNhN2E5NDM4Y2Q1ZThjZjJjNjYyOGVlMmFmMTg4N2FmNTgyNmNkMGNhZGQ0ZTUyNzgyNjFlMzQ5NiJ9"
         },
         {
@@ -83,16 +83,16 @@
       "statement": "GUI settings are persisted as 'key = value' lines in <config>/rondine/gui.conf: Settings::save()/write() serialize the full Settings struct with a single fs::write (creating the config directory first), and Settings::load() re-reads those lines, keeping Settings::default() for missing, legacy (e.g. 'rtete') or invalid keys.",
       "evidence": [
         {
-          "resource": "repo://src/gui/settings.rs#L209-L212",
+          "resource": "repo://src/gui/settings.rs#L231-L234",
           "version": "repo-lines-v1:sha256:79f513f99b3b76bcd5aee5f12938acea75197913f46f4bfe55b0365af15cf04e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTEwZGRiNDAzYjIzZjg2OTgzNDc2NTQ2NDA2YTIyMTMzNzJiNmZmNzQxM2Q2MTA4N2VkYmUzMDJkN2JiYjA0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzU3OTY2Y2FlNWEzY2NiNDIzZDEzZDE4ZDI1MTkzNTU5ZTBhZmE2NWU4ZWM5OWQ2OWQ1ZjVjMWIwZDUyY2M0MyJ9"
         },
         {
-          "resource": "repo://src/gui/settings.rs#L281-L340",
-          "version": "repo-lines-v1:sha256:3df0ef3db27b793a91319f6e5238cfb084f01521cfd9b61d912d0c5d6c6a278b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3ZjNmNTQ4ODM4YTJmYzM1NWM5N2VkYWNmNjk3YjBjMGM2ZTI3MWJkYzhlNzNhZWJiYWViYjQyNzYwMThkNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NTRlMmQ2NGRjZjhmZTAzM2Q3MjQ5NzZhZTAwMzdiNzcwNjEzMjIyYTNhOWRhMzc4MmZkYWNlM2I4YzcyYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5YjNjZjQxNTJmMDAzZGIyZDkwZmYwNzhkOWQ3MzdiYmI4ZDE1MjcwZGI0MGY4YjA5NGRjOWFjNWYwMDc4OGIifQ"
+          "resource": "repo://src/gui/settings.rs#L309-L376",
+          "version": "repo-lines-v1:sha256:0290a1add288b799ef9d3635f7f83340d64d1c64f9961ea8a990118e5fc0ed34:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3ZjNmNTQ4ODM4YTJmYzM1NWM5N2VkYWNmNjk3YjBjMGM2ZTI3MWJkYzhlNzNhZWJiYWViYjQyNzYwMThkNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NTRlMmQ2NGRjZjhmZTAzM2Q3MjQ5NzZhZTAwMzdiNzcwNjEzMjIyYTNhOWRhMzc4MmZkYWNlM2I4YzcyYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5YjNjZjQxNTJmMDAzZGIyZDkwZmYwNzhkOWQ3MzdiYmI4ZDE1MjcwZGI0MGY4YjA5NGRjOWFjNWYwMDc4OGIifQ"
         },
         {
-          "resource": "repo://src/gui/settings.rs#L342-L403",
-          "version": "repo-lines-v1:sha256:92ddbe94a14d8be0fa9d79f89737ec697a8d1f8defcf1677e0865a1f0543c836:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliYjU4YmEzODA4MDQ5YzljN2EzODZhMjEwMWNmM2ZmZGUwNjQ2ZTdhNGUxOThhODM0NDRiNzIzZWI2N2NjMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YjhkNDZiMzBmZjk2MGUyNzhmZmRjNTcyODEyNDBhYWRhODUxMTFiNjA4NmNjZjczNzAzNjhkNmJiZTlhOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMDU5MWZlOTJkYjUzNGYzODNhNmQ1YzU2OTMyYTE1ODYxNTQ5N2Y2M2VkNzcxY2RkN2IwNTkwZmExY2RhOTUifQ"
+          "resource": "repo://src/gui/settings.rs#L378-L443",
+          "version": "repo-lines-v1:sha256:fc8a0aae42a251bfb1e96d287e7c9e8a1915a15302637359f7bf5b65b89ab9b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliYjU4YmEzODA4MDQ5YzljN2EzODZhMjEwMWNmM2ZmZGUwNjQ2ZTdhNGUxOThhODM0NDRiNzIzZWI2N2NjMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YjhkNDZiMzBmZjk2MGUyNzhmZmRjNTcyODEyNDBhYWRhODUxMTFiNjA4NmNjZjczNzAzNjhkNmJiZTlhOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMDU5MWZlOTJkYjUzNGYzODNhNmQ1YzU2OTMyYTE1ODYxNTQ5N2Y2M2VkNzcxY2RkN2IwNTkwZmExY2RhOTUifQ"
         }
       ]
     },
@@ -129,10 +129,62 @@
           "version": "repo-lines-v1:sha256:6e6c3f6604d2c27e676fad6104a64c831b9168406b4cf97576c65a8f7504cbd6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZDg3OGM1MTcxYjI5NzkwNmY4MzQ3NjIxM2YyYTNkYTQ5NDZhOTFhNDE1YmRmNzNmZTk5MjAzMzE2NGFhNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiNDMyMjlmMWZhMmQ0OWIyYTM2MDdkNTkyZTk1MzdhNDQ0M2RjZTVjNzQ1Yzk3YzNkYmVmYmZiZDQyZWZkYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNTYwOGZhNjQ3YmQ0ODdlYzYxMzM0MWRmOGQ3ZDJiZTIzNTgxN2E5ZWNhODVjNTMxMGY5ZmY5NGNmMjUxNmUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_18f2a808f38e42f98d9a8c7853165951",
+      "statement": "<data>/rondine/calls.log is an append-only call-events log shared by both call backends: call_audio::call_log() appends timestamped event/state/error lines (never keys or audio), and the Telegram backend spawns the rondine-tgcall helper with its stderr attached to the same file.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/tg/call.rs#L56-L82",
+          "version": "repo-lines-v1:sha256:f1cfcfa60e7cc38290284f845f2c78f7aeb1672d1b2e3495a50dc9f3dbabedd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOWY4ZTQ3YmZjMjEzNjM1NGY3Njc3MWNmNmFkOGNiYjllM2ViOWNmOTg1NmE3N2I1NTQ0NzRiNzQ3YzdjYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MWIwN2M3ZWE0M2ZmMWM5YjA0NTU4Yjg5NzU0MzUzZTdjODY2M2FlZGRhMThlYjcxZTI3MTRkNmQ5YmU5ZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMTA5M2VlNjU2ZDFiN2U0YmRmOTgyMjAwZTQ4OTU4MDU2ZDk5YWM1Yjc2YWY2NjNjNGMxMWQwNmZmY2ZmMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4N2VlMGJkYTg1ZjA0NzI0ZDk2YWYyM2Y0MzNmMjQ0YWI5YjEzNDdlY2IyZjhhNzBjYjg0MDMwZDNjNTI1M2EifQ"
+        },
+        {
+          "resource": "repo://src/call_audio.rs#L18-L30",
+          "version": "repo-lines-v1:sha256:6f42e22361dbc044491f0f6cd4d8ef3bd9230ba19b07d48e5293b208e47f99c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwODFjNTBmYmQ5NDZiMWI4NjQ5YjZhZmQxY2I4ODgxNzk4NzJmZjhkODIzYTNiYmI2MzdiNDU3NmI1YWYxOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhY2E2ZDY0YjAxNDE4NWExOGYzZWY3MTRhYWMwMzhjZDczMzQ2NDA0NzI5MDk3OWY2NGJmMjJmNDI5NjQ5MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjNjMzNjA1MTE1Y2FmNmZhOTNhMDkzYWExYmIxMTA4N2NjZmRhYzg2NGJlYzUxOTk3MmY3N2QzNGQ5NzFjNWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_498450cb1fef462abd233fb2533dbe4e",
+      "statement": "calls.log self-rotates without bound control: before every append, call_log() deletes the file once it exceeds 1 MB, discarding earlier lines.",
+      "evidence": [
+        {
+          "resource": "repo://src/call_audio.rs#L21-L29",
+          "version": "repo-lines-v1:sha256:9717225a8f99b4d662add1579c5628905b10d0f9a4f1c4a5fc1a04a940545c53:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQ4NGFhODUwODU5NjY0N2NjZWU3NzdiM2U0MDM4OTQ3OWQ4Njc0MTVlNmMzMjg3M2E3OWY4MTJhYjNlNDVmNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWE5YWNiNDQ1ZGM2NDUxYzI1YmZiOWMwYTViNDY1YTUzNzRhY2M0YzIzMmI2NGYwOTc2OWQxNWE4ZjU3MGI4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTM0NDJkMzA5NGFmMTRlYjRmOTI2ZjVjYWZiODcyMmVkYmJhMjUzNmJkZDMxMGM5MGY1ZWUyODliZjUxMDJjOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9d80161a52ea49619ff0919dc5b7efe9",
+      "statement": "Because whatsapp-rust 0.9 upgrades its archive's on-disk format irreversibly, wa::start_with() calls keep_old_db() on <data>/rondine/whatsapp before opening whatsapp.db, and a copy failure aborts startup with an explicit error instead of silently losing the rollback path.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/wa/mod.rs#L461-L479",
+          "version": "repo-lines-v1:sha256:595ae1a8a6d58f9a1c558058efccbeb15982e2011ead70ba11d8a219c2e3c388:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZTQ1NGVmOWM2NDE0MTM5Zjk2NTFkN2QxNzU4YTdjMTdlN2JjNjNhNTA2ZjIyOTFkNTAzYWU4NWE2Nzc0ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiZjUwZTBjNTdkZjFhMTc3YmE0NzI5N2FkZTIzMGExN2Q5YjhhYjg4MDM4ZGNhYTQ2MzNkM2IxMTlmM2E0ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiYzk3Y2Q2MjhhZjAxODcxZTYyNjZjNTEwZjQyYjljZDlmNzRkMGQxMWEyODRmNTYyMjY1M2ViNzQ0N2VkYjUifQ"
+        },
+        {
+          "resource": "repo://src/backend/wa/mod.rs#L513-L518",
+          "version": "repo-lines-v1:sha256:6dd539f64519e1431d0b4cb988b46e343a6c626234d350e6717a7d0835671cb2:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM1NjBlNTVmYTIwYjkxZmYxYmI1YzQ5ODE3MTYxZjk3YjkzNmVkZGFmMjFmOGJkZjM5YzA1ZGQ2ZWU0MmQ0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTIyZDE0YzAwNDdhMDBiYjgwMWRjYmVjOGQ4OWNmMzZiNTEzNzY0MDQ2YjA0MmJmYWExM2JjYmM0ODRjMzllYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjQ3NmVjNzNkNTljNTZhNzU1ZjQ4ZWZlNzlmYWQ2ODljYThlOTA3MjY1NDY3MGNkOGNjZDA1OWZhMWY5MWE1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2IzYWYxZTIyMGI2MThkMDlhMDNjYmFhM2U3NzhhNzQwNWE5MzNkZjBkZDc4Zjk4YWVmN2VjYmM5MGE5YzkyOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_82c52a67ec0b43c3bcb2d0394c707d1c",
+      "statement": "keep_old_db() makes exactly one backup of the pre-0.9 WhatsApp archive: only if prima-0.9/ does not yet exist and whatsapp.db is present, it copies whatsapp.db plus any -wal/-shm files into a private (0700) prima-0.9.part directory and renames it to prima-0.9, so a half-finished copy never looks like a valid backup and later launches skip the copy.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/wa/mod.rs#L464-L479",
+          "version": "repo-lines-v1:sha256:9f521bcfde0043a9f1d32a7eab9140d04b85ffa7774463b587507599f43cf417:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjYWRlNjdiOTFhYWVhMzdmZTg0ZTI1MWY4YTcwNDg1ZGZjZjhjM2M1ZGRmNjhmMTFjZjhjOGY1OTliOGRkMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3Yzk3NDkxZWZiNDhmNWFmZGU4NzhkMWM4NDlmMzQ1YTlhMTgxOWEyNzZjYTVjMTdlYjZlMTYyN2VmNTg5NjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiYzk3Y2Q2MjhhZjAxODcxZTYyNjZjNTEwZjQyYjljZDlmNzRkMGQxMWEyODRmNTYyMjY1M2ViNzQ0N2VkYjUifQ"
+        },
+        {
+          "resource": "repo://src/backend/wa/mod.rs#L636-L650",
+          "version": "repo-lines-v1:sha256:a1937639fc91d19a9ca92e556f835772f50695d06ee201f776d61d0f16d9ea06:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYjVlZGY1OTQ5Y2ZlYTY3ODIyY2Y2OTExMzIzNjNkNjhkNmYxZTE2OWY1ZTBkNGY3YzE0ZTVmYTFlNmQ0ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3ZWU1MTc5MzM0YTNkZGM2YzY4NWE3MzdjYjU1ZDY4MGFiYTA0MjkwY2Q5OGQxMzY5NjcwNjAxN2E2OWM2OGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwNmVhYTg3ODA5ODA2ZDBiNmE0OTU2Mjg4ZWZjMDQ4ZWZmZTY5NTgxZDA5MDA2NDk2YmQ1YzBiMGZkOTgyYTQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-12T01:08:11.487Z"
+    "at": "2027-01-01T16:20:42.512Z"
   }
 }
